@@ -1,0 +1,72 @@
+<!-- Orders View - Hóa đơn bán hàng -->
+<div class="toolbar">
+    <input class="search" id="search" placeholder="Tìm theo mã hóa đơn...">
+    <select id="order-filter">
+        <option value="">Tất cả trạng thái</option>
+    </select>
+    <div class="spacer"></div>
+    <button class="btn" id="add-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Tạo hóa đơn</span></button>
+    <details class="order-advanced-search">
+        <summary class="btn alt"><span class="material-symbols-outlined" aria-hidden="true">tune</span>Tìm kiếm nâng cao</summary>
+        <div class="order-advanced-panel">
+            <div class="order-advanced-grid">
+                <label class="order-advanced-field" for="order-customer-search">
+                    <span>Khách hàng</span>
+                    <input id="order-customer-search" class="advanced-order-filter" type="search" placeholder="Tên khách hàng">
+                </label>
+                <label class="order-advanced-field" for="order-employee-search">
+                    <span>Nhân viên duyệt</span>
+                    <input id="order-employee-search" class="advanced-order-filter" type="search" placeholder="Tên nhân viên">
+                </label>
+                <label class="order-advanced-field" for="order-date-from">
+                    <span>Ngày đặt từ</span>
+                    <input id="order-date-from" class="advanced-order-filter" type="date">
+                </label>
+                <label class="order-advanced-field" for="order-date-to">
+                    <span>Ngày đặt đến</span>
+                    <input id="order-date-to" class="advanced-order-filter" type="date">
+                </label>
+                <label class="order-advanced-field" for="order-amount-min">
+                    <span>Tổng tiền từ (₫)</span>
+                    <input id="order-amount-min" class="advanced-order-filter" type="number" min="0" placeholder="Không giới hạn">
+                </label>
+                <label class="order-advanced-field" for="order-amount-max">
+                    <span>Tổng tiền đến (₫)</span>
+                    <input id="order-amount-max" class="advanced-order-filter" type="number" min="0" placeholder="Không giới hạn">
+                </label>
+                <label class="order-advanced-field" for="order-promotion-filter">
+                    <span>Khuyến mãi</span>
+                    <select id="order-promotion-filter" class="advanced-order-filter">
+                        <option value="">Tất cả hóa đơn</option>
+                        <option value="with">Có khuyến mãi</option>
+                        <option value="without">Không có khuyến mãi</option>
+                    </select>
+                </label>
+            </div>
+            <div class="order-advanced-actions">
+                <button type="button" class="btn alt" id="clear-order-advanced">Xóa bộ lọc nâng cao</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="master-detail orders-layout">
+    <div class="master-list view-card">
+        <div class="list-heading"><h2>Danh sách hóa đơn bán hàng</h2><span id="orders-count"></span></div>
+        <div class="table-wrap master-table-wrap">
+            <table class="data-table master-table">
+                <thead><tr><th>Mã HĐ</th><th>Ngày đặt</th><th>Ngày giao</th><th>Tổng tiền</th><th>Thành tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <tbody id="orders-body">
+                    <!-- Orders will be rendered by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <section id="order-detail-panel" class="detail-panel view-card">
+        <div class="detail-placeholder">
+            <span class="material-symbols-outlined">receipt_long</span>
+            <h2>Chọn một hóa đơn</h2>
+            <p>Thông tin chi tiết sẽ hiển thị tại đây.</p>
+        </div>
+    </section>
+</section>

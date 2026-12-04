@@ -1,0 +1,110 @@
+<!-- Promotions View - Chương trình khuyến mãi -->
+<div class="promo-page-header">
+    <div>
+        <p>Quản lý chương trình và các ưu đãi theo sản phẩm, hóa đơn hoặc voucher.</p>
+    </div>
+    <button class="btn" id="add-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm chương trình khuyến mãi</span></button>
+</div>
+
+<div class="promo-tabs" role="group" aria-label="Loại khuyến mãi">
+    <button type="button" class="promo-tab active" aria-pressed="true" data-promo-tab="programs">Chương trình</button>
+    <button type="button" class="promo-tab" aria-pressed="false" data-promo-tab="product">Theo sản phẩm</button>
+    <button type="button" class="promo-tab" aria-pressed="false" data-promo-tab="invoice">Theo hóa đơn</button>
+    <button type="button" class="promo-tab" aria-pressed="false" data-promo-tab="voucher">Theo voucher</button>
+</div>
+
+<section class="master-detail promo-panel promotions-layout" data-promo-panel="programs">
+    <div class="master-list view-card">
+        <div class="list-heading"><h2>Danh sách chương trình</h2><span id="programs-count"></span></div>
+        <div class="table-wrap master-table-wrap">
+            <table class="data-table master-table">
+                <thead><tr><th>Mã KM</th><th>Tên chương trình</th><th>Bắt đầu</th><th>Kết thúc</th><th>CTKM</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <tbody id="programs-body">
+                    <!-- Programs will be rendered by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <section id="program-detail-panel" class="detail-panel view-card">
+        <div class="detail-placeholder">
+            <span class="material-symbols-outlined">local_offer</span>
+            <h2>Chọn một chương trình</h2>
+            <p>Thông tin chi tiết chương trình sẽ hiển thị tại đây.</p>
+        </div>
+    </section>
+</section>
+
+<section class="view-card promo-panel" data-promo-panel="product" style="display:none;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;justify-content:space-between;">
+        <select id="product-program-filter"><option value="">Tất cả chương trình</option></select>
+        <button class="btn" id="add-product-promo-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm CTKM</span></button>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Mã CTKM</th>
+                    <th>Tên chương trình</th>
+                    <th>Sản phẩm</th>
+                    <th>Mức giảm</th>
+                    <th>Ngày bắt đầu</th>
+                    <th>Ngày kết thúc</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="product-promos-body">
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="view-card promo-panel" data-promo-panel="invoice" style="display:none;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;justify-content:space-between;">
+        <select id="invoice-program-filter"><option value="">Tất cả chương trình</option></select>
+        <button class="btn" id="add-invoice-promo-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm CTKM</span></button>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Mã CTKM</th>
+                    <th>Tên chương trình</th>
+                    <th>Tổng tối thiểu</th>
+                    <th>Mức giảm</th>
+                    <th>Ngày bắt đầu</th>
+                    <th>Ngày kết thúc</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="invoice-promos-body">
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="view-card promo-panel" data-promo-panel="voucher" style="display:none;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;justify-content:space-between;">
+        <select id="voucher-program-filter"><option value="">Tất cả chương trình</option></select>
+        <button class="btn" id="add-voucher-promo-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm CTKM</span></button>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Mã CTKM</th>
+                    <th>Tên chương trình</th>
+                    <th>Mã voucher</th>
+                    <th>Mức giảm</th>
+                    <th>Số lượng</th>
+                    <th>Ngày bắt đầu</th>
+                    <th>Ngày kết thúc</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody id="voucher-promos-body">
+            </tbody>
+        </table>
+    </div>
+</section>

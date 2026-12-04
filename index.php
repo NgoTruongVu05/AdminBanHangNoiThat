@@ -1,0 +1,139 @@
+<?php
+require 'config.php';
+require 'auth.php';
+
+if (isset($_GET['logout'])) {
+    $_SESSION = [];
+    session_destroy();
+    header('Location: login.php');
+    exit;
+}
+
+requireAuth();
+
+$titles = [
+    'dashboard' => 'Báo cáo & Thống kê',
+    'products' => 'Quản lý thông tin sản phẩm nội thất',
+    'categories' => 'Danh mục loại sản phẩm nội thất',
+    'woods' => 'Danh mục loại gỗ & chất liệu',
+    'styles' => 'Danh mục kiểu dáng nội thất',
+    'imports' => 'Quản lý nhập kho nội thất',
+    'suppliers' => 'Quản lý danh sách nhà cung cấp',
+    'orders' => 'Quản lý hóa đơn bán hàng & giao vận',
+    'customers' => 'Quản lý hồ sơ & sổ địa chỉ khách hàng',
+    'promotions' => 'Quản lý chương trình khuyến mãi',
+    'staff' => 'Quản lý nhân sự & phân quyền kinh doanh',
+    'accounts' => 'Quản lý tài khoản quản trị hệ thống',
+];
+
+$viewFiles = [
+    'dashboard' => 'dashboard.php',
+    'products' => 'products.php',
+    'categories' => 'categories.php',
+    'woods' => 'woods.php',
+    'styles' => 'styles.php',
+    'imports' => 'imports.php',
+    'suppliers' => 'suppliers.php',
+    'orders' => 'orders.php',
+    'customers' => 'customers.php',
+    'promotions' => 'promotions.php',
+    'staff' => 'staff.php',
+    'accounts' => 'accounts.php',
+];
+
+$navGroups = [
+    ['section' => 'TỔNG QUAN', 'items' => [
+        ['dashboard', 'dashboard', 'Báo cáo & Thống kê'],
+    ]],
+    ['section' => 'QUẢN LÝ SẢN PHẨM & DANH MỤC', 'items' => [
+        ['products', 'chair', 'Sản phẩm nội thất'],
+        ['categories', 'category', 'Loại sản phẩm'],
+        ['woods', 'forest', 'Loại gỗ (Chất liệu)'],
+        ['styles', 'auto_awesome', 'Kiểu dáng nội thất'],
+    ]],
+    ['section' => 'KHO & ĐỐI TÁC', 'items' => [
+        ['imports', 'inventory_2', 'Nhập kho nội thất'],
+        ['suppliers', 'factory', 'Nhà cung cấp'],
+    ]],
+    ['section' => 'BÁN HÀNG & KHÁCH HÀNG', 'items' => [
+        ['orders', 'receipt_long', 'Hóa đơn bán hàng'],
+        ['customers', 'groups', 'Hồ sơ khách hàng'],
+        ['promotions', 'campaign', 'Chương trình khuyến mãi'],
+    ]],
+    ['section' => 'HỆ THỐNG & NHÂN SỰ', 'items' => [
+        ['staff', 'person', 'Quản lý nhân viên'],
+        ['accounts', 'admin_panel_settings', 'Quản lý tài khoản'],
+    ]],
+];
+
+$account = getCurrentAccount() ?? [];
+$isAdmin = ($account['role'] ?? '') === 'QUANTRIVIEN';
+$page = $_GET['page'] ?? 'dashboard';
+if (!isset($viewFiles[$page]) || (!$isAdmin && in_array($page, ['promotions', 'staff', 'accounts'], true))) {
+    $page = 'dashboard';
+}
+$title = $titles[$page];
+$username = htmlspecialchars($account['username'] ?? 'Quản trị viên', ENT_QUOTES, 'UTF-8');
+$role = htmlspecialchars($account['role'] ?? 'ADMIN', ENT_QUOTES, 'UTF-8');
+?>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?> - WoodCraft Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=<?= filemtime(__DIR__ . '/styles.css') ?>">
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">WC</div>
+                <div><strong>WOODCRAFT ADMIN</strong></div>
+            </div>
+            <nav class="nav">
+                <?php foreach ($navGroups as $group): ?>
+                    <?php
+                    $items = array_filter($group['items'], static function ($item) use ($isAdmin) {
+                        return $isAdmin || !in_array($item[0], ['promotions', 'staff', 'accounts'], true);
+                    });
+                    if (!$items) {
+                        continue;
+                    }
+                    ?>
+                    <div class="nav-section"><?= htmlspecialchars($group['section'], ENT_QUOTES, 'UTF-8') ?></div>
+                    <?php foreach ($items as [$id, $icon, $label]): ?>
+                        <a class="nav-item<?= $page === $id ? ' active' : '' ?>" href="index.php?page=<?= urlencode($id) ?>"<?= $page === $id ? ' aria-current="page"' : '' ?>>
+                            <span class="nav-icon material-symbols-outlined" aria-hidden="true"><?= htmlspecialchars($icon, ENT_QUOTES, 'UTF-8') ?></span>
+                            <span><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                <?php endforeach; ?>
+            </nav>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div class="crumb"><span>WOODCRAFT</span><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></div>
+                <div class="top-actions">
+                    <div class="profile">
+                        <div class="avatar">AD</div>
+                        <div><b><?= $username ?></b><small><?= $role ?></small></div>
+                    </div>
+                    <a class="logout" href="index.php?logout=1">
+                        <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                        <span>Đăng xuất</span>
+                    </a>
+                </div>
+            </header>
+            <div class="content">
+                <div class="page-title"><div><h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1></div></div>
+                <?php require __DIR__ . '/views/' . $viewFiles[$page]; ?>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

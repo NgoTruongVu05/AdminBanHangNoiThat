@@ -1,0 +1,29 @@
+<!-- Woods View - Loại gỗ & chất liệu -->
+<div class="toolbar">
+    <input class="search" id="search" placeholder="Tìm theo mã hoặc tên loại gỗ...">
+    <select id="wood-filter">
+        <option value="">Tất cả trạng thái</option>
+    </select>
+    <div class="spacer"></div>
+    <button class="btn" id="add-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm loại gỗ</span></button>
+</div>
+
+<section class="view-card">
+    <h2>Loại gỗ & chất liệu</h2>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Mã gỗ</th>
+                    <th>Tên loại gỗ (chất liệu)</th>
+                    <th>Sản phẩm hiện có</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="woods-body">
+                <!-- Woods will be rendered by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</section>

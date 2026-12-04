@@ -1,0 +1,29 @@
+<!-- Styles View - Kiểu dáng nội thất -->
+<div class="toolbar">
+    <input class="search" id="search" placeholder="Tìm theo mã hoặc tên kiểu dáng...">
+    <select id="style-filter">
+        <option value="">Tất cả trạng thái</option>
+    </select>
+    <div class="spacer"></div>
+    <button class="btn" id="add-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm kiểu dáng</span></button>
+</div>
+
+<section class="view-card">
+    <h2>Kiểu dáng nội thất</h2>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Mã kiểu</th>
+                    <th>Tên kiểu dáng nội thất</th>
+                    <th>Thuộc loại sản phẩm</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="styles-body">
+                <!-- Styles will be rendered by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</section>

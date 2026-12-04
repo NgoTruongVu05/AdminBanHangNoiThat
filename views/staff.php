@@ -1,0 +1,30 @@
+<!-- Staff View - Nhân sự & phân quyền -->
+<div class="toolbar">
+    <input class="search" id="search" placeholder="Tìm theo CCCD hoặc họ tên...">
+    <select id="staff-filter">
+        <option value="">Tất cả trạng thái</option>
+    </select>
+    <div class="spacer"></div>
+    <button class="btn" id="add-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm nhân viên</span></button>
+</div>
+
+<section class="view-card">
+    <h2>Nhân sự & phân quyền</h2>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>CCCD nhân viên</th>
+                    <th>Họ và tên</th>
+                    <th>Chức vụ / bộ phận</th>
+                    <th>Liên hệ</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="staff-body">
+                <!-- Staff will be rendered by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</section>

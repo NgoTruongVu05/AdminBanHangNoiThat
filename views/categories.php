@@ -1,0 +1,29 @@
+<!-- Categories View - Danh mục loại sản phẩm -->
+<div class="toolbar">
+    <input class="search" id="search" placeholder="Tìm theo mã hoặc tên loại sản phẩm...">
+    <select id="category-filter">
+        <option value="">Tất cả trạng thái</option>
+    </select>
+    <div class="spacer"></div>
+    <button class="btn" id="add-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm loại sản phẩm</span></button>
+</div>
+
+<section class="view-card">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Mã loại</th>
+                    <th>Tên loại sản phẩm</th>
+                    <th>Số sản phẩm</th>
+                    <th>Kiểu dáng liên kết</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="categories-body">
+                <!-- Categories will be rendered by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</section>
