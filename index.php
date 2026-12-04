@@ -135,5 +135,8 @@ $role = htmlspecialchars($account['role'] ?? 'ADMIN', ENT_QUOTES, 'UTF-8');
             </div>
         </main>
     </div>
+    <?php if (in_array($page, ['products', 'categories', 'woods', 'styles'], true)): ?>
+        <script src="controllers/<?= $page ?>Controller.js?v=<?= filemtime(__DIR__ . '/controllers/' . $page . 'Controller.js') ?>" defer></script>
+    <?php endif; ?>
 </body>
 </html>

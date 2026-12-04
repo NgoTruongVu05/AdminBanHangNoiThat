@@ -1,6 +1,12 @@
 <?php
 require_once __DIR__ . '/../models/productsModel.php';
+require_once __DIR__ . '/../models/categoriesModel.php';
+require_once __DIR__ . '/../models/woodsModel.php';
+require_once __DIR__ . '/../models/stylesModel.php';
 $products = getAllProducts();
+$productCategories = getAllCategories();
+$productWoods = getAllWoods();
+$productStyles = getAllStyles();
 $escapeHtml = static function ($value) {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 };
@@ -12,7 +18,7 @@ $escapeHtml = static function ($value) {
         <option value="">Tất cả trạng thái</option>
     </select>
     <div class="spacer"></div>
-    <button class="btn" id="add-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm sản phẩm</span></button>
+    <button class="btn" id="add-btn" data-catalog-action="add"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm sản phẩm</span></button>
 </div>
 
 <section class="view-card">
@@ -37,7 +43,16 @@ $escapeHtml = static function ($value) {
                     <?php foreach ($products as $product): ?>
                         <?php $isActive = (int)$product['trangThai'] === 1; ?>
                         <?php $canDelete = (int)$product['isDeleted'] === 1; ?>
-                        <tr>
+                        <tr
+                            data-edit-name="<?= $escapeHtml($product['tenSanPham']) ?>"
+                            data-edit-category-id="<?= $escapeHtml($product['ID_loaiSP'] ?? '') ?>"
+                            data-edit-style-id="<?= $escapeHtml($product['ID_kieuDang']) ?>"
+                            data-edit-wood-id="<?= $escapeHtml($product['ID_maGo']) ?>"
+                            data-edit-price="<?= $escapeHtml($product['donGia']) ?>"
+                            data-edit-description="<?= $escapeHtml($product['moTa'] ?? '') ?>"
+                            data-can-delete="<?= (int)$product['isDeleted'] ?>"
+                            data-locked="<?= $isActive ? '0' : '1' ?>"
+                        >
                             <td><?= $escapeHtml($product['ID_sanPham']) ?></td>
                             <td><?= $escapeHtml($product['tenSanPham']) ?></td>
                             <td><?= $escapeHtml($product['tenLoai'] ?? '—') ?></td>
@@ -45,9 +60,9 @@ $escapeHtml = static function ($value) {
                             <td><?= number_format((int)$product['soLuong'], 0, ',', '.') ?></td>
                             <td><span class="tag <?= $isActive ? 'green' : 'warn' ?>"><?= $isActive ? 'Hoạt động' : 'Ngừng hoạt động' ?></span></td>
                             <td class="actions">
-                                <button type="button" class="icon-btn" title="Sửa" aria-label="Sửa"><span class="material-symbols-outlined">edit</span></button>
-                                <button type="button" class="icon-btn" title="<?= $isActive ? 'Khóa' : 'Mở khóa' ?>" aria-label="<?= $isActive ? 'Khóa' : 'Mở khóa' ?>"><span class="material-symbols-outlined"><?= $isActive ? 'lock' : 'lock_open' ?></span></button>
-                                <button type="button" class="icon-btn danger" title="<?= $canDelete ? 'Xóa' : 'Không thể xóa' ?>" aria-label="<?= $canDelete ? 'Xóa' : 'Không thể xóa' ?>" <?= $canDelete ? '' : 'disabled' ?>><span class="material-symbols-outlined">delete</span></button>
+                                <button type="button" class="icon-btn" data-catalog-action="edit" title="Sửa" aria-label="Sửa"><span class="material-symbols-outlined">edit</span></button>
+                                <button type="button" class="icon-btn" data-catalog-action="lock" title="<?= $isActive ? 'Khóa' : 'Mở khóa' ?>" aria-label="<?= $isActive ? 'Khóa' : 'Mở khóa' ?>"><span class="material-symbols-outlined"><?= $isActive ? 'lock' : 'lock_open' ?></span></button>
+                                <button type="button" class="icon-btn danger" data-catalog-action="delete" title="<?= $canDelete ? 'Xóa' : 'Không thể xóa' ?>" aria-label="<?= $canDelete ? 'Xóa' : 'Không thể xóa' ?>" <?= $canDelete ? '' : 'disabled' ?>><span class="material-symbols-outlined">delete</span></button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -56,3 +71,73 @@ $escapeHtml = static function ($value) {
         </table>
     </div>
 </section>
+
+<div class="modal-backdrop" data-form-backdrop data-entity-label="sản phẩm" data-add-title="Thêm sản phẩm nội thất" data-edit-title="Cập nhật sản phẩm nội thất" hidden>
+    <form class="modal" data-catalog-form>
+        <h2 data-form-title>Thêm sản phẩm nội thất</h2>
+        <div class="form-row">
+            <label for="product-name">Tên sản phẩm</label>
+            <input id="product-name" name="tenSanPham" type="text" data-edit-field="editName" required>
+        </div>
+        <div class="form-row">
+            <label for="product-category">Loại sản phẩm</label>
+            <select id="product-category" name="ID_loaiSP" data-edit-field="editCategoryId" required>
+                <option value="">Chọn loại sản phẩm</option>
+                <?php foreach ($productCategories as $category): ?>
+                    <option value="<?= (int)$category['ID_loaiSP'] ?>"><?= $escapeHtml($category['tenLoai']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="form-row">
+            <label for="product-style">Kiểu dáng</label>
+            <select id="product-style" name="ID_kieuDang" data-edit-field="editStyleId" required>
+                <option value="">Chọn kiểu dáng</option>
+                <?php foreach ($productStyles as $style): ?>
+                    <option value="<?= (int)$style['ID_kieuDang'] ?>" data-category-id="<?= (int)$style['ID_loaiSP'] ?>"><?= $escapeHtml($style['tenKieuDang']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="form-row">
+            <label for="product-wood">Loại gỗ</label>
+            <select id="product-wood" name="ID_maGo" data-edit-field="editWoodId" required>
+                <option value="">Chọn loại gỗ</option>
+                <?php foreach ($productWoods as $wood): ?>
+                    <option value="<?= (int)$wood['ID_maGo'] ?>"><?= $escapeHtml($wood['tenGo']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="form-row">
+            <label for="product-price">Đơn giá</label>
+            <input id="product-price" name="donGia" type="number" min="0.01" step="0.01" data-edit-field="editPrice" required>
+        </div>
+        <div class="form-row">
+            <label for="product-description">Mô tả</label>
+            <textarea id="product-description" name="moTa" data-edit-field="editDescription"></textarea>
+        </div>
+        <div class="form-row">
+            <label for="product-image">Hình ảnh</label>
+            <input id="product-image" name="hinhAnh" type="file" accept="image/*">
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn alt" data-form-cancel>Hủy</button>
+            <button type="submit" class="btn">Lưu dữ liệu</button>
+        </div>
+    </form>
+</div>
+<div class="alert-backdrop" data-confirm-backdrop hidden>
+    <section class="alert-modal alert-info" role="alertdialog" aria-modal="true" aria-labelledby="product-confirm-message">
+        <div class="alert-modal-icon"><span class="material-symbols-outlined">help</span></div>
+        <p id="product-confirm-message" data-confirm-message></p>
+        <div style="display:flex;gap:8px;justify-content:center;">
+            <button type="button" class="btn alt" data-confirm-cancel>Hủy</button>
+            <button type="button" class="btn" data-confirm-ok>Xác nhận</button>
+        </div>
+    </section>
+</div>
+<div class="alert-backdrop" data-notice-backdrop hidden>
+    <section class="alert-modal alert-info" data-notice-modal role="alertdialog" aria-modal="true">
+        <div class="alert-modal-icon"><span class="material-symbols-outlined" data-notice-icon>info</span></div>
+        <p data-notice-message></p>
+        <button type="button" class="btn" data-notice-close>Đóng</button>
+    </section>
+</div>

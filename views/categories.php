@@ -12,7 +12,7 @@ $escapeHtml = static function ($value) {
         <option value="">Tất cả trạng thái</option>
     </select>
     <div class="spacer"></div>
-    <button class="btn" id="add-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm loại sản phẩm</span></button>
+    <button class="btn" id="add-btn" data-catalog-action="add"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm loại sản phẩm</span></button>
 </div>
 
 <section class="view-card">
@@ -35,16 +35,16 @@ $escapeHtml = static function ($value) {
                     <?php foreach ($categories as $category): ?>
                         <?php $isActive = (int)$category['trangThai'] === 1; ?>
                         <?php $canDelete = (int)$category['isDeleted'] === 1; ?>
-                        <tr>
+                        <tr data-edit-name="<?= $escapeHtml($category['tenLoai']) ?>" data-can-delete="<?= (int)$category['isDeleted'] ?>" data-locked="<?= $isActive ? '0' : '1' ?>">
                             <td><?= $escapeHtml($category['ID_loaiSP']) ?></td>
                             <td><?= $escapeHtml($category['tenLoai']) ?></td>
                             <td><?= number_format((int)$category['soLuongSanPham'], 0, ',', '.') ?></td>
                             <td><?= number_format((int)$category['soLuongKieuDang'], 0, ',', '.') ?></td>
                             <td><span class="tag <?= $isActive ? 'green' : 'warn' ?>"><?= $isActive ? 'Hoạt động' : 'Ngừng hoạt động' ?></span></td>
                             <td class="actions">
-                                <button type="button" class="icon-btn" title="Sửa" aria-label="Sửa"><span class="material-symbols-outlined">edit</span></button>
-                                <button type="button" class="icon-btn" title="<?= $isActive ? 'Khóa' : 'Mở khóa' ?>" aria-label="<?= $isActive ? 'Khóa' : 'Mở khóa' ?>"><span class="material-symbols-outlined"><?= $isActive ? 'lock' : 'lock_open' ?></span></button>
-                                <button type="button" class="icon-btn danger" title="<?= $canDelete ? 'Xóa' : 'Không thể xóa' ?>" aria-label="<?= $canDelete ? 'Xóa' : 'Không thể xóa' ?>" <?= $canDelete ? '' : 'disabled' ?>><span class="material-symbols-outlined">delete</span></button>
+                                <button type="button" class="icon-btn" data-catalog-action="edit" title="Sửa" aria-label="Sửa"><span class="material-symbols-outlined">edit</span></button>
+                                <button type="button" class="icon-btn" data-catalog-action="lock" title="<?= $isActive ? 'Khóa' : 'Mở khóa' ?>" aria-label="<?= $isActive ? 'Khóa' : 'Mở khóa' ?>"><span class="material-symbols-outlined"><?= $isActive ? 'lock' : 'lock_open' ?></span></button>
+                                <button type="button" class="icon-btn danger" data-catalog-action="delete" title="<?= $canDelete ? 'Xóa' : 'Không thể xóa' ?>" aria-label="<?= $canDelete ? 'Xóa' : 'Không thể xóa' ?>" <?= $canDelete ? '' : 'disabled' ?>><span class="material-symbols-outlined">delete</span></button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -53,3 +53,34 @@ $escapeHtml = static function ($value) {
         </table>
     </div>
 </section>
+
+<div class="modal-backdrop" data-form-backdrop data-entity-label="loại sản phẩm" data-add-title="Thêm loại sản phẩm" data-edit-title="Cập nhật loại sản phẩm" hidden>
+    <form class="modal" data-catalog-form>
+        <h2 data-form-title>Thêm loại sản phẩm</h2>
+        <div class="form-row">
+            <label for="category-name">Tên loại sản phẩm</label>
+            <input id="category-name" name="tenLoai" type="text" data-edit-field="editName" required>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn alt" data-form-cancel>Hủy</button>
+            <button type="submit" class="btn">Lưu dữ liệu</button>
+        </div>
+    </form>
+</div>
+<div class="alert-backdrop" data-confirm-backdrop hidden>
+    <section class="alert-modal alert-info" role="alertdialog" aria-modal="true" aria-labelledby="category-confirm-message">
+        <div class="alert-modal-icon"><span class="material-symbols-outlined">help</span></div>
+        <p id="category-confirm-message" data-confirm-message></p>
+        <div style="display:flex;gap:8px;justify-content:center;">
+            <button type="button" class="btn alt" data-confirm-cancel>Hủy</button>
+            <button type="button" class="btn" data-confirm-ok>Xác nhận</button>
+        </div>
+    </section>
+</div>
+<div class="alert-backdrop" data-notice-backdrop hidden>
+    <section class="alert-modal alert-info" data-notice-modal role="alertdialog" aria-modal="true">
+        <div class="alert-modal-icon"><span class="material-symbols-outlined" data-notice-icon>info</span></div>
+        <p data-notice-message></p>
+        <button type="button" class="btn" data-notice-close>Đóng</button>
+    </section>
+</div>
