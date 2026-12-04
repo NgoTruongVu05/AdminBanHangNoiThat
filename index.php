@@ -5,7 +5,35 @@ require_once __DIR__ . '/controllers/AuthController.php';
 if (isset($_GET['logout'])) {
     $_SESSION = [];
     session_destroy();
-    header('Location: login.php');
+    header('Location: index.php?login=1');
+    exit;
+}
+
+if (isset($_GET['login'])) {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        header('Content-Type: application/json; charset=utf-8');
+        $authenticated = authenticateAccount(
+            $_POST['username'] ?? null,
+            $_POST['password'] ?? null
+        );
+        if (!$authenticated) {
+            http_response_code(401);
+        }
+        echo json_encode(
+            $authenticated
+                ? ['success' => true]
+                : ['success' => false, 'message' => 'Tên đăng nhập hoặc mật khẩu không chính xác.'],
+            JSON_UNESCAPED_UNICODE
+        );
+        exit;
+    }
+
+    if (isLoggedIn()) {
+        header('Location: index.php');
+        exit;
+    }
+
+    require __DIR__ . '/views/login.php';
     exit;
 }
 
@@ -79,12 +107,23 @@ $role = htmlspecialchars($account['role'] ?? 'ADMIN', ENT_QUOTES, 'UTF-8');
 if ($page === 'dashboard') {
     require_once __DIR__ . '/controllers/DashboardController.php';
     extract(loadDashboardPage($pdo), EXTR_SKIP);
+} elseif ($page === 'products') {
+    require_once __DIR__ . '/controllers/ProductsController.php';
+} elseif ($page === 'categories') {
+    require_once __DIR__ . '/controllers/CategoriesController.php';
+} elseif ($page === 'woods') {
+    require_once __DIR__ . '/controllers/WoodsController.php';
+} elseif ($page === 'styles') {
+    require_once __DIR__ . '/controllers/StylesController.php';
 } elseif ($page === 'imports') {
     require_once __DIR__ . '/controllers/ImportsController.php';
     extract(handleImportsPage($pdo), EXTR_SKIP);
 } elseif ($page === 'suppliers') {
     require_once __DIR__ . '/controllers/SuppliersController.php';
     extract(handleSuppliersPage($pdo), EXTR_SKIP);
+} elseif ($page === 'staff') {
+    require_once __DIR__ . '/controllers/StaffController.php';
+    extract(handleStaffPage($pdo), EXTR_SKIP);
 } elseif ($page === 'customers') {
     require_once __DIR__ . '/controllers/CustomersController.php';
     extract(handleCustomersPage($pdo), EXTR_SKIP);
@@ -148,6 +187,14 @@ if ($page === 'dashboard') {
             </header>
             <div class="content">
                 <div class="page-title"><div><h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1></div></div>
+                <?php if (!empty($catalogFlash)): ?>
+                    <div
+                        data-catalog-flash
+                        data-notice-type="<?= htmlspecialchars($catalogFlash['type'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-notice-message="<?= htmlspecialchars($catalogFlash['message'], ENT_QUOTES, 'UTF-8') ?>"
+                        hidden
+                    ></div>
+                <?php endif; ?>
                 <?php require __DIR__ . '/views/' . $viewFiles[$page]; ?>
             </div>
         </main>
@@ -155,11 +202,22 @@ if ($page === 'dashboard') {
     <?php if ($page === 'dashboard'): ?>
         <script src="assets/js/dashboard.js?v=<?= filemtime(__DIR__ . '/assets/js/dashboard.js') ?>" defer></script>
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'products'): ?>
+        <script src="assets/js/productsController.js?v=<?= filemtime(__DIR__ . '/assets/js/productsController.js') ?>" defer></script>
+    <?php elseif ($page === 'categories'): ?>
+        <script src="assets/js/categoriesController.js?v=<?= filemtime(__DIR__ . '/assets/js/categoriesController.js') ?>" defer></script>
+    <?php elseif ($page === 'woods'): ?>
+        <script src="assets/js/woodsController.js?v=<?= filemtime(__DIR__ . '/assets/js/woodsController.js') ?>" defer></script>
+    <?php elseif ($page === 'styles'): ?>
+        <script src="assets/js/stylesController.js?v=<?= filemtime(__DIR__ . '/assets/js/stylesController.js') ?>" defer></script>
     <?php elseif ($page === 'imports'): ?>
         <script src="assets/js/imports.js?v=<?= filemtime(__DIR__ . '/assets/js/imports.js') ?>" defer></script>
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php elseif ($page === 'suppliers'): ?>
         <script src="assets/js/suppliers.js?v=<?= filemtime(__DIR__ . '/assets/js/suppliers.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'staff'): ?>
+        <script src="controllers/staff.js?v=<?= filemtime(__DIR__ . '/controllers/staff.js') ?>" defer></script>
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php elseif ($page === 'customers'): ?>
         <script src="assets/js/customers.js?v=<?= filemtime(__DIR__ . '/assets/js/customers.js') ?>" defer></script>

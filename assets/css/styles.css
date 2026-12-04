@@ -1098,6 +1098,16 @@ body,
     font-size: 12px;
 }
 
+.product-image {
+    display: block;
+    width: 72px;
+    height: 56px;
+    margin: 0 auto;
+    border-radius: 4px;
+    background: #f0ece6;
+    object-fit: cover;
+}
+
 .data-table tbody tr:hover {
     background: #fbf8f3
 }
@@ -1682,6 +1692,11 @@ body,
     z-index: 10
 }
 
+.modal-backdrop[hidden],
+.alert-backdrop[hidden] {
+    display: none
+}
+
 .modal {
     width: 460px;
     background: var(--panel);
@@ -2159,6 +2174,16 @@ body,
     background: #f8f5ef;
     border: 1px solid #d3cabe;
     padding: 0 10px
+}
+
+.form-row textarea {
+    width: 100%;
+    min-height: 84px;
+    background: #f8f5ef;
+    border: 1px solid #d3cabe;
+    padding: 8px 10px;
+    resize: vertical;
+    font: inherit
 }
 
 .modal-actions {

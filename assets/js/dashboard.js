@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    document.querySelectorAll('form.financial-filters, form.chart-controls').forEach(function (form) {
+    document.querySelectorAll('form.financial-filters').forEach(function (form) {
         form.addEventListener('submit', function () {
             window.sessionStorage.setItem(scrollStorageKey, String(window.scrollY));
         });
@@ -39,18 +39,4 @@ document.addEventListener('DOMContentLoaded', function () {
         updateEmployeeFields();
     }
 
-    var chartMode = document.getElementById('chart-period-mode');
-    var monthControls = document.getElementById('chart-month-controls');
-    var monthRange = document.getElementById('chart-month-range');
-    var customMonths = document.getElementById('chart-custom-months-field');
-    if (chartMode && monthControls && monthRange && customMonths) {
-        var updateChartFields = function () {
-            var monthly = chartMode.value === 'month';
-            monthControls.hidden = !monthly;
-            customMonths.hidden = !monthly || monthRange.value !== 'custom';
-        };
-        chartMode.addEventListener('change', updateChartFields);
-        monthRange.addEventListener('change', updateChartFields);
-        updateChartFields();
-    }
 });
