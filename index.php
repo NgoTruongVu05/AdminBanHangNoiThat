@@ -107,6 +107,14 @@ $role = htmlspecialchars($account['role'] ?? 'ADMIN', ENT_QUOTES, 'UTF-8');
 if ($page === 'dashboard') {
     require_once __DIR__ . '/controllers/DashboardController.php';
     extract(loadDashboardPage($pdo), EXTR_SKIP);
+} elseif ($page === 'products') {
+    require_once __DIR__ . '/controllers/ProductsController.php';
+} elseif ($page === 'categories') {
+    require_once __DIR__ . '/controllers/CategoriesController.php';
+} elseif ($page === 'woods') {
+    require_once __DIR__ . '/controllers/WoodsController.php';
+} elseif ($page === 'styles') {
+    require_once __DIR__ . '/controllers/StylesController.php';
 } elseif ($page === 'imports') {
     require_once __DIR__ . '/controllers/ImportsController.php';
     extract(handleImportsPage($pdo), EXTR_SKIP);
@@ -188,6 +196,14 @@ if ($page === 'dashboard') {
     <?php if ($page === 'dashboard'): ?>
         <script src="assets/js/dashboard.js?v=<?= filemtime(__DIR__ . '/assets/js/dashboard.js') ?>" defer></script>
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'products'): ?>
+        <script src="assets/js/productsController.js?v=<?= filemtime(__DIR__ . '/assets/js/productsController.js') ?>" defer></script>
+    <?php elseif ($page === 'categories'): ?>
+        <script src="assets/js/categoriesController.js?v=<?= filemtime(__DIR__ . '/assets/js/categoriesController.js') ?>" defer></script>
+    <?php elseif ($page === 'woods'): ?>
+        <script src="assets/js/woodsController.js?v=<?= filemtime(__DIR__ . '/assets/js/woodsController.js') ?>" defer></script>
+    <?php elseif ($page === 'styles'): ?>
+        <script src="assets/js/stylesController.js?v=<?= filemtime(__DIR__ . '/assets/js/stylesController.js') ?>" defer></script>
     <?php elseif ($page === 'imports'): ?>
         <script src="assets/js/imports.js?v=<?= filemtime(__DIR__ . '/assets/js/imports.js') ?>" defer></script>
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
