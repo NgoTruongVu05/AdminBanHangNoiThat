@@ -97,7 +97,7 @@ if ($page === 'dashboard') {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="views/styles.css?v=<?= filemtime(__DIR__ . '/views/styles.css') ?>">
+    <link rel="stylesheet" href="assets/css/styles.css?v=<?= filemtime(__DIR__ . '/assets/css/styles.css') ?>">
 </head>
 <body>
     <div class="app">
@@ -147,14 +147,14 @@ if ($page === 'dashboard') {
         </main>
     </div>
     <?php if ($page === 'dashboard'): ?>
-        <script src="controllers/dashboard.js?v=<?= filemtime(__DIR__ . '/controllers/dashboard.js') ?>" defer></script>
-        <script src="controllers/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/controllers/backend-dialogs.js') ?>" defer></script>
+        <script src="assets/js/dashboard.js?v=<?= filemtime(__DIR__ . '/assets/js/dashboard.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php elseif ($page === 'imports'): ?>
-        <script src="controllers/imports.js?v=<?= filemtime(__DIR__ . '/controllers/imports.js') ?>" defer></script>
-        <script src="controllers/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/controllers/backend-dialogs.js') ?>" defer></script>
+        <script src="assets/js/imports.js?v=<?= filemtime(__DIR__ . '/assets/js/imports.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php elseif ($page === 'suppliers'): ?>
-        <script src="controllers/suppliers.js?v=<?= filemtime(__DIR__ . '/controllers/suppliers.js') ?>" defer></script>
-        <script src="controllers/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/controllers/backend-dialogs.js') ?>" defer></script>
+        <script src="assets/js/suppliers.js?v=<?= filemtime(__DIR__ . '/assets/js/suppliers.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php endif; ?>
 </body>
 </html>
