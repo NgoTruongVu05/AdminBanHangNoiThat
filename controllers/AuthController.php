@@ -31,8 +31,13 @@ function authenticateAccount($username, $password) {
     }
 
     $account = getAccountByUsername(trim($username));
-    if (!$account || (int)$account['status'] !== 1 || !isset($account['password'])
-        || !hash_equals((string)$account['password'], $password)) {
+    $storedPassword = (string) ($account['password'] ?? '');
+    $passwordInfo = password_get_info($storedPassword);
+    $passwordMatches = !empty($passwordInfo['algo'])
+        ? password_verify($password, $storedPassword)
+        : $storedPassword !== '' && hash_equals($storedPassword, $password);
+
+    if (!$account || (int) $account['status'] !== 1 || !$passwordMatches) {
         return false;
     }
 
@@ -46,7 +51,13 @@ function authenticateAccount($username, $password) {
 
 function requireAuth() {
     if (!isLoggedIn()) {
-        header('Location: ' . BASE_URL . '/index.php?login=1');
+        $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        $baseUrl = str_replace('\\', '/', dirname($scriptName));
+        if ($baseUrl === '.' || $baseUrl === '/') {
+            $baseUrl = '';
+        }
+
+        header('Location: ' . rtrim($baseUrl, '/') . '/index.php?login=1');
         exit;
     }
 }

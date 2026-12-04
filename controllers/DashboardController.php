@@ -39,8 +39,9 @@ function loadDashboardPage(PDO $pdo)
         $requestedYear = (int) date('Y');
     }
 
+    $dashboardModel = new DashboardModel($pdo);
     try {
-        $dashboard = (new DashboardModel($pdo))->getReport((int) $requestedYear);
+        $dashboard = $dashboardModel->getReport((int) $requestedYear);
     } catch (PDOException $exception) {
         error_log('Dashboard report failed: ' . $exception->getMessage());
         throw $exception;
@@ -223,23 +224,6 @@ function loadDashboardPage(PDO $pdo)
         return $right['total'] <=> $left['total'];
     });
 
-    $chartMode = $_GET['chart_mode'] ?? 'quarter';
-    if (!in_array($chartMode, ['quarter', 'month'], true)) {
-        $chartMode = 'quarter';
-    }
-    $monthRange = (string) ($_GET['month_range'] ?? '6');
-    if (!in_array($monthRange, ['3', '6', '9', '12', 'custom'], true)) {
-        $monthRange = '6';
-    }
-    $customMonths = filter_var($_GET['custom_months'] ?? 6, FILTER_VALIDATE_INT);
-    $chartError = '';
-    if ($customMonths === false || $customMonths < 1 || $customMonths > 120) {
-        $customMonths = 6;
-        if ($monthRange === 'custom') {
-            $chartError = 'Số tháng tùy chỉnh phải nằm trong khoảng 1 đến 120.';
-        }
-    }
-    $chartMonthCount = $monthRange === 'custom' ? $customMonths : (int) $monthRange;
     $selectedProduct = filter_var($_GET['product_id'] ?? null, FILTER_VALIDATE_INT);
     $productOptions = [];
     foreach ($dashboard['productSales'] as $sale) {
@@ -249,70 +233,37 @@ function loadDashboardPage(PDO $pdo)
         $selectedProduct = null;
     }
 
-    $chartPeriods = [];
-    if ($chartMode === 'quarter') {
-        for ($quarter = 1; $quarter <= 4; $quarter++) {
-            $chartPeriods[] = [
-                'key' => $quarter,
-                'label' => 'Quý ' . $quarter,
-                'revenue' => 0,
-                'orderIds' => [],
-            ];
-        }
-    } else {
-        $latestSaleDate = $dashboard['productSales']
-            ? end($dashboard['productSales'])['ngayDat']
-            : date('Y-m-d');
-        $latestMonth = new DateTimeImmutable(substr($latestSaleDate, 0, 7) . '-01');
-        for ($offset = $chartMonthCount - 1; $offset >= 0; $offset--) {
-            $month = $latestMonth->modify('-' . $offset . ' months');
-            $chartPeriods[] = [
-                'key' => $month->format('Y-m'),
-                'label' => $month->format('m/Y'),
-                'revenue' => 0,
-                'orderIds' => [],
-            ];
-        }
+    $revenueQuarter = filter_var($_GET['revenue_quarter'] ?? $_GET['chart_quarter'] ?? 1, FILTER_VALIDATE_INT);
+    if ($revenueQuarter === false || $revenueQuarter < 1 || $revenueQuarter > 4) {
+        $revenueQuarter = 1;
+    }
+    try {
+        $quarterRevenue = $dashboardModel->getMonthlyRevenueForQuarter(
+            (int) $dashboard['year'],
+            (int) $revenueQuarter,
+            $selectedProduct
+        );
+    } catch (PDOException $exception) {
+        error_log('Dashboard quarterly revenue query failed: ' . $exception->getMessage());
+        throw $exception;
     }
 
-    $chartPeriodIndexes = [];
-    foreach ($chartPeriods as $index => $period) {
-        $chartPeriodIndexes[(string) $period['key']] = $index;
+    $monthlyRevenueByMonth = [];
+    foreach ($quarterRevenue as $row) {
+        $monthlyRevenueByMonth[(int) $row['monthNumber']] = [
+            'revenue' => (float) $row['revenue'],
+            'orderCount' => (int) $row['orderCount'],
+        ];
     }
-    foreach ($dashboard['productSales'] as $sale) {
-        if ($selectedProduct !== null && (int) $sale['ID_sanPham'] !== (int) $selectedProduct) {
-            continue;
-        }
-        if ($chartMode === 'quarter') {
-            if ((int) substr($sale['ngayDat'], 0, 4) !== (int) $dashboard['year']) {
-                continue;
-            }
-            $key = (string) ((int) floor(((int) substr($sale['ngayDat'], 5, 2) - 1) / 3) + 1);
-        } else {
-            $key = substr($sale['ngayDat'], 0, 7);
-        }
-        if (!isset($chartPeriodIndexes[$key])) {
-            continue;
-        }
-        $index = $chartPeriodIndexes[$key];
-        $chartPeriods[$index]['revenue'] += (float) $sale['amount'];
-        $chartPeriods[$index]['orderIds'][(string) $sale['ID_hoaDon']] = true;
-    }
-    foreach ($chartPeriods as &$period) {
-        $period['orderCount'] = count($period['orderIds']);
-        unset($period['orderIds']);
-    }
-    unset($period);
-
-    $chartSummary = $chartPeriods ? $chartPeriods[count($chartPeriods) - 1] : [
-        'label' => '',
-        'revenue' => 0,
-        'orderCount' => 0,
-    ];
-    foreach ($chartPeriods as $period) {
-        if ($period['orderCount'] > 0) {
-            $chartSummary = $period;
-        }
+    $quarterMonthlyRows = [];
+    $quarterStartMonth = (((int) $revenueQuarter - 1) * 3) + 1;
+    for ($month = $quarterStartMonth; $month < $quarterStartMonth + 3; $month++) {
+        $monthData = $monthlyRevenueByMonth[$month] ?? ['revenue' => 0, 'orderCount' => 0];
+        $quarterMonthlyRows[] = [
+            'label' => sprintf('%02d/%d', $month, $dashboard['year']),
+            'revenue' => $monthData['revenue'],
+            'orderCount' => $monthData['orderCount'],
+        ];
     }
 
     return [
@@ -333,12 +284,7 @@ function loadDashboardPage(PDO $pdo)
         'customerRows' => $customerRows,
         'productOptions' => $productOptions,
         'selectedProduct' => $selectedProduct,
-        'chartMode' => $chartMode,
-        'monthRange' => $monthRange,
-        'customMonths' => $customMonths,
-        'chartMonthCount' => $chartMonthCount,
-        'chartPeriods' => $chartPeriods,
-        'chartSummary' => $chartSummary,
-        'chartError' => $chartError,
+        'revenueQuarter' => (int) $revenueQuarter,
+        'quarterMonthlyRows' => $quarterMonthlyRows,
     ];
 }

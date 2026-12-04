@@ -5,10 +5,6 @@ $dashboardMoney = static function ($amount) {
 $profitMargin = $dashboard['revenue'] > 0
     ? ($dashboard['profit'] / $dashboard['revenue']) * 100
     : 0;
-$maxChartRevenue = 1;
-foreach ($chartPeriods as $period) {
-    $maxChartRevenue = max($maxChartRevenue, (float) $period['revenue']);
-}
 $displayYears = array_reverse($dashboard['invoiceYears']);
 $employeeQuarterTotals = [0, 0, 0, 0];
 $employeeInvoiceCount = 0;
@@ -79,9 +75,7 @@ $employeeHeading = $employeePeriod === 'quarter'
         </div>
         <form class="financial-filters backend-year-filter" method="get" action="index.php">
             <input type="hidden" name="page" value="dashboard">
-            <input type="hidden" name="chart_mode" value="<?= appEscape($chartMode) ?>">
-            <input type="hidden" name="month_range" value="<?= appEscape($monthRange) ?>">
-            <input type="hidden" name="custom_months" value="<?= (int) $customMonths ?>">
+            <input type="hidden" name="revenue_quarter" value="<?= (int) $revenueQuarter ?>">
             <?php if ($selectedProduct !== null): ?>
                 <input type="hidden" name="product_id" value="<?= (int) $selectedProduct ?>">
             <?php endif; ?>
@@ -123,11 +117,11 @@ $employeeHeading = $employeePeriod === 'quarter'
     <section class="card">
         <div class="card-head">
             <div>
-                <h2 id="revenue-chart-title">Diễn biến doanh thu đơn hàng</h2>
-                <p>Đơn vị tính: VNĐ · Doanh thu sản phẩm trong đơn hàng đã hoàn thành</p>
+                <h2>Kết quả truy vấn doanh thu theo tháng trong quý</h2>
+                <p>Đơn vị tính: VNĐ · Chỉ tính hóa đơn đã hoàn thành</p>
             </div>
         </div>
-        <form class="chart-controls backend-chart-controls" method="get" action="index.php">
+        <form class="financial-filters backend-year-filter" method="get" action="index.php">
             <input type="hidden" name="page" value="dashboard">
             <label>Năm
                 <select name="product_year">
@@ -136,22 +130,12 @@ $employeeHeading = $employeePeriod === 'quarter'
                     <?php endforeach; ?>
                 </select>
             </label>
-            <label>Kiểu biểu đồ
-                <select id="chart-period-mode" name="chart_mode">
-                    <option value="quarter"<?= $chartMode === 'quarter' ? ' selected' : '' ?>>Theo quý</option>
-                    <option value="month"<?= $chartMode === 'month' ? ' selected' : '' ?>>Theo tháng</option>
+            <label>Quý xem chi tiết
+                <select name="revenue_quarter">
+                    <?php for ($quarter = 1; $quarter <= 4; $quarter++): ?>
+                        <option value="<?= $quarter ?>"<?= $revenueQuarter === $quarter ? ' selected' : '' ?>>Quý <?= $quarter ?></option>
+                    <?php endfor; ?>
                 </select>
-            </label>
-            <label id="chart-month-controls"<?= $chartMode !== 'month' ? ' hidden' : '' ?>>Khoảng tháng
-                <select id="chart-month-range" name="month_range">
-                    <?php foreach (['3', '6', '9', '12', 'custom'] as $range): ?>
-                        <?php $rangeLabel = $range === 'custom' ? 'Tùy chỉnh' : $range . ' tháng gần nhất'; ?>
-                        <option value="<?= $range ?>"<?= $monthRange === $range ? ' selected' : '' ?>><?= $rangeLabel ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <label id="chart-custom-months-field"<?= $chartMode !== 'month' || $monthRange !== 'custom' ? ' hidden' : '' ?>>Số tháng (1–120)
-                <input id="chart-custom-months" name="custom_months" type="number" min="1" max="120" step="1" value="<?= (int) $customMonths ?>">
             </label>
             <label>Sản phẩm
                 <select name="product_id">
@@ -163,23 +147,33 @@ $employeeHeading = $employeePeriod === 'quarter'
             </label>
             <button class="btn" type="submit">Xem thống kê</button>
         </form>
-        <?php if ($chartError !== ''): ?>
-            <div class="backend-notice backend-error" role="alert"><?= appEscape($chartError) ?></div>
-        <?php endif; ?>
-        <div class="chart-summary">
-            <span><?= appEscape($chartSummary['label']) ?></span>
-            <strong>Doanh thu: <?= $dashboardMoney($chartSummary['revenue']) ?></strong>
-            <span>Số đơn: <b><?= number_format($chartSummary['orderCount']) ?> đơn</b></span>
-        </div>
-        <div class="chart backend-quarter-chart<?= $chartMode === 'month' ? ' backend-month-chart' : '' ?>" role="img" aria-label="Biểu đồ doanh thu theo <?= $chartMode === 'month' ? 'tháng' : 'quý' ?>">
-            <?php foreach ($chartPeriods as $period): ?>
-                <?php $barHeight = $period['revenue'] > 0 ? max(4, ($period['revenue'] / $maxChartRevenue) * 100) : 0; ?>
-                <div class="bar-wrap">
-                    <span class="backend-bar-value"><?= $dashboardMoney($period['revenue']) ?></span>
-                    <div class="bar" style="height: <?= number_format($barHeight, 2, '.', '') ?>%" title="<?= appEscape($dashboardMoney($period['revenue'])) ?> · <?= (int) $period['orderCount'] ?> đơn"></div>
-                    <span class="bar-label"><?= appEscape($period['label']) ?></span>
-                </div>
-            <?php endforeach; ?>
+        <?php
+        $quarterRevenueTotal = array_sum(array_column($quarterMonthlyRows, 'revenue'));
+        $quarterOrderTotal = array_sum(array_column($quarterMonthlyRows, 'orderCount'));
+        ?>
+        <h3>Doanh thu theo tháng - Quý <?= $revenueQuarter ?>/<?= (int) $dashboard['year'] ?></h3>
+        <div class="table-wrap">
+            <table class="data-table financial-table">
+                <thead>
+                    <tr><th>Tháng</th><th>Số đơn</th><th class="money">Doanh thu</th></tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($quarterMonthlyRows as $row): ?>
+                        <tr>
+                            <td><?= appEscape($row['label']) ?></td>
+                            <td><?= number_format($row['orderCount']) ?></td>
+                            <td class="money"><?= $dashboardMoney($row['revenue']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>Tổng quý</th>
+                        <th><?= number_format($quarterOrderTotal) ?></th>
+                        <th class="money"><?= $dashboardMoney($quarterRevenueTotal) ?></th>
+                    </tr>
+                </tfoot>
+            </table>
         </div>
     </section>
 </div>
