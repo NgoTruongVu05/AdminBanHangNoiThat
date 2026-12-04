@@ -29,10 +29,10 @@ function appConsumeFlash()
     return $message;
 }
 
-function appRedirectWithFlash($page, $message)
+function appRedirectWithFlash($page, $message, array $query = [])
 {
     $_SESSION['flash_message'] = $message;
-    header('Location: index.php?page=' . rawurlencode($page));
+    header('Location: index.php?' . http_build_query(['page' => $page] + $query));
     exit;
 }
 

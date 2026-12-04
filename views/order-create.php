@@ -1,0 +1,103 @@
+<?php
+$postedValue = static function ($value): string {
+    return is_scalar($value) ? (string) $value : '';
+};
+$postedProducts = is_array($_POST['product'] ?? null) ? $_POST['product'] : [''];
+$postedQuantities = is_array($_POST['quantity'] ?? null) ? $_POST['quantity'] : [1];
+$closeOrderCreate = 'index.php?' . http_build_query(
+    ['page' => 'orders'] + array_filter($orderFilterQuery, static fn ($value) => $value !== '')
+);
+$renderOrderItem = static function ($selectedProduct, $quantity) use ($orderProducts, $formatOrderMoney): void {
+    ?>
+    <div class="order-item-row" data-order-item>
+        <select name="product[]" aria-label="Sản phẩm" required>
+            <option value="">Chọn sản phẩm</option>
+            <?php foreach ($orderProducts as $product): ?>
+                <option value="<?= (int) $product['ID_sanPham'] ?>"
+                        data-price="<?= appEscape($product['donGia']) ?>" data-stock="<?= (int) $product['soLuong'] ?>"
+                        <?= (string) $product['ID_sanPham'] === $selectedProduct ? 'selected' : '' ?>>
+                    <?= appEscape($product['tenSanPham']) ?> (tồn <?= (int) $product['soLuong'] ?>)
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <input name="quantity[]" type="number" min="1" step="1" value="<?= appEscape($quantity) ?>" aria-label="Số lượng" required>
+        <output data-unit-price aria-label="Đơn giá"><?= appEscape($formatOrderMoney(0)) ?></output>
+        <button type="button" class="btn alt" data-remove-item aria-label="Xóa sản phẩm">×</button>
+    </div>
+    <?php
+};
+?>
+<div class="modal-backdrop order-create-backdrop">
+    <form class="modal order-create-form" id="order-create-form" method="post" role="dialog" aria-modal="true" aria-labelledby="order-create-title">
+        <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
+        <input type="hidden" name="operation" value="create">
+        <h2 id="order-create-title">Tạo hóa đơn cho khách</h2>
+        <?php if ($orderError !== ''): ?>
+            <p class="form-message error" role="alert"><?= appEscape($orderError) ?></p>
+        <?php endif; ?>
+        <?php if (!$orderCustomers || !$orderProducts || ($orderEmployee === '' && !$orderEmployees)): ?>
+            <p class="form-message error">Cần có khách hàng đang hoạt động, nhân viên và sản phẩm còn hàng để lập hóa đơn.</p>
+        <?php endif; ?>
+        <div class="form-row">
+            <label for="order-create-customer">Khách hàng</label>
+            <select id="order-create-customer" name="customer" required autofocus>
+                <option value="">Chọn khách hàng</option>
+                <?php foreach ($orderCustomers as $customer): ?>
+                    <option value="<?= (int) $customer['ID_khachHang'] ?>"<?= (string) $customer['ID_khachHang'] === $postedValue($_POST['customer'] ?? '') ? ' selected' : '' ?>>
+                        <?= appEscape($customer['hoTen'] ?: 'Khách hàng #' . $customer['ID_khachHang']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <?php if ($orderEmployees): ?>
+            <div class="form-row">
+                <label for="order-create-employee">Nhân viên lập</label>
+                <select id="order-create-employee" name="employee" required>
+                    <option value="">Chọn nhân viên</option>
+                    <?php foreach ($orderEmployees as $employeeOption): ?>
+                        <option value="<?= appEscape($employeeOption['CCCD']) ?>"<?= (string) $employeeOption['CCCD'] === $postedValue($_POST['employee'] ?? '') ? ' selected' : '' ?>>
+                            <?= appEscape($employeeOption['hoTen']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        <?php endif; ?>
+        <div class="form-row">
+            <label>Ngày đặt</label>
+            <time datetime="<?= $orderToday ?>"><?= appEscape($formatOrderDate($orderToday)) ?></time>
+        </div>
+        <fieldset class="order-item-fields">
+            <legend>Sản phẩm</legend>
+            <div class="order-item-row order-item-heading" aria-hidden="true"><span>Sản phẩm</span><span>Số lượng</span><span>Đơn giá</span></div>
+            <div id="order-create-items">
+                <?php foreach ($postedProducts ?: [''] as $index => $productId): ?>
+                    <?php $renderOrderItem($postedValue($productId), $postedValue($postedQuantities[$index] ?? 1)); ?>
+                <?php endforeach; ?>
+            </div>
+            <template id="order-item-template"><?php $renderOrderItem('', 1); ?></template>
+            <button class="btn alt" type="button" id="add-order-item">Thêm sản phẩm</button>
+        </fieldset>
+        <div class="form-row">
+            <label for="order-create-promotion">Khuyến mãi</label>
+            <select id="order-create-promotion" name="order_promotion">
+                <option value="">Không áp dụng</option>
+                <?php foreach ($orderPromotions as $value => $promotionOption): ?>
+                    <option value="<?= appEscape($value) ?>" data-rules="<?= appEscape(json_encode($promotionOption['rules'])) ?>"
+                            <?= $value === $postedValue($_POST['order_promotion'] ?? '') ? 'selected' : '' ?>>
+                        <?= appEscape($promotionOption['label']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <span class="order-promotion-message" id="order-create-promotion-message" aria-live="polite"></span>
+        </div>
+        <div class="order-create-summary" aria-live="polite">
+            <div><span>Tạm tính</span><strong id="order-create-subtotal">0 ₫</strong></div>
+            <div><span>Tiền khuyến mãi</span><strong id="order-create-discount">0 ₫</strong></div>
+            <div class="order-create-total"><span>Thành tiền</span><strong id="order-create-total">0 ₫</strong></div>
+        </div>
+        <div class="modal-actions">
+            <a class="btn alt" id="close-order-create" href="<?= appEscape($closeOrderCreate) ?>">Hủy</a>
+            <button class="btn" type="submit" <?= !$orderCustomers || !$orderProducts || ($orderEmployee === '' && !$orderEmployees) ? 'disabled' : '' ?>>Lưu hóa đơn</button>
+        </div>
+    </form>
+</div>
