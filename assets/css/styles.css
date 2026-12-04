@@ -1098,6 +1098,16 @@ body,
     font-size: 12px;
 }
 
+.product-image {
+    display: block;
+    width: 72px;
+    height: 56px;
+    margin: 0 auto;
+    border-radius: 4px;
+    background: #f0ece6;
+    object-fit: cover;
+}
+
 .data-table tbody tr:hover {
     background: #fbf8f3
 }

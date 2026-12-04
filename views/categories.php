@@ -1,6 +1,7 @@
 <?php
-require_once __DIR__ . '/../models/categoriesModel.php';
-$categories = getAllCategories();
+require_once __DIR__ . '/../controllers/CatalogRequestHelpers.php';
+$csrfToken = catalogCsrfToken();
+$categories = $GLOBALS['categories'] ?? [];
 $escapeHtml = static function ($value) {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 };
@@ -35,7 +36,7 @@ $escapeHtml = static function ($value) {
                     <?php foreach ($categories as $category): ?>
                         <?php $isActive = (int)$category['trangThai'] === 1; ?>
                         <?php $canDelete = (int)$category['isDeleted'] === 1; ?>
-                        <tr data-edit-name="<?= $escapeHtml($category['tenLoai']) ?>" data-can-delete="<?= (int)$category['isDeleted'] ?>" data-locked="<?= $isActive ? '0' : '1' ?>">
+                        <tr data-record-id="<?= (int)$category['ID_loaiSP'] ?>" data-edit-name="<?= $escapeHtml($category['tenLoai']) ?>" data-can-delete="<?= (int)$category['isDeleted'] ?>" data-locked="<?= $isActive ? '0' : '1' ?>">
                             <td><?= $escapeHtml($category['ID_loaiSP']) ?></td>
                             <td><?= $escapeHtml($category['tenLoai']) ?></td>
                             <td><?= number_format((int)$category['soLuongSanPham'], 0, ',', '.') ?></td>
@@ -55,8 +56,11 @@ $escapeHtml = static function ($value) {
 </section>
 
 <div class="modal-backdrop" data-form-backdrop data-entity-label="loại sản phẩm" data-add-title="Thêm loại sản phẩm" data-edit-title="Cập nhật loại sản phẩm" hidden>
-    <form class="modal" data-catalog-form>
+    <form class="modal" data-catalog-form method="post" action="index.php?page=categories">
         <h2 data-form-title>Thêm loại sản phẩm</h2>
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+        <input type="hidden" name="action" value="create" data-form-action>
+        <input type="hidden" name="id" value="" data-form-id>
         <div class="form-row">
             <label for="category-name">Tên loại sản phẩm</label>
             <input id="category-name" name="tenLoai" type="text" data-edit-field="editName" required>
@@ -67,6 +71,12 @@ $escapeHtml = static function ($value) {
         </div>
     </form>
 </div>
+<form method="post" action="index.php?page=categories" data-confirmed-action-form hidden>
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+    <input type="hidden" name="action" value="" data-action-value>
+    <input type="hidden" name="id" value="" data-action-id>
+    <input type="hidden" name="status" value="" data-action-status>
+</form>
 <div class="alert-backdrop" data-confirm-backdrop hidden>
     <section class="alert-modal alert-info" role="alertdialog" aria-modal="true" aria-labelledby="category-confirm-message">
         <div class="alert-modal-icon"><span class="material-symbols-outlined">help</span></div>

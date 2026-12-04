@@ -1,14 +1,40 @@
 <?php
-require_once __DIR__ . '/../models/productsModel.php';
-require_once __DIR__ . '/../models/categoriesModel.php';
-require_once __DIR__ . '/../models/woodsModel.php';
-require_once __DIR__ . '/../models/stylesModel.php';
-$products = getAllProducts();
-$productCategories = getAllCategories();
-$productWoods = getAllWoods();
-$productStyles = getAllStyles();
+require_once __DIR__ . '/../controllers/CatalogRequestHelpers.php';
+$csrfToken = catalogCsrfToken();
+$products = $GLOBALS['products'] ?? [];
+$productCategories = $GLOBALS['productCategories'] ?? [];
+$productWoods = $GLOBALS['productWoods'] ?? [];
+$productStyles = $GLOBALS['productStyles'] ?? [];
 $escapeHtml = static function ($value) {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
+};
+$productImageUrl = static function ($imagePath) {
+    $placeholder = 'assets/images/product-placeholder.svg';
+    $imagePath = trim((string)($imagePath ?? ''));
+    if ($imagePath === '') {
+        return $placeholder;
+    }
+
+    $urlParts = parse_url($imagePath);
+    if ($urlParts !== false && isset($urlParts['scheme'], $urlParts['host'])
+        && in_array(strtolower($urlParts['scheme']), ['http', 'https'], true)) {
+        return $imagePath;
+    }
+
+    $projectRoot = realpath(__DIR__ . '/..');
+    if ($projectRoot === false) {
+        return $placeholder;
+    }
+
+    $relativePath = ltrim(str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $imagePath), DIRECTORY_SEPARATOR);
+    $filePath = realpath($projectRoot . DIRECTORY_SEPARATOR . $relativePath);
+    if ($filePath === false || !is_file($filePath)
+        || strpos($filePath, $projectRoot . DIRECTORY_SEPARATOR) !== 0) {
+        return $placeholder;
+    }
+
+    $webPath = substr($filePath, strlen($projectRoot) + 1);
+    return implode('/', array_map('rawurlencode', explode(DIRECTORY_SEPARATOR, $webPath)));
 };
 ?>
 <!-- Products View - Quản lý sản phẩm nội thất -->
@@ -28,9 +54,11 @@ $escapeHtml = static function ($value) {
             <thead>
                 <tr>
                     <th>Mã sản phẩm</th>
+                    <th>Hình ảnh</th>
                     <th>Tên sản phẩm</th>
                     <th>Loại sản phẩm</th>
                     <th>Kiểu dáng</th>
+                    <th>Đơn giá</th>
                     <th>Số lượng</th>
                     <th>Trạng thái</th>
                     <th>Thao tác</th>
@@ -38,25 +66,37 @@ $escapeHtml = static function ($value) {
             </thead>
             <tbody id="products-body">
                 <?php if (!$products): ?>
-                    <tr><td colspan="7">Chưa có sản phẩm.</td></tr>
+                    <tr><td colspan="9">Chưa có sản phẩm.</td></tr>
                 <?php else: ?>
                     <?php foreach ($products as $product): ?>
                         <?php $isActive = (int)$product['trangThai'] === 1; ?>
                         <?php $canDelete = (int)$product['isDeleted'] === 1; ?>
                         <tr
+                            data-record-id="<?= (int)$product['ID_sanPham'] ?>"
                             data-edit-name="<?= $escapeHtml($product['tenSanPham']) ?>"
                             data-edit-category-id="<?= $escapeHtml($product['ID_loaiSP'] ?? '') ?>"
                             data-edit-style-id="<?= $escapeHtml($product['ID_kieuDang']) ?>"
                             data-edit-wood-id="<?= $escapeHtml($product['ID_maGo']) ?>"
-                            data-edit-price="<?= $escapeHtml($product['donGia']) ?>"
+                            data-edit-price="<?= $escapeHtml((int)$product['donGia']) ?>"
+                            data-edit-quantity="<?= $escapeHtml($product['soLuong'] ?? 0) ?>"
                             data-edit-description="<?= $escapeHtml($product['moTa'] ?? '') ?>"
                             data-can-delete="<?= (int)$product['isDeleted'] ?>"
                             data-locked="<?= $isActive ? '0' : '1' ?>"
                         >
                             <td><?= $escapeHtml($product['ID_sanPham']) ?></td>
+                            <td>
+                                <img
+                                    class="product-image"
+                                    src="<?= $escapeHtml($productImageUrl($product['hinhAnh'] ?? null)) ?>"
+                                    alt="Ảnh <?= $escapeHtml($product['tenSanPham']) ?>"
+                                    loading="lazy"
+                                    decoding="async"
+                                >
+                            </td>
                             <td><?= $escapeHtml($product['tenSanPham']) ?></td>
                             <td><?= $escapeHtml($product['tenLoai'] ?? '—') ?></td>
                             <td><?= $escapeHtml($product['tenKieuDang'] ?? '—') ?></td>
+                            <td><?= number_format((float)$product['donGia'], 0, ',', '.') ?> ₫</td>
                             <td><?= number_format((int)$product['soLuong'], 0, ',', '.') ?></td>
                             <td><span class="tag <?= $isActive ? 'green' : 'warn' ?>"><?= $isActive ? 'Hoạt động' : 'Ngừng hoạt động' ?></span></td>
                             <td class="actions">
@@ -73,8 +113,11 @@ $escapeHtml = static function ($value) {
 </section>
 
 <div class="modal-backdrop" data-form-backdrop data-entity-label="sản phẩm" data-add-title="Thêm sản phẩm nội thất" data-edit-title="Cập nhật sản phẩm nội thất" hidden>
-    <form class="modal" data-catalog-form>
+    <form class="modal" data-catalog-form method="post" action="index.php?page=products" enctype="multipart/form-data">
         <h2 data-form-title>Thêm sản phẩm nội thất</h2>
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+        <input type="hidden" name="action" value="create" data-form-action>
+        <input type="hidden" name="id" value="" data-form-id>
         <div class="form-row">
             <label for="product-name">Tên sản phẩm</label>
             <input id="product-name" name="tenSanPham" type="text" data-edit-field="editName" required>
@@ -84,7 +127,7 @@ $escapeHtml = static function ($value) {
             <select id="product-category" name="ID_loaiSP" data-edit-field="editCategoryId" required>
                 <option value="">Chọn loại sản phẩm</option>
                 <?php foreach ($productCategories as $category): ?>
-                    <option value="<?= (int)$category['ID_loaiSP'] ?>"><?= $escapeHtml($category['tenLoai']) ?></option>
+                    <option value="<?= (int)$category['ID_loaiSP'] ?>" data-status="<?= (int)$category['trangThai'] ?>"><?= $escapeHtml($category['tenLoai']) ?><?= (int)$category['trangThai'] === 1 ? '' : ' (đã khóa)' ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -93,7 +136,7 @@ $escapeHtml = static function ($value) {
             <select id="product-style" name="ID_kieuDang" data-edit-field="editStyleId" required>
                 <option value="">Chọn kiểu dáng</option>
                 <?php foreach ($productStyles as $style): ?>
-                    <option value="<?= (int)$style['ID_kieuDang'] ?>" data-category-id="<?= (int)$style['ID_loaiSP'] ?>"><?= $escapeHtml($style['tenKieuDang']) ?></option>
+                    <option value="<?= (int)$style['ID_kieuDang'] ?>" data-category-id="<?= (int)$style['ID_loaiSP'] ?>" data-status="<?= (int)$style['trangThai'] ?>"><?= $escapeHtml($style['tenKieuDang']) ?><?= (int)$style['trangThai'] === 1 ? '' : ' (đã khóa)' ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -102,13 +145,17 @@ $escapeHtml = static function ($value) {
             <select id="product-wood" name="ID_maGo" data-edit-field="editWoodId" required>
                 <option value="">Chọn loại gỗ</option>
                 <?php foreach ($productWoods as $wood): ?>
-                    <option value="<?= (int)$wood['ID_maGo'] ?>"><?= $escapeHtml($wood['tenGo']) ?></option>
+                    <option value="<?= (int)$wood['ID_maGo'] ?>" data-status="<?= (int)$wood['trangThai'] ?>"><?= $escapeHtml($wood['tenGo']) ?><?= (int)$wood['trangThai'] === 1 ? '' : ' (đã khóa)' ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
         <div class="form-row">
             <label for="product-price">Đơn giá</label>
-            <input id="product-price" name="donGia" type="number" min="0.01" step="0.01" data-edit-field="editPrice" required>
+            <input id="product-price" name="donGia" type="number" min="1" max="9999999999999" step="1" data-edit-field="editPrice" required>
+        </div>
+        <div class="form-row">
+            <label for="product-quantity">Số lượng</label>
+            <input id="product-quantity" name="soLuong" type="number" min="0" step="1" data-edit-field="editQuantity" required>
         </div>
         <div class="form-row">
             <label for="product-description">Mô tả</label>
@@ -124,6 +171,12 @@ $escapeHtml = static function ($value) {
         </div>
     </form>
 </div>
+<form method="post" action="index.php?page=products" data-confirmed-action-form hidden>
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+    <input type="hidden" name="action" value="" data-action-value>
+    <input type="hidden" name="id" value="" data-action-id>
+    <input type="hidden" name="status" value="" data-action-status>
+</form>
 <div class="alert-backdrop" data-confirm-backdrop hidden>
     <section class="alert-modal alert-info" role="alertdialog" aria-modal="true" aria-labelledby="product-confirm-message">
         <div class="alert-modal-icon"><span class="material-symbols-outlined">help</span></div>

@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../models/stylesModel.php';
-require_once __DIR__ . '/../models/categoriesModel.php';
-$styles = getAllStyles();
-$styleCategories = getAllCategories();
+require_once __DIR__ . '/../controllers/CatalogRequestHelpers.php';
+$csrfToken = catalogCsrfToken();
+$styles = $GLOBALS['styles'] ?? [];
+$styleCategories = $GLOBALS['styleCategories'] ?? [];
 $escapeHtml = static function ($value) {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 };
@@ -37,7 +37,7 @@ $escapeHtml = static function ($value) {
                     <?php foreach ($styles as $style): ?>
                         <?php $isActive = (int)$style['trangThai'] === 1; ?>
                         <?php $canDelete = (int)$style['isDeleted'] === 1; ?>
-                        <tr data-edit-name="<?= $escapeHtml($style['tenKieuDang']) ?>" data-edit-category-id="<?= $escapeHtml($style['ID_loaiSP']) ?>" data-can-delete="<?= (int)$style['isDeleted'] ?>" data-locked="<?= $isActive ? '0' : '1' ?>">
+                        <tr data-record-id="<?= (int)$style['ID_kieuDang'] ?>" data-edit-name="<?= $escapeHtml($style['tenKieuDang']) ?>" data-edit-category-id="<?= $escapeHtml($style['ID_loaiSP']) ?>" data-can-delete="<?= (int)$style['isDeleted'] ?>" data-locked="<?= $isActive ? '0' : '1' ?>">
                             <td><?= $escapeHtml($style['ID_kieuDang']) ?></td>
                             <td><?= $escapeHtml($style['tenKieuDang']) ?></td>
                             <td><?= $escapeHtml($style['tenLoai']) ?></td>
@@ -56,8 +56,11 @@ $escapeHtml = static function ($value) {
 </section>
 
 <div class="modal-backdrop" data-form-backdrop data-entity-label="kiểu dáng nội thất" data-add-title="Thêm kiểu dáng nội thất" data-edit-title="Cập nhật kiểu dáng nội thất" hidden>
-    <form class="modal" data-catalog-form>
+    <form class="modal" data-catalog-form method="post" action="index.php?page=styles">
         <h2 data-form-title>Thêm kiểu dáng nội thất</h2>
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+        <input type="hidden" name="action" value="create" data-form-action>
+        <input type="hidden" name="id" value="" data-form-id>
         <div class="form-row">
             <label for="style-name">Tên kiểu dáng</label>
             <input id="style-name" name="tenKieuDang" type="text" data-edit-field="editName" required>
@@ -67,7 +70,7 @@ $escapeHtml = static function ($value) {
             <select id="style-category" name="ID_loaiSP" data-edit-field="editCategoryId" required>
                 <option value="">Chọn loại sản phẩm</option>
                 <?php foreach ($styleCategories as $category): ?>
-                    <option value="<?= (int)$category['ID_loaiSP'] ?>"><?= $escapeHtml($category['tenLoai']) ?></option>
+                    <option value="<?= (int)$category['ID_loaiSP'] ?>" data-status="<?= (int)$category['trangThai'] ?>"><?= $escapeHtml($category['tenLoai']) ?><?= (int)$category['trangThai'] === 1 ? '' : ' (đã khóa)' ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -77,6 +80,12 @@ $escapeHtml = static function ($value) {
         </div>
     </form>
 </div>
+<form method="post" action="index.php?page=styles" data-confirmed-action-form hidden>
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+    <input type="hidden" name="action" value="" data-action-value>
+    <input type="hidden" name="id" value="" data-action-id>
+    <input type="hidden" name="status" value="" data-action-status>
+</form>
 <div class="alert-backdrop" data-confirm-backdrop hidden>
     <section class="alert-modal alert-info" role="alertdialog" aria-modal="true" aria-labelledby="style-confirm-message">
         <div class="alert-modal-icon"><span class="material-symbols-outlined">help</span></div>

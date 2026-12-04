@@ -75,6 +75,15 @@ if (!isset($viewFiles[$page]) || (!$isAdmin && in_array($page, ['promotions', 's
 $title = $titles[$page];
 $username = htmlspecialchars($account['username'] ?? 'Quản trị viên', ENT_QUOTES, 'UTF-8');
 $role = htmlspecialchars($account['role'] ?? 'ADMIN', ENT_QUOTES, 'UTF-8');
+$catalogControllers = [
+    'products' => 'ProductsController.php',
+    'categories' => 'CategoriesController.php',
+    'woods' => 'WoodsController.php',
+    'styles' => 'StylesController.php',
+];
+if (isset($catalogControllers[$page])) {
+    require __DIR__ . '/controllers/' . $catalogControllers[$page];
+}
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -86,7 +95,7 @@ $role = htmlspecialchars($account['role'] ?? 'ADMIN', ENT_QUOTES, 'UTF-8');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=<?= filemtime(__DIR__ . '/styles.css') ?>">
+    <link rel="stylesheet" href="assets/css/styles.css?v=<?= filemtime(__DIR__ . '/assets/css/styles.css') ?>">
 </head>
 <body>
     <div class="app">
@@ -131,12 +140,20 @@ $role = htmlspecialchars($account['role'] ?? 'ADMIN', ENT_QUOTES, 'UTF-8');
             </header>
             <div class="content">
                 <div class="page-title"><div><h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1></div></div>
+                <?php if (!empty($catalogFlash)): ?>
+                    <div
+                        data-catalog-flash
+                        data-notice-type="<?= htmlspecialchars($catalogFlash['type'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-notice-message="<?= htmlspecialchars($catalogFlash['message'], ENT_QUOTES, 'UTF-8') ?>"
+                        hidden
+                    ></div>
+                <?php endif; ?>
                 <?php require __DIR__ . '/views/' . $viewFiles[$page]; ?>
             </div>
         </main>
     </div>
     <?php if (in_array($page, ['products', 'categories', 'woods', 'styles'], true)): ?>
-        <script src="controllers/<?= $page ?>Controller.js?v=<?= filemtime(__DIR__ . '/controllers/' . $page . 'Controller.js') ?>" defer></script>
+        <script src="assets/js/<?= $page ?>Controller.js?v=<?= filemtime(__DIR__ . '/assets/js/' . $page . 'Controller.js') ?>" defer></script>
     <?php endif; ?>
 </body>
 </html>

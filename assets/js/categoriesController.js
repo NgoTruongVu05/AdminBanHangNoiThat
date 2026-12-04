@@ -4,6 +4,9 @@
 
     const form = formBackdrop.querySelector('[data-catalog-form]');
     const formTitle = formBackdrop.querySelector('[data-form-title]');
+    const formAction = form.querySelector('[data-form-action]');
+    const formId = form.querySelector('[data-form-id]');
+    const actionForm = document.querySelector('[data-confirmed-action-form]');
     const confirmBackdrop = document.querySelector('[data-confirm-backdrop]');
     const confirmMessage = confirmBackdrop.querySelector('[data-confirm-message]');
     const confirmCancel = confirmBackdrop.querySelector('[data-confirm-cancel]');
@@ -17,7 +20,8 @@
 
     function showNotice(message, type) {
         noticeModal.className = `alert-modal alert-${type}`;
-        noticeIcon.textContent = type === 'warning' ? 'warning' : 'info';
+        const icons = { success: 'check_circle', error: 'error', warning: 'warning', info: 'info' };
+        noticeIcon.textContent = icons[type] || icons.info;
         noticeMessage.textContent = message;
         noticeBackdrop.hidden = false;
         noticeClose.focus();
@@ -25,6 +29,8 @@
 
     function openForm(mode, row) {
         form.reset();
+        formAction.value = mode === 'edit' ? 'update' : 'create';
+        formId.value = row?.dataset.recordId || '';
         formTitle.textContent = mode === 'edit'
             ? formBackdrop.dataset.editTitle
             : formBackdrop.dataset.addTitle;
@@ -51,7 +57,7 @@
         confirmMessage.textContent = action === 'delete'
             ? `Bạn có chắc muốn xóa ${entity} này?`
             : `Bạn có chắc muốn ${isLocked ? 'mở khóa' : 'khóa'} ${entity} này?`;
-        pendingAction = { action, entity, isLocked };
+        pendingAction = { action, entity, isLocked, id: row.dataset.recordId };
         confirmBackdrop.hidden = false;
         confirmOk.focus();
     }
@@ -73,11 +79,6 @@
         else openConfirmation(action, row);
     });
 
-    form.addEventListener('submit', event => {
-        event.preventDefault();
-        showNotice('Biểu mẫu chưa được kết nối thao tác lưu dữ liệu.', 'warning');
-    });
-
     formBackdrop.querySelector('[data-form-cancel]').addEventListener('click', () => {
         formBackdrop.hidden = true;
     });
@@ -97,11 +98,13 @@
     });
     confirmOk.addEventListener('click', () => {
         if (!pendingAction) return;
-        const { action, entity, isLocked } = pendingAction;
+        const { action, isLocked, id } = pendingAction;
         pendingAction = null;
         confirmBackdrop.hidden = true;
-        const actionLabel = action === 'delete' ? 'xóa' : (isLocked ? 'mở khóa' : 'khóa');
-        showNotice(`Đã xác nhận thao tác ${actionLabel} ${entity}, nhưng chưa kết nối cập nhật dữ liệu.`, 'info');
+        actionForm.querySelector('[data-action-value]').value = action === 'delete' ? 'delete' : 'toggle';
+        actionForm.querySelector('[data-action-id]').value = id;
+        actionForm.querySelector('[data-action-status]').value = isLocked ? '1' : '0';
+        actionForm.submit();
     });
 
     noticeClose.addEventListener('click', () => {
@@ -110,6 +113,11 @@
     noticeBackdrop.addEventListener('click', event => {
         if (event.target === noticeBackdrop) noticeBackdrop.hidden = true;
     });
+
+    const catalogFlash = document.querySelector('[data-catalog-flash]');
+    if (catalogFlash) {
+        showNotice(catalogFlash.dataset.noticeMessage, catalogFlash.dataset.noticeType);
+    }
 
     document.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
