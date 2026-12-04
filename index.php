@@ -1,6 +1,6 @@
 <?php
-require 'config.php';
-require 'auth.php';
+require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/controllers/AuthController.php';
 
 if (isset($_GET['logout'])) {
     $_SESSION = [];
@@ -75,14 +75,19 @@ if (!isset($viewFiles[$page]) || (!$isAdmin && in_array($page, ['promotions', 's
 $title = $titles[$page];
 $username = htmlspecialchars($account['username'] ?? 'Quản trị viên', ENT_QUOTES, 'UTF-8');
 $role = htmlspecialchars($account['role'] ?? 'ADMIN', ENT_QUOTES, 'UTF-8');
-$catalogControllers = [
-    'products' => 'ProductsController.php',
-    'categories' => 'CategoriesController.php',
-    'woods' => 'WoodsController.php',
-    'styles' => 'StylesController.php',
-];
-if (isset($catalogControllers[$page])) {
-    require __DIR__ . '/controllers/' . $catalogControllers[$page];
+
+if ($page === 'dashboard') {
+    require_once __DIR__ . '/controllers/DashboardController.php';
+    extract(loadDashboardPage($pdo), EXTR_SKIP);
+} elseif ($page === 'imports') {
+    require_once __DIR__ . '/controllers/ImportsController.php';
+    extract(handleImportsPage($pdo), EXTR_SKIP);
+} elseif ($page === 'suppliers') {
+    require_once __DIR__ . '/controllers/SuppliersController.php';
+    extract(handleSuppliersPage($pdo), EXTR_SKIP);
+} elseif ($page === 'customers') {
+    require_once __DIR__ . '/controllers/CustomersController.php';
+    extract(handleCustomersPage($pdo), EXTR_SKIP);
 }
 ?>
 <!DOCTYPE html>
@@ -152,8 +157,18 @@ if (isset($catalogControllers[$page])) {
             </div>
         </main>
     </div>
-    <?php if (in_array($page, ['products', 'categories', 'woods', 'styles'], true)): ?>
-        <script src="assets/js/<?= $page ?>Controller.js?v=<?= filemtime(__DIR__ . '/assets/js/' . $page . 'Controller.js') ?>" defer></script>
+    <?php if ($page === 'dashboard'): ?>
+        <script src="assets/js/dashboard.js?v=<?= filemtime(__DIR__ . '/assets/js/dashboard.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'imports'): ?>
+        <script src="assets/js/imports.js?v=<?= filemtime(__DIR__ . '/assets/js/imports.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'suppliers'): ?>
+        <script src="assets/js/suppliers.js?v=<?= filemtime(__DIR__ . '/assets/js/suppliers.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'customers'): ?>
+        <script src="assets/js/customers.js?v=<?= filemtime(__DIR__ . '/assets/js/customers.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php endif; ?>
 </body>
 </html>
