@@ -5,7 +5,35 @@ require_once __DIR__ . '/controllers/AuthController.php';
 if (isset($_GET['logout'])) {
     $_SESSION = [];
     session_destroy();
-    header('Location: login.php');
+    header('Location: index.php?login=1');
+    exit;
+}
+
+if (isset($_GET['login'])) {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        header('Content-Type: application/json; charset=utf-8');
+        $authenticated = authenticateAccount(
+            $_POST['username'] ?? null,
+            $_POST['password'] ?? null
+        );
+        if (!$authenticated) {
+            http_response_code(401);
+        }
+        echo json_encode(
+            $authenticated
+                ? ['success' => true]
+                : ['success' => false, 'message' => 'Tên đăng nhập hoặc mật khẩu không chính xác.'],
+            JSON_UNESCAPED_UNICODE
+        );
+        exit;
+    }
+
+    if (isLoggedIn()) {
+        header('Location: index.php');
+        exit;
+    }
+
+    require __DIR__ . '/views/login.php';
     exit;
 }
 
