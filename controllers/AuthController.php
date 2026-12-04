@@ -24,21 +24,29 @@ function getAccountByUsername(string $username)
     return $account ?: null;
 }
 
-function isLoggedIn()
-{
-    return isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
+function isLoggedIn() { return isset($_SESSION['logged_in']) && $_SESSION['logged_in']===true; }
+function authenticateAccount($username, $password) {
+    if (!is_string($username) || !is_string($password)) {
+        return false;
+    }
+
+    $account = getAccountByUsername(trim($username));
+    if (!$account || (int)$account['status'] !== 1 || !isset($account['password'])
+        || !hash_equals((string)$account['password'], $password)) {
+        return false;
+    }
+
+    unset($account['password']);
+    session_regenerate_id(true);
+    $_SESSION['logged_in'] = true;
+    $_SESSION['current_account'] = $account;
+
+    return true;
 }
 
-function requireAuth()
-{
+function requireAuth() {
     if (!isLoggedIn()) {
-        $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
-        $baseUrl = str_replace('\\', '/', dirname($scriptName));
-        if ($baseUrl === '.' || $baseUrl === '/') {
-            $baseUrl = '';
-        }
-
-        header('Location: ' . rtrim($baseUrl, '/') . '/login.php');
+        header('Location: ' . BASE_URL . '/index.php?login=1');
         exit;
     }
 }

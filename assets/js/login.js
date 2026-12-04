@@ -1,7 +1,7 @@
 document.getElementById('loginForm').addEventListener('submit', function (event) {
     event.preventDefault();
 
-    fetch('login.php', {
+    fetch('index.php?login=1', {
         method: 'POST',
         body: new FormData(this),
     })
@@ -16,6 +16,11 @@ document.getElementById('loginForm').addEventListener('submit', function (event)
 
             var errorElement = document.querySelector('.login-error');
             errorElement.textContent = data.message || 'Đăng nhập thất bại';
+            errorElement.hidden = false;
+        })
+        .catch(function () {
+            var errorElement = document.querySelector('.login-error');
+            errorElement.textContent = 'Không thể kết nối máy chủ. Vui lòng thử lại.';
             errorElement.hidden = false;
         });
 });
