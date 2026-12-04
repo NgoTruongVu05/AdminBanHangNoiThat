@@ -2564,6 +2564,16 @@ body,
     align-items: center;
 }
 
+.account-identity {
+    display: grid;
+    gap: 4px;
+}
+
+.account-identity small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
 .backend-panel {
     margin-bottom: 18px;
 }
@@ -3882,6 +3892,66 @@ body,
     padding: 18px;
 }
 
+.account-modal-backdrop {
+    z-index: 15;
+    overflow-y: auto;
+    padding: 18px;
+}
+
+.account-modal {
+    width: min(560px, calc(100vw - 36px));
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
+.account-fields {
+    grid-template-columns: 1fr;
+    gap: 13px;
+}
+
+.account-fields label {
+    display: grid;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.account-fields input,
+.account-fields select {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    border: 1px solid #d3cabe;
+    padding: 0 10px;
+    background: #f8f5ef;
+    color: var(--ink);
+}
+
+.account-fields input:focus,
+.account-fields select:focus {
+    border-color: var(--brown);
+    outline: 2px solid #8f522d1a;
+}
+
+.account-fields input[readonly] {
+    color: var(--muted);
+    background: #f0ece6;
+}
+
+.account-field-error {
+    color: #a43f35;
+    font-size: 11px;
+}
+
+.account-password-help {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.account-field-error[hidden] {
+    display: none;
+}
+
 .staff-modal {
     width: min(575px, calc(100vw - 36px));
     max-height: 92vh;
@@ -4087,6 +4157,17 @@ body,
     }
 
     .customer-modal {
+        width: 100%;
+        max-height: calc(100vh - 24px);
+        padding: 18px;
+    }
+
+    .account-modal-backdrop {
+        align-items: flex-start;
+        padding: 12px;
+    }
+
+    .account-modal {
         width: 100%;
         max-height: calc(100vh - 24px);
         padding: 18px;

@@ -22,14 +22,14 @@
                     <span>TÊN ĐĂNG NHẬP</span>
                     <div class="login-input">
                         <span class="material-symbols-outlined" aria-hidden="true">person</span>
-                        <input name="username" type="text" autocomplete="username" placeholder="admin_Shop" required>
+                        <input name="username" type="text" autocomplete="username" placeholder="Nhập tên đăng nhập" required>
                     </div>
                 </label>
                 <label>
                     <span>MẬT KHẨU</span>
                     <div class="login-input">
                         <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-                        <input name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+                        <input name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
                     </div>
                 </label>
                 <p class="login-error" role="alert" hidden></p>

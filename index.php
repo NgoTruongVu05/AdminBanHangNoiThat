@@ -124,6 +124,9 @@ if ($page === 'dashboard') {
 } elseif ($page === 'staff') {
     require_once __DIR__ . '/controllers/StaffController.php';
     extract(handleStaffPage($pdo), EXTR_SKIP);
+} elseif ($page === 'accounts') {
+    require_once __DIR__ . '/controllers/AccountsController.php';
+    extract(handleAccountsPage($pdo), EXTR_SKIP);
 } elseif ($page === 'customers') {
     require_once __DIR__ . '/controllers/CustomersController.php';
     extract(handleCustomersPage($pdo), EXTR_SKIP);
@@ -221,6 +224,9 @@ if ($page === 'dashboard') {
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php elseif ($page === 'staff'): ?>
         <script src="assets/js/staff.js?v=<?= filemtime(__DIR__ . '/assets/js/staff.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'accounts'): ?>
+        <script src="assets/js/accounts.js?v=<?= filemtime(__DIR__ . '/assets/js/accounts.js') ?>" defer></script>
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php elseif ($page === 'customers'): ?>
         <script src="assets/js/customers.js?v=<?= filemtime(__DIR__ . '/assets/js/customers.js') ?>" defer></script>
