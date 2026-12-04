@@ -75,6 +75,11 @@ if (!isset($viewFiles[$page]) || (!$isAdmin && in_array($page, ['promotions', 's
 $title = $titles[$page];
 $username = htmlspecialchars($account['username'] ?? 'Quản trị viên', ENT_QUOTES, 'UTF-8');
 $role = htmlspecialchars($account['role'] ?? 'ADMIN', ENT_QUOTES, 'UTF-8');
+$customersPageData = null;
+if ($page === 'customers') {
+    require_once __DIR__ . '/controllers/customersController.php';
+    $customersPageData = handleCustomersPageRequest();
+}
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -87,6 +92,9 @@ $role = htmlspecialchars($account['role'] ?? 'ADMIN', ENT_QUOTES, 'UTF-8');
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css?v=<?= filemtime(__DIR__ . '/styles.css') ?>">
+    <?php if ($page === 'customers'): ?>
+        <script src="assets/customers.js?v=<?= filemtime(__DIR__ . '/assets/customers.js') ?>" defer></script>
+    <?php endif; ?>
 </head>
 <body>
     <div class="app">
