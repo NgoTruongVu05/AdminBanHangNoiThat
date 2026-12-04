@@ -1209,6 +1209,15 @@ body,
     box-shadow: none
 }
 
+.icon-btn:disabled,
+.icon-btn:disabled * {
+    cursor: not-allowed;
+}
+
+.icon-btn:disabled {
+    opacity: .4
+}
+
 .icon-btn.danger:hover {
     color: #a43f35
 }
