@@ -1,110 +1,191 @@
-<!-- Promotions View - Chương trình khuyến mãi -->
-<div class="promo-page-header">
-    <div>
-        <p>Quản lý chương trình và các ưu đãi theo sản phẩm, hóa đơn hoặc voucher.</p>
-    </div>
-    <button class="btn" id="add-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm chương trình khuyến mãi</span></button>
+<?php
+$promoUrl = static function (array $query = []) use ($promoSelected, $promoFilter) {
+    return 'index.php?' . http_build_query(array_filter(
+        $query + ['page' => 'promotions', 'selected' => $promoSelected['ID_maCTKM'] ?? '', 'filter' => $promoFilter],
+        static fn ($value) => $value !== ''
+    ));
+};
+$display = static fn ($value) => appEscape(($value === null || $value === '') ? '—' : $value);
+$money = static fn ($value) => $value === null ? '—' : number_format((float) $value, 0, ',', '.') . ' ₫';
+$percent = static fn ($value) => $value === null ? '—' : rtrim(rtrim(number_format((float) $value, 2, ',', ''), '0'), ',') . '%';
+$date = static fn ($value) => $value && $value !== '0000-00-00' ? appEscape(date('d/m/Y', strtotime($value))) : '—';
+$programStatus = static function ($status, $starts, $ends) use ($promoToday): array {
+    if ((int) ($status ?? 1) === 0) {
+        return ['Bị khóa', 'locked'];
+    }
+    if (!$starts || !$ends || $starts === '0000-00-00' || $ends === '0000-00-00') {
+        return ['Chưa đặt lịch', ''];
+    }
+    if ($ends < $promoToday) {
+        return ['Đã hết hạn', ''];
+    }
+    return $starts > $promoToday ? ['Sắp bắt đầu', 'warn'] : ['Đang diễn ra', 'green'];
+};
+$ruleStatus = static function (array $rule, string $type) use ($programStatus): array {
+    if ((int) ($rule['trangThai'] ?? 1) === 0) {
+        return ['Bị khóa', 'locked'];
+    }
+    [$label, $color] = $programStatus($rule['programStatus'], $rule['ngayBD'], $rule['ngayKT']);
+    if ($color === 'green' && $type === 'voucher' && (int) $rule['remaining'] <= 0) {
+        return ['Hết lượt', ''];
+    }
+    return [$label, $color];
+};
+$showCondition = $promoFilter !== 'product';
+$conditionHeading = ['invoice' => 'Đơn tối thiểu', 'voucher' => 'Lượt còn lại'][$promoFilter] ?? 'Điều kiện';
+$ruleHeading = ['product' => 'Sản phẩm', 'voucher' => 'Mã voucher'][$promoFilter] ?? 'Ưu đãi';
+$showForm = in_array($promoAction, ['create', 'edit_program', 'add_rules', 'edit_rule'], true);
+?>
+<?php if ($promoMessage !== ''): ?>
+    <div class="backend-notice" role="status"><?= appEscape($promoMessage) ?></div>
+<?php endif; ?>
+<?php if ($promoError !== '' && !$showForm): ?>
+    <div class="backend-notice backend-error" role="alert"><?= appEscape($promoError) ?></div>
+<?php endif; ?>
+
+<div class="toolbar">
+    <a class="btn" href="<?= appEscape($promoUrl(['action' => 'create'])) ?>">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span> Thêm chương trình khuyến mãi
+    </a>
 </div>
 
-<div class="promo-tabs" role="group" aria-label="Loại khuyến mãi">
-    <button type="button" class="promo-tab active" aria-pressed="true" data-promo-tab="programs">Chương trình</button>
-    <button type="button" class="promo-tab" aria-pressed="false" data-promo-tab="product">Theo sản phẩm</button>
-    <button type="button" class="promo-tab" aria-pressed="false" data-promo-tab="invoice">Theo hóa đơn</button>
-    <button type="button" class="promo-tab" aria-pressed="false" data-promo-tab="voucher">Theo voucher</button>
-</div>
-
-<section class="master-detail promo-panel promotions-layout" data-promo-panel="programs">
-    <div class="master-list view-card">
-        <div class="list-heading"><h2>Danh sách chương trình</h2><span id="programs-count"></span></div>
+<section class="master-detail promotions-layout">
+    <section class="master-list view-card" aria-labelledby="promotion-list-title">
+        <div class="list-heading">
+            <h2 id="promotion-list-title">Danh sách chương trình</h2>
+            <span><?= count($promoPrograms) ?> chương trình</span>
+        </div>
         <div class="table-wrap master-table-wrap">
-            <table class="data-table master-table">
-                <thead><tr><th>Mã KM</th><th>Tên chương trình</th><th>Bắt đầu</th><th>Kết thúc</th><th>CTKM</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <table class="data-table master-table promo-program-table">
+                <thead><tr><th scope="col">Chương trình</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
                 <tbody id="programs-body">
-                    <!-- Programs will be rendered by JavaScript -->
+                    <?php if (!$promoPrograms): ?>
+                        <tr><td colspan="4" class="backend-empty">Chưa có chương trình khuyến mãi.</td></tr>
+                    <?php endif; ?>
+                    <?php foreach ($promoPrograms as $program): ?>
+                        <?php
+                        $id = (string) $program['ID_maCTKM'];
+                        $isSelected = $promoSelected && (string) $promoSelected['ID_maCTKM'] === $id;
+                        [$statusLabel, $statusClass] = $programStatus($program['trangThai'], $program['ngayBD'], $program['ngayKT']);
+                        $next = $statusClass === 'locked' ? 1 : 0;
+                        ?>
+                        <tr class="<?= $isSelected ? 'active' : '' ?>">
+                            <td>
+                                <a class="promo-program-link" href="<?= appEscape($promoUrl(['selected' => $id]) . '#promotion-detail') ?>"<?= $isSelected ? ' aria-current="true"' : '' ?>><?= $display($program['tenCTKM']) ?></a>
+                                <div class="sub"><?= $display($id) ?> · <?= (int) $program['ruleCount'] ?> ưu đãi</div>
+                            </td>
+                            <td class="mono promo-period">
+                                <span title="Ngày bắt đầu"><?= $date($program['ngayBD']) ?></span>
+                                <span title="Ngày kết thúc"><?= $date($program['ngayKT']) ?></span>
+                            </td>
+                            <td><span class="tag <?= $statusClass ?>"><?= $statusLabel ?></span></td>
+                            <td><div class="promo-actions">
+                                <a class="icon-btn" href="<?= appEscape($promoUrl(['action' => 'edit_program', 'item' => $id, 'selected' => $id])) ?>" title="Sửa chương trình" aria-label="Sửa chương trình"><span class="material-symbols-outlined" aria-hidden="true">edit</span></a>
+                                <form class="backend-inline-form" method="post" action="<?= appEscape($promoUrl()) ?>" data-confirm="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình này?">
+                                    <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
+                                    <input type="hidden" name="operation" value="program_status">
+                                    <input type="hidden" name="program_id" value="<?= $display($id) ?>">
+                                    <input type="hidden" name="status" value="<?= $next ?>">
+                                    <button class="icon-btn" type="submit" title="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình" aria-label="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình"><span class="material-symbols-outlined" aria-hidden="true"><?= $next ? 'lock_open' : 'lock' ?></span></button>
+                                </form>
+                                <?php if ((int) $program['isDeleted'] === 1 && (int) $program['ruleCount'] === 0): ?>
+                                    <form class="backend-inline-form" method="post" action="<?= appEscape($promoUrl()) ?>" data-confirm="Xóa chương trình này?">
+                                        <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
+                                        <input type="hidden" name="operation" value="delete_program">
+                                        <input type="hidden" name="program_id" value="<?= $display($id) ?>">
+                                        <button class="icon-btn danger" type="submit" title="Xóa chương trình" aria-label="Xóa chương trình"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button>
+                                    </form>
+                                <?php endif; ?>
+                            </div></td>
+                        </tr>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
-    </div>
-    <section id="program-detail-panel" class="detail-panel view-card">
-        <div class="detail-placeholder">
-            <span class="material-symbols-outlined">local_offer</span>
-            <h2>Chọn một chương trình</h2>
-            <p>Thông tin chi tiết chương trình sẽ hiển thị tại đây.</p>
-        </div>
+    </section>
+    <section class="detail-panel view-card" id="promotion-detail" aria-label="Chi tiết chương trình">
+        <?php if ($promoSelected): ?>
+            <?php [$selectedStatus] = $programStatus($promoSelected['trangThai'], $promoSelected['ngayBD'], $promoSelected['ngayKT']); ?>
+            <div class="list-heading promo-detail-heading">
+                <div>
+                    <h2><?= $display($promoSelected['tenCTKM']) ?></h2>
+                    <div class="sub"><?= $display($promoSelected['ID_maCTKM']) ?> · <?= $selectedStatus ?></div>
+                </div>
+                <?php if ($promoCanAddRules): ?>
+                    <a class="btn" href="<?= appEscape($promoUrl(['action' => 'add_rules'])) ?>">
+                        <span class="material-symbols-outlined" aria-hidden="true">add</span> Thêm ưu đãi
+                    </a>
+                <?php endif; ?>
+            </div>
+            <?php if ($promoSelected['ghiChu']): ?>
+                <div class="detail-note"><p><?= $display($promoSelected['ghiChu']) ?></p></div>
+            <?php endif; ?>
+            <nav class="promo-detail-filters" aria-label="Lọc ưu đãi trong chương trình">
+                <?php foreach (['' => 'Tất cả'] + $promoTypes as $type => $label): ?>
+                    <a class="btn alt"
+                       href="<?= appEscape($promoUrl(['filter' => $type]) . '#promotion-detail') ?>"
+                       <?= $promoFilter === $type ? 'aria-current="true"' : '' ?>><?= appEscape($label) ?></a>
+                <?php endforeach; ?>
+            </nav>
+            <div class="detail-table-wrap">
+                <table class="data-table detail-table promo-rule-table<?= $showCondition ? ' has-condition' : '' ?>">
+                    <thead><tr>
+                        <th scope="col"><?= $ruleHeading ?></th>
+                        <?php if ($showCondition): ?><th scope="col"><?= $conditionHeading ?></th><?php endif; ?>
+                        <th scope="col">Mức giảm</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th>
+                    </tr></thead>
+                    <tbody>
+                        <?php if (!array_filter($promoDetails)): ?>
+                            <tr><td colspan="<?= $showCondition ? 5 : 4 ?>" class="backend-empty"><?= $promoFilter === '' ? 'Chương trình chưa có ưu đãi.' : 'Chưa có ưu đãi thuộc loại này.' ?></td></tr>
+                        <?php endif; ?>
+                        <?php foreach ($promoDetails as $type => $rules): ?>
+                            <?php foreach ($rules as $rule): ?>
+                                <?php
+                                [$statusLabel, $statusClass] = $ruleStatus($rule, $type);
+                                $next = (int) ($rule['trangThai'] ?? 1) === 0 ? 1 : 0;
+                                $toggleLabel = $next ? 'Mở khóa ưu đãi' : 'Khóa ưu đãi';
+                                $condition = match ($type) {
+                                    'invoice' => $money($rule['minimum']),
+                                    'voucher' => (int) $rule['remaining'] . '/' . (int) $rule['quantity'] . ' lượt',
+                                    default => '—',
+                                };
+                                if ($type === 'invoice' && $promoFilter === '' && $rule['minimum'] !== null) {
+                                    $condition = 'Từ ' . $condition;
+                                }
+                                ?>
+                                <tr>
+                                    <td>
+                                        <strong><?= $type === 'invoice' ? 'Giảm theo hóa đơn' : $display($rule['target']) ?></strong>
+                                        <?php if ($promoFilter === '' && $type !== 'invoice'): ?><div class="sub"><?= $promoTypes[$type] ?></div><?php endif; ?>
+                                    </td>
+                                    <?php if ($showCondition): ?><td class="promo-condition"><?= $condition ?></td><?php endif; ?>
+                                    <td class="mono"><?= $percent($rule['phanTram']) ?></td>
+                                    <td><span class="tag <?= $statusClass ?>"><?= $statusLabel ?></span></td>
+                                    <td><div class="promo-actions">
+                                        <a class="icon-btn" title="Sửa ưu đãi" aria-label="Sửa ưu đãi" href="<?= appEscape($promoUrl([
+                                            'action' => 'edit_rule', 'type' => $type, 'rule' => $rule['ruleId'],
+                                        ])) ?>"><span class="material-symbols-outlined" aria-hidden="true">edit</span></a>
+                                        <form class="backend-inline-form" method="post" action="<?= appEscape($promoUrl()) ?>" data-confirm="<?= $toggleLabel ?> này?">
+                                            <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
+                                            <input type="hidden" name="operation" value="rule_status">
+                                            <input type="hidden" name="program_id" value="<?= $display($rule['ID_maCTKM']) ?>">
+                                            <input type="hidden" name="rule_id" value="<?= $display($rule['ruleId']) ?>">
+                                            <input type="hidden" name="rule_type" value="<?= $type ?>">
+                                            <input type="hidden" name="status" value="<?= $next ?>">
+                                            <button class="icon-btn" type="submit" title="<?= $toggleLabel ?>" aria-label="<?= $toggleLabel ?>"><span class="material-symbols-outlined" aria-hidden="true"><?= $next ? 'lock_open' : 'lock' ?></span></button>
+                                        </form>
+                                    </div></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <div class="detail-placeholder"><h2>Chưa có chương trình để hiển thị.</h2></div>
+        <?php endif; ?>
     </section>
 </section>
-
-<section class="view-card promo-panel" data-promo-panel="product" style="display:none;">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;justify-content:space-between;">
-        <select id="product-program-filter"><option value="">Tất cả chương trình</option></select>
-        <button class="btn" id="add-product-promo-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm CTKM</span></button>
-    </div>
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Mã CTKM</th>
-                    <th>Tên chương trình</th>
-                    <th>Sản phẩm</th>
-                    <th>Mức giảm</th>
-                    <th>Ngày bắt đầu</th>
-                    <th>Ngày kết thúc</th>
-                    <th>Trạng thái</th>
-                    <th>Thao tác</th>
-                </tr>
-            </thead>
-            <tbody id="product-promos-body">
-            </tbody>
-        </table>
-    </div>
-</section>
-
-<section class="view-card promo-panel" data-promo-panel="invoice" style="display:none;">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;justify-content:space-between;">
-        <select id="invoice-program-filter"><option value="">Tất cả chương trình</option></select>
-        <button class="btn" id="add-invoice-promo-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm CTKM</span></button>
-    </div>
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Mã CTKM</th>
-                    <th>Tên chương trình</th>
-                    <th>Tổng tối thiểu</th>
-                    <th>Mức giảm</th>
-                    <th>Ngày bắt đầu</th>
-                    <th>Ngày kết thúc</th>
-                    <th>Trạng thái</th>
-                    <th>Thao tác</th>
-                </tr>
-            </thead>
-            <tbody id="invoice-promos-body">
-            </tbody>
-        </table>
-    </div>
-</section>
-
-<section class="view-card promo-panel" data-promo-panel="voucher" style="display:none;">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;justify-content:space-between;">
-        <select id="voucher-program-filter"><option value="">Tất cả chương trình</option></select>
-        <button class="btn" id="add-voucher-promo-btn"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm CTKM</span></button>
-    </div>
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Mã CTKM</th>
-                    <th>Tên chương trình</th>
-                    <th>Mã voucher</th>
-                    <th>Mức giảm</th>
-                    <th>Số lượng</th>
-                    <th>Ngày bắt đầu</th>
-                    <th>Ngày kết thúc</th>
-                    <th>Trạng thái</th>
-                </tr>
-            </thead>
-            <tbody id="voucher-promos-body">
-            </tbody>
-        </table>
-    </div>
-</section>
+<?php if ($showForm): ?>
+    <?php require __DIR__ . '/promotion-form.php'; ?>
+<?php endif; ?>

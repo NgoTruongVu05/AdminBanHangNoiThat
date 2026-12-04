@@ -102,7 +102,7 @@ class CustomerModel
         return $statement->fetchColumn() !== false;
     }
 
-    public function validate(array $data, $creating)
+    public function validateNewCustomer(array $data)
     {
         $read = static function ($value) {
             return is_scalar($value) ? trim((string) $value) : '';
@@ -166,17 +166,11 @@ class CustomerModel
                 throw new InvalidArgumentException('Số nhà, tên đường không được vượt quá 255 ký tự.');
             }
             $customer['addresses'][] = [
-                'ID_diaChi' => isset($address['ID_diaChi']) && $address['ID_diaChi'] !== ''
-                    ? filter_var($address['ID_diaChi'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
-                    : null,
                 'tinhThanh' => $province,
                 'phuongXa' => $ward,
                 'duong' => $street,
                 'macDinh' => !empty($address['macDinh']) ? 1 : 0,
             ];
-            if ($customer['addresses'][count($customer['addresses']) - 1]['ID_diaChi'] === false) {
-                throw new InvalidArgumentException('Mã địa chỉ không hợp lệ.');
-            }
         }
 
         $defaultFound = false;
@@ -192,18 +186,16 @@ class CustomerModel
             $customer['addresses'][0]['macDinh'] = 1;
         }
 
-        if ($creating) {
-            $username = $read($data['tenDangNhap'] ?? '');
-            $password = is_scalar($data['matKhau'] ?? null) ? (string) $data['matKhau'] : '';
-            if ($username === '' || mb_strlen($username, 'UTF-8') > 100) {
-                throw new InvalidArgumentException('Tên đăng nhập là bắt buộc và tối đa 100 ký tự.');
-            }
-            if (mb_strlen($password, 'UTF-8') < 8 || mb_strlen($password, 'UTF-8') > 255) {
-                throw new InvalidArgumentException('Mật khẩu phải có từ 8 đến 255 ký tự.');
-            }
-            $customer['tenDangNhap'] = $username;
-            $customer['matKhau'] = $password;
+        $username = $read($data['tenDangNhap'] ?? '');
+        $password = is_scalar($data['matKhau'] ?? null) ? (string) $data['matKhau'] : '';
+        if ($username === '' || mb_strlen($username, 'UTF-8') > 100) {
+            throw new InvalidArgumentException('Tên đăng nhập là bắt buộc và tối đa 100 ký tự.');
         }
+        if (mb_strlen($password, 'UTF-8') < 8 || mb_strlen($password, 'UTF-8') > 255) {
+            throw new InvalidArgumentException('Mật khẩu phải có từ 8 đến 255 ký tự.');
+        }
+        $customer['tenDangNhap'] = $username;
+        $customer['matKhau'] = $password;
 
         return $customer;
     }
@@ -267,102 +259,23 @@ class CustomerModel
         }
     }
 
-    public function update($id, $customer, $accountStatus)
+    public function updateStatus(int $id, int $status): void
     {
-        $ownsTransaction = !$this->pdo->inTransaction();
-        if ($ownsTransaction) {
-            $this->pdo->beginTransaction();
+        if (!in_array($status, [0, 1], true)) {
+            throw new InvalidArgumentException('Trạng thái tài khoản không hợp lệ.');
         }
-        try {
-            $existingAddressStatement = $this->pdo->prepare(
-                'SELECT ID_diaChi FROM DIACHIGIAOHANG WHERE ID_khachHang = :id'
-            );
-            $existingAddressStatement->execute(['id' => $id]);
-            $existingAddressIds = array_map('intval', $existingAddressStatement->fetchAll(PDO::FETCH_COLUMN));
-            $submittedAddressIds = [];
-            foreach ($customer['addresses'] as $address) {
-                if ($address['ID_diaChi'] !== null) {
-                    if (!in_array((int) $address['ID_diaChi'], $existingAddressIds, true)) {
-                        throw new InvalidArgumentException('Địa chỉ không thuộc hồ sơ khách hàng này.');
-                    }
-                    $submittedAddressIds[] = (int) $address['ID_diaChi'];
-                }
-            }
 
-            $statement = $this->pdo->prepare(
-                'UPDATE KHACHHANG
-                 SET hoTen = :name, SDT = :phone, email = :email
-                 WHERE ID_khachHang = :id'
-            );
-            $statement->execute([
-                'name' => $customer['hoTen'],
-                'phone' => $customer['SDT'],
-                'email' => $customer['email'],
-                'id' => $id,
-            ]);
+        $accountCondition = "ID_khachHang = :id AND loaiTaiKhoan = 'KHACHHANG'";
+        $parameters = ['status' => $status, 'id' => $id];
+        $statement = $this->pdo->prepare("UPDATE DANGNHAP SET trangThai = :status WHERE $accountCondition");
+        $statement->execute($parameters);
 
-            if ($accountStatus !== null) {
-                $statusStatement = $this->pdo->prepare(
-                    'UPDATE DANGNHAP
-                     SET trangThai = :status
-                     WHERE ID_khachHang = :id AND loaiTaiKhoan = \'KHACHHANG\''
-                );
-                $statusStatement->execute(['status' => $accountStatus, 'id' => $id]);
+        if ($statement->rowCount() === 0) {
+            $current = $this->pdo->prepare("SELECT 1 FROM DANGNHAP WHERE $accountCondition AND trangThai = :status LIMIT 1");
+            $current->execute($parameters);
+            if ($current->fetchColumn() === false) {
+                throw new DomainException('Không tìm thấy tài khoản khách hàng để cập nhật trạng thái.');
             }
-
-            $updateAddressStatement = $this->pdo->prepare(
-                'UPDATE DIACHIGIAOHANG
-                 SET tinhThanh = :province, phuongXa = :ward, duong = :street, macDinh = :is_default
-                 WHERE ID_diaChi = :address_id AND ID_khachHang = :customer_id'
-            );
-            $insertAddressStatement = $this->pdo->prepare(
-                'INSERT INTO DIACHIGIAOHANG
-                    (ID_khachHang, tinhThanh, phuongXa, duong, macDinh)
-                 VALUES (:customer_id, :province, :ward, :street, :is_default)'
-            );
-            foreach ($customer['addresses'] as $address) {
-                $values = [
-                    'province' => $address['tinhThanh'],
-                    'ward' => $address['phuongXa'],
-                    'street' => $address['duong'],
-                    'is_default' => $address['macDinh'],
-                ];
-                if ($address['ID_diaChi'] === null) {
-                    $insertAddressStatement->execute($values + ['customer_id' => $id]);
-                } else {
-                    $updateAddressStatement->execute($values + [
-                        'address_id' => $address['ID_diaChi'],
-                        'customer_id' => $id,
-                    ]);
-                }
-            }
-
-            $removedAddressIds = array_diff($existingAddressIds, $submittedAddressIds);
-            if ($removedAddressIds) {
-                $usageStatement = $this->pdo->prepare(
-                    'SELECT COUNT(*) FROM HOADON WHERE ID_diaChiGiaoHang = :address_id'
-                );
-                $deleteAddressStatement = $this->pdo->prepare(
-                    'DELETE FROM DIACHIGIAOHANG
-                     WHERE ID_diaChi = :address_id AND ID_khachHang = :customer_id'
-                );
-                foreach ($removedAddressIds as $addressId) {
-                    $usageStatement->execute(['address_id' => $addressId]);
-                    if ((int) $usageStatement->fetchColumn() > 0) {
-                        throw new DomainException('Không thể xóa địa chỉ đã được dùng trong hóa đơn.');
-                    }
-                    $deleteAddressStatement->execute(['address_id' => $addressId, 'customer_id' => $id]);
-                }
-            }
-
-            if ($ownsTransaction) {
-                $this->pdo->commit();
-            }
-        } catch (Throwable $exception) {
-            if ($ownsTransaction && $this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
-            }
-            throw $exception;
         }
     }
 }

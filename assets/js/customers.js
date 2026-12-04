@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var addressList = document.getElementById('customer-address-list');
     var template = document.getElementById('customer-address-template');
     var addAddressButton = document.getElementById('add-customer-address');
-    if (!addressList || !template || !addAddressButton) return;
+    if (!addressList || (!addAddressButton && !addressList.querySelector('[data-address-row]'))) return;
 
     var currentApi = 'https://provinces.open-api.vn/api/v2';
     var legacyApi = 'https://provinces.open-api.vn/api/v1';
@@ -172,10 +172,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     provincesPromise.then(function (provinces) {
-        return initializeAllAddresses(provinces).then(ensureDefaultAddress);
+        return initializeAllAddresses(provinces).then(function () {
+            if (addAddressButton) ensureDefaultAddress();
+        });
     }).catch(function () {
         showAddressError('Không thể tải tỉnh/thành phố hoặc phường/xã. Hãy kiểm tra kết nối rồi tải lại trang.');
     });
+
+    if (!addAddressButton || !template) return;
 
     addressList.addEventListener('change', function (event) {
         var target = event.target;
@@ -208,7 +212,6 @@ document.addEventListener('DOMContentLoaded', function () {
         var row = fragment.querySelector('[data-address-row]');
         var index = nextIndex++;
         row.querySelector('legend').textContent = 'Địa chỉ ' + (index + 1);
-        row.querySelector('[data-address-id]').name = 'addresses[' + index + '][ID_diaChi]';
         row.querySelector('[data-address-province]').name = 'addresses[' + index + '][tinhThanh]';
         row.querySelector('[data-address-ward]').name = 'addresses[' + index + '][phuongXa]';
         row.querySelector('[data-address-street]').name = 'addresses[' + index + '][duong]';

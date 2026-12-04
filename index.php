@@ -130,6 +130,9 @@ if ($page === 'dashboard') {
 } elseif ($page === 'orders') {
     require_once __DIR__ . '/controllers/OrdersController.php';
     extract(handleOrdersPage($pdo, $account), EXTR_SKIP);
+} elseif ($page === 'promotions') {
+    require_once __DIR__ . '/controllers/PromotionsController.php';
+    extract(handlePromotionsPage($pdo), EXTR_SKIP);
 }
 ?>
 <!DOCTYPE html>
@@ -224,6 +227,9 @@ if ($page === 'dashboard') {
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php elseif ($page === 'orders'): ?>
         <script src="assets/js/orders.js?v=<?= filemtime(__DIR__ . '/assets/js/orders.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'promotions'): ?>
+        <script src="assets/js/promotions.js?v=<?= filemtime(__DIR__ . '/assets/js/promotions.js') ?>" defer></script>
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php endif; ?>
 </body>

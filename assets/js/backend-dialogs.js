@@ -65,6 +65,21 @@
     };
 
     document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.backend-modal-backdrop, .order-create-backdrop').forEach(function (backdrop) {
+            var closeLink = backdrop.querySelector('.backend-modal-close, #close-order-create');
+            if (!closeLink) return;
+
+            var startedOnBackdrop = false;
+            backdrop.addEventListener('pointerdown', function (event) {
+                startedOnBackdrop = event.target === backdrop && event.button === 0;
+            });
+            backdrop.addEventListener('click', function (event) {
+                var shouldClose = startedOnBackdrop && event.target === backdrop;
+                startedOnBackdrop = false;
+                if (shouldClose) closeLink.click();
+            });
+        });
+
         document.querySelectorAll('.backend-notice:not([hidden])').forEach(function (notice) {
             window.showBackendNotification(
                 notice.textContent,
