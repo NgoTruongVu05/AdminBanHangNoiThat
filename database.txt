@@ -1,0 +1,499 @@
+-- ==========================================
+-- 0. XÓA BẢNG CŨ (NẾU ĐÃ TỒN TẠI)
+-- ==========================================
+SET FOREIGN_KEY_CHECKS = 0;
+
+
+DROP TABLE IF EXISTS CHITIETHOADON;
+DROP TABLE IF EXISTS HOADON;
+DROP TABLE IF EXISTS KMTHEOVOUCHER;
+DROP TABLE IF EXISTS KMTHEOHD;
+DROP TABLE IF EXISTS KMTHEOSANPHAM;
+DROP TABLE IF EXISTS CHITIETPHIEUNHAP;
+DROP TABLE IF EXISTS PHIEUNHAP;
+DROP TABLE IF EXISTS SANPHAM;
+DROP TABLE IF EXISTS DIACHIGIAOHANG;
+DROP TABLE IF EXISTS DANGNHAP;
+DROP TABLE IF EXISTS KHACHHANG;
+DROP TABLE IF EXISTS NHANVIEN;
+DROP TABLE IF EXISTS CHUONGTRINHKHUYENMAI;
+DROP TABLE IF EXISTS KIEUDANG;
+DROP TABLE IF EXISTS LOAIGO;
+DROP TABLE IF EXISTS LOAISP;
+DROP TABLE IF EXISTS NHACUNGCAP;
+
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+
+
+
+-- ==========================================
+-- 1. TẠO CÁC BẢNG (TABLES)
+-- ==========================================
+
+
+-- 1. Bảng NHACUNGCAP
+CREATE TABLE NHACUNGCAP (
+    ID_nhaCungCap INT AUTO_INCREMENT PRIMARY KEY,
+    tenNhaCungCap TEXT,
+    tinhThanh INT NOT NULL,
+    phuongXa INT NOT NULL,
+    duong VARCHAR(255) NOT NULL,
+    sdt VARCHAR(20),
+    isDeleted INT DEFAULT 1,
+    trangThai INT DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 2. Bảng LOAISP
+CREATE TABLE LOAISP (
+    ID_loaiSP INT AUTO_INCREMENT PRIMARY KEY,
+    tenLoai VARCHAR(255),
+    isDeleted INT DEFAULT 1,
+    trangThai INT DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 3. Bảng LOAIGO
+CREATE TABLE LOAIGO (
+    ID_maGo INT AUTO_INCREMENT PRIMARY KEY,
+    tenGo VARCHAR(255),
+    isDeleted INT DEFAULT 1,
+    trangThai INT DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 4. Bảng KIEUDANG
+CREATE TABLE KIEUDANG (
+    ID_kieuDang INT AUTO_INCREMENT PRIMARY KEY,
+    ID_loaiSP INT,
+    tenKieuDang VARCHAR(255),
+    isDeleted INT DEFAULT 1,
+    trangThai INT DEFAULT 1,
+    CONSTRAINT FK_KIEUDANG_LOAISP FOREIGN KEY (ID_loaiSP) REFERENCES LOAISP(ID_loaiSP)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 5. Bảng CHUONGTRINHKHUYENMAI
+CREATE TABLE CHUONGTRINHKHUYENMAI (
+    ID_maCTKM VARCHAR(100) PRIMARY KEY,
+    tenCTKM VARCHAR(255),
+    ngayBD DATE,
+    ngayKT DATE,
+    ghiChu TEXT,
+    isDeleted INT DEFAULT 1,
+    trangThai INT DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 6. Bảng NHANVIEN
+CREATE TABLE NHANVIEN (
+    CCCD VARCHAR(20) PRIMARY KEY,
+    hoTen VARCHAR(255),
+    sdt VARCHAR(20),
+    email VARCHAR(255),
+    vaiTro INT DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 7. Bảng KHACHHANG
+CREATE TABLE KHACHHANG (
+    ID_khachHang INT AUTO_INCREMENT PRIMARY KEY,
+    hoTen VARCHAR(255),
+    SDT VARCHAR(20),
+    email VARCHAR(255)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 8. Bảng DANGNHAP
+CREATE TABLE DANGNHAP (
+    tenDangNhap VARCHAR(100),
+    loaiTaiKhoan VARCHAR(20) CHECK (loaiTaiKhoan IN ('KHACHHANG', 'NHANVIEN')),
+    matKhau VARCHAR(255) NOT NULL,
+    ID_khachHang INT NULL,
+    CCCD_nhanVien VARCHAR(20) NULL,
+    trangThai INT DEFAULT 1,
+    ngayTao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (tenDangNhap, loaiTaiKhoan),
+    CONSTRAINT FK_DANGNHAP_KHACHHANG FOREIGN KEY (ID_khachHang) REFERENCES KHACHHANG(ID_khachHang) ON DELETE CASCADE,
+    CONSTRAINT FK_DANGNHAP_NHANVIEN FOREIGN KEY (CCCD_nhanVien) REFERENCES NHANVIEN(CCCD) ON DELETE CASCADE,
+    CONSTRAINT CHK_DANGNHAP_DOITUONG CHECK (
+        (loaiTaiKhoan = 'KHACHHANG' AND ID_khachHang IS NOT NULL AND CCCD_nhanVien IS NULL) OR
+        (loaiTaiKhoan = 'NHANVIEN' AND CCCD_nhanVien IS NOT NULL AND ID_khachHang IS NULL)
+    )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 9. Bảng DIACHIGIAOHANG
+CREATE TABLE DIACHIGIAOHANG (
+    ID_diaChi INT AUTO_INCREMENT PRIMARY KEY,
+    ID_khachHang INT,
+    tinhThanh INT NOT NULL,
+    phuongXa INT NOT NULL,
+    duong VARCHAR(255) NOT NULL,
+    macDinh INT DEFAULT 0 CHECK (macDinh IN (0, 1)),
+    CONSTRAINT FK_DIACHI_KHACHHANG FOREIGN KEY (ID_khachHang) REFERENCES KHACHHANG(ID_khachHang) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 10. Bảng SANPHAM
+CREATE TABLE SANPHAM (
+    ID_sanPham INT AUTO_INCREMENT PRIMARY KEY,
+    tenSanPham VARCHAR(255),
+    donGia DECIMAL(15, 2),
+    soLuong INT,
+    ID_kieuDang INT,
+    ID_maGo INT,
+    hinhAnh TEXT,
+    moTa TEXT,
+    isDeleted INT DEFAULT 1,
+    trangThai INT DEFAULT 1,
+    CONSTRAINT FK_SANPHAM_KIEUDANG FOREIGN KEY (ID_kieuDang) REFERENCES KIEUDANG(ID_kieuDang),
+    CONSTRAINT FK_SANPHAM_LOAIGO FOREIGN KEY (ID_maGo) REFERENCES LOAIGO(ID_maGo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 11. Bảng PHIEUNHAP
+CREATE TABLE PHIEUNHAP (
+    ID_phieuNhap INT AUTO_INCREMENT PRIMARY KEY,
+    ngayNhap DATE,
+    trangThai INT DEFAULT 1,
+    tongTien DECIMAL(15, 2),
+    ID_nhaCungCap INT,
+    CONSTRAINT FK_PHIEUNHAP_NCC FOREIGN KEY (ID_nhaCungCap) REFERENCES NHACUNGCAP(ID_nhaCungCap)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 12. Bảng CHITIETPHIEUNHAP
+CREATE TABLE CHITIETPHIEUNHAP (
+    ID_phieuNhap INT,
+    ID_sanPham INT,
+    soLuong INT,
+    donGia DECIMAL(15, 2),
+    thanhTien DECIMAL(15, 2),
+    PRIMARY KEY (ID_phieuNhap, ID_sanPham),
+    CONSTRAINT FK_CTPN_PHIEUNHAP FOREIGN KEY (ID_phieuNhap) REFERENCES PHIEUNHAP(ID_phieuNhap),
+    CONSTRAINT FK_CTPN_SANPHAM FOREIGN KEY (ID_sanPham) REFERENCES SANPHAM(ID_sanPham)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 13. Bảng KMTHEOSANPHAM
+CREATE TABLE KMTHEOSANPHAM (
+    ID_maCTKM VARCHAR(100),
+    phanTram DECIMAL(5, 2),
+    ID_sanPham INT,
+    trangThai INT DEFAULT 1,
+    PRIMARY KEY (ID_maCTKM, ID_sanPham),
+    CONSTRAINT FK_KMSP_CTKM FOREIGN KEY (ID_maCTKM) REFERENCES CHUONGTRINHKHUYENMAI(ID_maCTKM),
+    CONSTRAINT FK_KMSP_SP FOREIGN KEY (ID_sanPham) REFERENCES SANPHAM(ID_sanPham)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 14. Bảng KMTHEOHD
+CREATE TABLE KMTHEOHD (
+    ID_KM_HD INT AUTO_INCREMENT PRIMARY KEY,
+    ID_maCTKM VARCHAR(100),
+    mucTienKM DECIMAL(15, 2),
+    phanTram DECIMAL(5, 2),
+    trangThai INT DEFAULT 1,
+    CONSTRAINT FK_KMHD_CTKM FOREIGN KEY (ID_maCTKM) REFERENCES CHUONGTRINHKHUYENMAI(ID_maCTKM)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 15. Bảng KMTHEOVOUCHER
+CREATE TABLE KMTHEOVOUCHER (
+    ID_voucher VARCHAR(100) PRIMARY KEY,
+    ID_maCTKM VARCHAR(100),
+    phanTram DECIMAL(5, 2),
+    soLuong INT NOT NULL,
+    soLuongHienTai INT NOT NULL,
+    trangThai INT DEFAULT 1,
+    CONSTRAINT FK_KMVOUCHER_CTKM FOREIGN KEY (ID_maCTKM) REFERENCES CHUONGTRINHKHUYENMAI(ID_maCTKM),
+    CONSTRAINT CHK_soLuongHienTai CHECK (soLuongHienTai <= soLuong)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 16. Bảng HOADON (0: Đã hủy, 1: Chờ duyệt, 2: Đã duyệt, 3: Hoàn thành; chỉ trangThai = 3 mới có ngayGiao)
+CREATE TABLE HOADON (
+    ID_hoaDon INT AUTO_INCREMENT PRIMARY KEY,
+    ngayDat DATE,
+    ID_diaChiGiaoHang INT,
+    ngayGiao DATE NULL,
+    tongTien DECIMAL(15, 2),
+    thanhTien DECIMAL(15, 2),
+    trangThai INT DEFAULT 1 CHECK (trangThai IN (0, 1, 2, 3)),
+    CCCD_nhanVien VARCHAR(20) NULL,
+    ID_khachHang INT NULL,
+    ID_maCTKM VARCHAR(100) NULL,
+    ID_voucher VARCHAR(100) NULL,
+    CONSTRAINT FK_HOADON_DIACHI FOREIGN KEY (ID_diaChiGiaoHang) REFERENCES DIACHIGIAOHANG(ID_diaChi),
+    CONSTRAINT FK_HOADON_NHANVIEN FOREIGN KEY (CCCD_nhanVien) REFERENCES NHANVIEN(CCCD),
+    CONSTRAINT FK_HOADON_KHACHHANG FOREIGN KEY (ID_khachHang) REFERENCES KHACHHANG(ID_khachHang),
+    CONSTRAINT FK_HOADON_CTKM FOREIGN KEY (ID_maCTKM) REFERENCES CHUONGTRINHKHUYENMAI(ID_maCTKM),
+    CONSTRAINT FK_HOADON_VOUCHER FOREIGN KEY (ID_voucher) REFERENCES KMTHEOVOUCHER(ID_voucher),
+    CONSTRAINT CHK_HOADON_NGAYGIAO_TRANGTHAI CHECK (
+        (trangThai = 3 AND ngayGiao IS NOT NULL) OR
+        (trangThai IN (0, 1, 2) AND ngayGiao IS NULL)
+    )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 17. Bảng CHITIETHOADON
+CREATE TABLE CHITIETHOADON (
+    ID_sanPham INT,
+    ID_hoaDon INT,
+    soLuong INT,
+    donGia DECIMAL(15, 2),
+    thanhTien DECIMAL(15, 2),
+    ID_maCTKM VARCHAR(100) NULL,
+    PRIMARY KEY (ID_sanPham, ID_hoaDon),
+    CONSTRAINT FK_CTHD_SP FOREIGN KEY (ID_sanPham) REFERENCES SANPHAM(ID_sanPham),
+    CONSTRAINT FK_CTHD_HD FOREIGN KEY (ID_hoaDon) REFERENCES HOADON(ID_hoaDon),
+    CONSTRAINT FK_CTHD_CTKM FOREIGN KEY (ID_maCTKM) REFERENCES CHUONGTRINHKHUYENMAI(ID_maCTKM)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+
+
+-- ==========================================
+-- 2. TẠO CÁC TRIGGERS ĐỘNG (isDeleted)
+-- ==========================================
+DELIMITER //
+
+
+CREATE TRIGGER trg_update_sanpham_hoadon_insert
+AFTER INSERT ON CHITIETHOADON
+FOR EACH ROW
+BEGIN
+    UPDATE SANPHAM
+    SET isDeleted = 0
+    WHERE ID_sanPham = NEW.ID_sanPham;
+END //
+
+
+CREATE TRIGGER trg_update_sanpham_hoadon_update
+AFTER UPDATE ON CHITIETHOADON
+FOR EACH ROW
+BEGIN
+    UPDATE SANPHAM
+    SET isDeleted = 0
+    WHERE ID_sanPham = NEW.ID_sanPham;
+END //
+
+
+CREATE TRIGGER trg_update_sanpham_phieunhap_insert
+AFTER INSERT ON CHITIETPHIEUNHAP
+FOR EACH ROW
+BEGIN
+    UPDATE SANPHAM
+    SET isDeleted = 0
+    WHERE ID_sanPham = NEW.ID_sanPham;
+END //
+
+
+CREATE TRIGGER trg_update_sanpham_phieunhap_update
+AFTER UPDATE ON CHITIETPHIEUNHAP
+FOR EACH ROW
+BEGIN
+    UPDATE SANPHAM
+    SET isDeleted = 0
+    WHERE ID_sanPham = NEW.ID_sanPham;
+END //
+
+
+CREATE TRIGGER trg_update_nhacungcap_phieunhap_insert
+AFTER INSERT ON PHIEUNHAP
+FOR EACH ROW
+BEGIN
+    UPDATE NHACUNGCAP
+    SET isDeleted = 0
+    WHERE ID_nhaCungCap = NEW.ID_nhaCungCap;
+END //
+
+
+CREATE TRIGGER trg_update_nhacungcap_phieunhap_update
+AFTER UPDATE ON PHIEUNHAP
+FOR EACH ROW
+BEGIN
+    UPDATE NHACUNGCAP
+    SET isDeleted = 0
+    WHERE ID_nhaCungCap = NEW.ID_nhaCungCap;
+END //
+
+
+DELIMITER ;
+
+
+-- ==========================================
+-- 3. DỮ LIỆU MẪU (MOCK DATA)
+-- ==========================================
+
+
+INSERT INTO NHACUNGCAP (tenNhaCungCap, tinhThanh, phuongXa, duong, sdt, isDeleted, trangThai) VALUES
+('Công ty Gỗ Sài Gòn', 79, 760, '123 Nguyễn Văn Linh', '0901122334', 0, 1),
+('Xưởng Gỗ Bình Dương', 74, 718, '45 Đại lộ Bình Dương', '0912345678', 0, 1);
+
+
+INSERT INTO LOAISP (tenLoai, isDeleted, trangThai) VALUES
+('Bàn ghế', 0, 1),
+('Tủ kệ', 0, 1),
+('Giường ngủ', 1, 1);
+
+
+INSERT INTO LOAIGO (tenGo, isDeleted, trangThai) VALUES
+('Gỗ sồi', 0, 1),
+('Gỗ óc chó', 0, 1),
+('Gỗ xoan đào', 0, 1);
+
+
+INSERT INTO KIEUDANG (ID_loaiSP, tenKieuDang, isDeleted, trangThai) VALUES
+(1, 'Hiện đại', 0, 1),
+(1, 'Cổ điển', 1, 1),
+(2, 'Tối giản', 0, 1);
+
+
+INSERT INTO CHUONGTRINHKHUYENMAI (ID_maCTKM, tenCTKM, ngayBD, ngayKT, ghiChu, isDeleted, trangThai) VALUES
+('KM01', 'Khuyến mãi khai trương', '2026-01-01', '2026-03-31', 'Giảm giá toàn bộ cửa hàng', 0, 1),
+('KM02', 'Ưu đãi mùa hè', '2026-06-01', '2026-06-30', 'Giảm giá đặc biệt nội thất gỗ', 1, 1);
+
+
+INSERT INTO NHANVIEN (CCCD, hoTen, sdt, email, vaiTro) VALUES
+('079123456789', 'Nguyễn Văn Admin', '0988111222', 'admin@woodshop.com', 1),
+('079987654321', 'Trần Thị Nhân Viên', '0977333444', 'staff@woodshop.com', 0);
+
+
+INSERT INTO KHACHHANG (hoTen, SDT, email) VALUES
+('Lê Văn Khách', '0911222333', 'khach1@gmail.com'),
+('Phạm Thị Mua', '0933444555', 'khach2@gmail.com');
+
+
+INSERT INTO DANGNHAP (tenDangNhap, loaiTaiKhoan, matKhau, ID_khachHang, CCCD_nhanVien, trangThai) VALUES
+('admin_Shop', 'NHANVIEN', '123456', NULL, '079123456789', 1),
+('staff_An', 'NHANVIEN', '123456', NULL, '079987654321', 1),
+('levankhach', 'KHACHHANG', '123456', 1, NULL, 1),
+('phamthimua', 'KHACHHANG', '123456', 2, NULL, 1);
+
+
+INSERT INTO DIACHIGIAOHANG (ID_khachHang, tinhThanh, phuongXa, duong, macDinh) VALUES
+(1, 79, 769, '102 Lê Văn Việt', 1),
+(1, 79, 770, '12 Nguyễn Huệ', 0),
+(2, 79, 771, '55 Cách Mạng Tháng 8', 1);
+
+
+INSERT INTO SANPHAM (tenSanPham, donGia, soLuong, ID_kieuDang, ID_maGo, hinhAnh, moTa, isDeleted, trangThai) VALUES
+('Bàn ăn gỗ sồi 6 ghế', 5000000, 10, 1, 1, 'ban_an_soi.jpg', 'Bàn ăn hiện đại chất liệu gỗ sồi cao cấp', 0, 1),
+('Tủ quần áo óc chó 3 cánh', 12000000, 5, 3, 2, 'tu_quan_ao_oc_cho.jpg', 'Tủ quần áo 3 cánh sang trọng gỗ óc chó', 0, 1),
+('Giường ngủ xoan đào 1m8', 7500000, 8, 1, 3, 'giuong_ngu_xoan_dao.jpg', 'Giường ngủ 1m8 gỗ xoan đào bền đẹp', 0, 1);
+
+
+INSERT INTO PHIEUNHAP (ngayNhap, trangThai, tongTien, ID_nhaCungCap) VALUES
+('2026-02-01', 1, 50000000, 1),
+('2026-02-10', 1, 35000000, 2);
+
+
+INSERT INTO CHITIETPHIEUNHAP (ID_phieuNhap, ID_sanPham, soLuong, donGia, thanhTien) VALUES
+(1, 1, 5, 4000000, 20000000),
+(1, 2, 2, 10000000, 20000000),
+(2, 3, 4, 6000000, 24000000);
+
+
+INSERT INTO KMTHEOSANPHAM (ID_maCTKM, phanTram, ID_sanPham, trangThai) VALUES
+('KM01', 10.0, 1, 1),
+('KM02', 15.0, 2, 1);
+
+
+INSERT INTO KMTHEOHD (ID_maCTKM, mucTienKM, phanTram, trangThai) VALUES
+('KM01', 500000, 5.0, 1);
+
+
+INSERT INTO KMTHEOVOUCHER (ID_voucher, ID_maCTKM, phanTram, soLuong, soLuongHienTai, trangThai) VALUES
+('VOUCHER50K', 'KM01', 5.0, 100, 95, 1),
+('VOUCHER100K', 'KM02', 10.0, 50, 48, 1);
+
+
+-- 24 hóa đơn mẫu (0: Đã hủy, 1: Chờ duyệt, 2: Đã duyệt, 3: Hoàn thành)
+-- Chỉ trangThai = 3 có ngayGiao; trangThai 0, 1, 2 có ngayGiao = NULL
+INSERT INTO HOADON (ngayDat, ID_diaChiGiaoHang, ngayGiao, tongTien, thanhTien, trangThai, CCCD_nhanVien, ID_khachHang, ID_maCTKM, ID_voucher) VALUES
+-- 1: Hoàn thành (3)
+('2026-02-15', 1, '2026-02-18', 17000000, 16150000, 3, '079987654321', 1, 'KM01', 'VOUCHER50K'),
+-- 2: Đã duyệt (2)
+('2026-02-20', 3, NULL, 17000000, 15300000, 2, '079987654321', 2, 'KM02', 'VOUCHER100K'),
+-- 3: Hoàn thành (3)
+('2026-02-22', 2, '2026-02-24', 7500000, 7500000, 3, '079123456789', 1, NULL, NULL),
+-- 4: Đã hủy (0)
+('2026-02-23', 3, NULL, 5000000, 5000000, 0, '079987654321', 2, NULL, NULL),
+-- 5: Hoàn thành (3)
+('2026-03-01', 1, '2026-03-03', 10000000, 9500000, 3, '079987654321', 1, 'KM01', 'VOUCHER50K'),
+-- 6: Chờ duyệt (1)
+('2026-03-02', 3, NULL, 12000000, 12000000, 1, '079123456789', 2, NULL, NULL),
+-- 7: Hoàn thành (3)
+('2026-03-03', 2, '2026-03-05', 24000000, 21600000, 3, '079987654321', 1, 'KM02', 'VOUCHER100K'),
+-- 8: Đã hủy (0)
+('2026-03-04', 3, NULL, 7500000, 7500000, 0, '079987654321', 2, NULL, NULL),
+-- 9: Hoàn thành (3)
+('2026-03-05', 1, '2026-03-07', 5000000, 5000000, 3, '079123456789', 1, NULL, NULL),
+-- 10: Đã duyệt (2)
+('2026-03-06', 3, NULL, 19500000, 18525000, 2, '079987654321', 2, 'KM01', 'VOUCHER50K'),
+-- 11: Hoàn thành (3)
+('2026-03-07', 2, '2026-03-09', 15000000, 15000000, 3, '079123456789', 1, NULL, NULL),
+-- 12: Đã hủy (0)
+('2026-03-08', 1, NULL, 12000000, 10800000, 0, '079987654321', 1, 'KM02', 'VOUCHER100K'),
+-- 13: Hoàn thành (3)
+('2026-03-09', 3, '2026-03-12', 22000000, 20900000, 3, '079123456789', 2, 'KM01', 'VOUCHER50K'),
+-- 14: Chờ duyệt (1)
+('2026-03-10', 1, NULL, 7500000, 7500000, 1, '079987654321', 1, NULL, NULL),
+-- 15: Hoàn thành (3)
+('2026-03-11', 3, '2026-03-13', 17000000, 15300000, 3, '079123456789', 2, 'KM02', 'VOUCHER100K'),
+-- 16: Đã hủy (0)
+('2026-03-12', 2, NULL, 24000000, 24000000, 0, '079987654321', 1, NULL, NULL),
+-- 17: Hoàn thành (3)
+('2026-03-13', 3, '2026-03-15', 10000000, 10000000, 3, '079123456789', 2, NULL, NULL),
+-- 18: Đã duyệt (2)
+('2026-03-14', 1, NULL, 12000000, 11400000, 2, '079987654321', 1, 'KM01', 'VOUCHER50K'),
+-- 19: Hoàn thành (3)
+('2026-03-15', 3, '2026-03-17', 27000000, 27000000, 3, '079123456789', 2, NULL, NULL),
+-- 20: Đã hủy (0)
+('2026-03-16', 2, NULL, 5000000, 4750000, 0, '079987654321', 1, 'KM01', 'VOUCHER50K'),
+-- 21: Hoàn thành (3)
+('2026-03-17', 3, '2026-03-20', 15000000, 13500000, 3, '079123456789', 2, 'KM02', 'VOUCHER100K'),
+-- 22: Chờ duyệt (1)
+('2026-03-18', 1, NULL, 19500000, 19500000, 1, '079987654321', 1, NULL, NULL),
+-- 23: Hoàn thành (3)
+('2026-03-19', 3, '2026-03-21', 24000000, 22800000, 3, '079123456789', 2, 'KM01', 'VOUCHER50K'),
+-- 24: Đã duyệt (2)
+('2026-03-20', 2, NULL, 12000000, 12000000, 2, '079987654321', 1, NULL, NULL);
+
+
+INSERT INTO CHITIETHOADON (ID_sanPham, ID_hoaDon, soLuong, donGia, thanhTien, ID_maCTKM) VALUES
+(1, 1, 1, 5000000, 5000000, 'KM01'),
+(2, 1, 1, 12000000, 12000000, NULL),
+(1, 2, 1, 5000000, 5000000, 'KM02'),
+(2, 2, 1, 12000000, 12000000, NULL),
+(3, 3, 1, 7500000, 7500000, NULL),
+(1, 4, 1, 5000000, 5000000, NULL),
+(1, 5, 2, 5000000, 10000000, 'KM01'),
+(2, 6, 1, 12000000, 12000000, NULL),
+(2, 7, 2, 12000000, 24000000, 'KM02'),
+(3, 8, 1, 7500000, 7500000, NULL),
+(1, 9, 1, 5000000, 5000000, NULL),
+(2, 10, 1, 12000000, 12000000, 'KM01'),
+(3, 10, 1, 7500000, 7500000, NULL),
+(3, 11, 2, 7500000, 15000000, NULL),
+(2, 12, 1, 12000000, 12000000, 'KM02'),
+(1, 13, 2, 5000000, 10000000, 'KM01'),
+(2, 13, 1, 12000000, 12000000, NULL),
+(3, 14, 1, 7500000, 7500000, NULL),
+(1, 15, 1, 5000000, 5000000, 'KM02'),
+(2, 15, 1, 12000000, 12000000, NULL),
+(2, 16, 2, 12000000, 24000000, NULL),
+(1, 17, 2, 5000000, 10000000, NULL),
+(2, 18, 1, 12000000, 12000000, 'KM01'),
+(2, 19, 1, 12000000, 12000000, NULL),
+(3, 19, 2, 7500000, 15000000, NULL),
+(1, 20, 1, 5000000, 5000000, 'KM01'),
+(3, 21, 2, 7500000, 15000000, 'KM02'),
+(2, 22, 1, 12000000, 12000000, NULL),
+(3, 22, 1, 7500000, 7500000, NULL),
+(2, 23, 2, 12000000, 24000000, 'KM01'),
+(2, 24, 1, 12000000, 12000000, NULL);

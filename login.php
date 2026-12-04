@@ -7,8 +7,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = (string) ($_POST['username'] ?? '');
     $password = (string) ($_POST['password'] ?? '');
     $account = getAccountByUsername($username);
+    $storedPassword = (string) ($account['password'] ?? '');
+    $passwordInfo = password_get_info($storedPassword);
+    $passwordMatches = !empty($passwordInfo['algo'])
+        ? password_verify($password, $storedPassword)
+        : $storedPassword !== '' && hash_equals($storedPassword, $password);
 
-    if ($account && isset($account['password']) && hash_equals($account['password'], $password)) {
+    if ($account && (int) $account['status'] === 1 && $passwordMatches) {
         unset($account['password']);
         $_SESSION['logged_in'] = true;
         $_SESSION['current_account'] = $account;

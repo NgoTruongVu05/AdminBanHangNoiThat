@@ -85,6 +85,15 @@ if ($page === 'dashboard') {
 } elseif ($page === 'suppliers') {
     require_once __DIR__ . '/controllers/SuppliersController.php';
     extract(handleSuppliersPage($pdo), EXTR_SKIP);
+<<<<<<< Updated upstream
+=======
+} elseif ($page === 'customers') {
+    require_once __DIR__ . '/controllers/CustomersController.php';
+    extract(handleCustomersPage($pdo), EXTR_SKIP);
+} elseif ($page === 'staff') {
+    require_once __DIR__ . '/controllers/StaffController.php';
+    extract(handleStaffPage($pdo), EXTR_SKIP);
+>>>>>>> Stashed changes
 }
 ?>
 <!DOCTYPE html>
@@ -153,8 +162,19 @@ if ($page === 'dashboard') {
         <script src="controllers/imports.js?v=<?= filemtime(__DIR__ . '/controllers/imports.js') ?>" defer></script>
         <script src="controllers/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/controllers/backend-dialogs.js') ?>" defer></script>
     <?php elseif ($page === 'suppliers'): ?>
+<<<<<<< Updated upstream
         <script src="controllers/suppliers.js?v=<?= filemtime(__DIR__ . '/controllers/suppliers.js') ?>" defer></script>
         <script src="controllers/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/controllers/backend-dialogs.js') ?>" defer></script>
+=======
+        <script src="assets/js/suppliers.js?v=<?= filemtime(__DIR__ . '/assets/js/suppliers.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'customers'): ?>
+        <script src="assets/js/customers.js?v=<?= filemtime(__DIR__ . '/assets/js/customers.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'staff'): ?>
+        <script src="assets/js/staff.js?v=<?= filemtime(__DIR__ . '/assets/js/staff.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
+>>>>>>> Stashed changes
     <?php endif; ?>
 </body>
 </html>

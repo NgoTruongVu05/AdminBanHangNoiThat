@@ -1,28 +1,49 @@
 <?php
-define('BASE_URL', '/AdminBanHangNoiThat');
-define('ADMIN_USERNAME', 'admin_Shop');
-define('ADMIN_PASSWORD', '123456');
+require_once __DIR__ . '/../config/config.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$accounts = [
-    ['id'=>1,'username'=>ADMIN_USERNAME,'password'=>ADMIN_PASSWORD,'role'=>'QUANTRIVIEN','fullName'=>'Administrator','status'=>1],
-    ['id'=>2,'username'=>'staff1','role'=>'NHANVIEN','fullName'=>'Nguyễn Văn A','status'=>1]
-];
+function getAccountByUsername(string $username)
+{
+    global $pdo;
 
-function getAccountByUsername($username) {
-    global $accounts;
-    foreach($accounts as $acc) if($acc['username']===$username) return $acc;
-    return null;
+    $statement = $pdo->prepare(
+        "SELECT dn.tenDangNhap AS username, dn.matKhau AS password,
+                dn.trangThai AS status, nv.CCCD AS id, nv.hoTen AS fullName,
+                CASE WHEN nv.vaiTro = 1 THEN 'QUANTRIVIEN' ELSE 'NHANVIEN' END AS role
+         FROM DANGNHAP dn
+         INNER JOIN NHANVIEN nv ON nv.CCCD = dn.CCCD_nhanVien
+         WHERE dn.tenDangNhap = :username AND dn.loaiTaiKhoan = 'NHANVIEN'
+         LIMIT 1"
+    );
+    $statement->execute(['username' => $username]);
+    $account = $statement->fetch();
+
+    return $account ?: null;
 }
 
-function isLoggedIn() { return isset($_SESSION['logged_in']) && $_SESSION['logged_in']===true; }
-function requireAuth() {
+function isLoggedIn()
+{
+    return isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
+}
+
+function requireAuth()
+{
     if (!isLoggedIn()) {
-        header('Location: ' . BASE_URL . '/login.php');
+        $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        $baseUrl = str_replace('\\', '/', dirname($scriptName));
+        if ($baseUrl === '.' || $baseUrl === '/') {
+            $baseUrl = '';
+        }
+
+        header('Location: ' . rtrim($baseUrl, '/') . '/login.php');
         exit;
     }
 }
-function getCurrentAccount() { return $_SESSION['current_account']??null; }
+
+function getCurrentAccount()
+{
+    return $_SESSION['current_account'] ?? null;
+}
