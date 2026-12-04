@@ -1,0 +1,77 @@
+document.addEventListener('DOMContentLoaded', function () {
+    var filter = document.querySelector('.inventory-filter');
+    if (filter) {
+        var searchInput = filter.querySelector('input[name="search"]');
+        var searchTimer = null;
+        var cursorStorageKey = 'imports-search-cursor';
+        var savedCursor = window.sessionStorage.getItem(cursorStorageKey);
+
+        if (savedCursor !== null && searchInput) {
+            window.sessionStorage.removeItem(cursorStorageKey);
+            searchInput.focus();
+            var cursorPosition = Math.min(parseInt(savedCursor, 10) || 0, searchInput.value.length);
+            searchInput.setSelectionRange(cursorPosition, cursorPosition);
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                window.clearTimeout(searchTimer);
+                searchTimer = window.setTimeout(function () {
+                    window.sessionStorage.setItem(cursorStorageKey, String(searchInput.selectionStart));
+                    filter.requestSubmit();
+                }, 450);
+            });
+        }
+
+        filter.querySelectorAll('select').forEach(function (select) {
+            select.addEventListener('change', function () {
+                window.clearTimeout(searchTimer);
+                filter.requestSubmit();
+            });
+        });
+        filter.addEventListener('submit', function () {
+            window.clearTimeout(searchTimer);
+        });
+    }
+
+    var importsBody = document.getElementById('imports-body');
+    if (importsBody) {
+        importsBody.addEventListener('click', function (event) {
+            if (event.target.closest('a, button, form')) return;
+            var row = event.target.closest('tr[data-import-url]');
+            if (row) window.location.href = row.dataset.importUrl;
+        });
+
+        importsBody.addEventListener('keydown', function (event) {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            var row = event.target.closest('tr[data-import-url]');
+            if (!row) return;
+            event.preventDefault();
+            window.location.href = row.dataset.importUrl;
+        });
+    }
+
+    var container = document.getElementById('import-items');
+    var template = document.getElementById('import-item-template');
+    var addButton = document.getElementById('add-import-item');
+    if (!container || !template || !addButton) return;
+
+    addButton.addEventListener('click', function () {
+        container.appendChild(template.content.cloneNode(true));
+    });
+
+    container.addEventListener('click', function (event) {
+        var removeButton = event.target.closest('[data-remove-item]');
+        if (!removeButton) return;
+        var rows = container.querySelectorAll('.backend-import-row');
+        if (rows.length <= 1) {
+            rows[0].querySelectorAll('input').forEach(function (input) {
+                input.value = '';
+            });
+            rows[0].querySelector('select').value = '';
+            return;
+        }
+        removeButton.closest('.backend-import-row').remove();
+    });
+
+});

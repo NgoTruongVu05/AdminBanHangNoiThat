@@ -75,6 +75,17 @@ if (!isset($viewFiles[$page]) || (!$isAdmin && in_array($page, ['promotions', 's
 $title = $titles[$page];
 $username = htmlspecialchars($account['username'] ?? 'Quản trị viên', ENT_QUOTES, 'UTF-8');
 $role = htmlspecialchars($account['role'] ?? 'ADMIN', ENT_QUOTES, 'UTF-8');
+
+if ($page === 'dashboard') {
+    require_once __DIR__ . '/controllers/DashboardController.php';
+    extract(loadDashboardPage($pdo), EXTR_SKIP);
+} elseif ($page === 'imports') {
+    require_once __DIR__ . '/controllers/ImportsController.php';
+    extract(handleImportsPage($pdo), EXTR_SKIP);
+} elseif ($page === 'suppliers') {
+    require_once __DIR__ . '/controllers/SuppliersController.php';
+    extract(handleSuppliersPage($pdo), EXTR_SKIP);
+}
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -135,5 +146,15 @@ $role = htmlspecialchars($account['role'] ?? 'ADMIN', ENT_QUOTES, 'UTF-8');
             </div>
         </main>
     </div>
+    <?php if ($page === 'dashboard'): ?>
+        <script src="views/dashboard.js?v=<?= filemtime(__DIR__ . '/views/dashboard.js') ?>" defer></script>
+        <script src="views/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/views/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'imports'): ?>
+        <script src="views/imports.js?v=<?= filemtime(__DIR__ . '/views/imports.js') ?>" defer></script>
+        <script src="views/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/views/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'suppliers'): ?>
+        <script src="views/suppliers.js?v=<?= filemtime(__DIR__ . '/views/suppliers.js') ?>" defer></script>
+        <script src="views/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/views/backend-dialogs.js') ?>" defer></script>
+    <?php endif; ?>
 </body>
 </html>
