@@ -85,6 +85,9 @@ if ($page === 'dashboard') {
 } elseif ($page === 'suppliers') {
     require_once __DIR__ . '/controllers/SuppliersController.php';
     extract(handleSuppliersPage($pdo), EXTR_SKIP);
+} elseif ($page === 'customers') {
+    require_once __DIR__ . '/controllers/CustomersController.php';
+    extract(handleCustomersPage($pdo), EXTR_SKIP);
 }
 ?>
 <!DOCTYPE html>
@@ -154,6 +157,9 @@ if ($page === 'dashboard') {
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php elseif ($page === 'suppliers'): ?>
         <script src="assets/js/suppliers.js?v=<?= filemtime(__DIR__ . '/assets/js/suppliers.js') ?>" defer></script>
+        <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
+    <?php elseif ($page === 'customers'): ?>
+        <script src="assets/js/customers.js?v=<?= filemtime(__DIR__ . '/assets/js/customers.js') ?>" defer></script>
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php endif; ?>
 </body>
