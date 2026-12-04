@@ -220,7 +220,7 @@ if ($page === 'dashboard') {
         <script src="assets/js/suppliers.js?v=<?= filemtime(__DIR__ . '/assets/js/suppliers.js') ?>" defer></script>
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php elseif ($page === 'staff'): ?>
-        <script src="controllers/staff.js?v=<?= filemtime(__DIR__ . '/controllers/staff.js') ?>" defer></script>
+        <script src="assets/js/staff.js?v=<?= filemtime(__DIR__ . '/assets/js/staff.js') ?>" defer></script>
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php elseif ($page === 'customers'): ?>
         <script src="assets/js/customers.js?v=<?= filemtime(__DIR__ . '/assets/js/customers.js') ?>" defer></script>

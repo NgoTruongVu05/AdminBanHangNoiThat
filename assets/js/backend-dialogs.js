@@ -66,7 +66,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.backend-modal-backdrop, .order-create-backdrop').forEach(function (backdrop) {
-            var closeLink = backdrop.querySelector('.backend-modal-close, #close-order-create');
+            var closeLink = backdrop.querySelector('.backend-modal-close, .staff-modal-close, #close-order-create');
             if (!closeLink) return;
 
             var startedOnBackdrop = false;
