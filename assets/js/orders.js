@@ -2,15 +2,6 @@
     var filterForm = document.getElementById('orders-filter-form');
     if (!filterForm) return;
 
-    ['order-search-by', 'order-filter'].forEach(function (id) {
-        var control = document.getElementById(id);
-        if (control) {
-            control.addEventListener('change', function () {
-                filterForm.submit();
-            });
-        }
-    });
-
     var clearAdvanced = document.getElementById('clear-order-advanced');
     if (clearAdvanced) {
         clearAdvanced.addEventListener('click', function () {
@@ -27,12 +18,12 @@
             });
             var promotion = document.getElementById('order-promotion-filter');
             if (promotion) promotion.value = '';
-            filterForm.submit();
+            filterForm.requestSubmit();
         });
     }
 
-    document.getElementById('orders-body')?.addEventListener('click', event => {
-        if (event.target.closest('a, button, form')) return;
+    document.addEventListener('click', event => {
+        if (!event.target.closest('#orders-body') || event.target.closest('a, button, form')) return;
         event.target.closest('tr')?.querySelector('.order-select-link')?.click();
     });
 

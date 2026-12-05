@@ -24,12 +24,14 @@ $orderFilterQuery = [
     'promotion' => $orderFilters['promotion'],
 ];
 ?>
-<form class="toolbar order-toolbar" id="orders-filter-form" method="get" action="index.php">
+<form class="toolbar order-toolbar" id="orders-filter-form" method="get" action="index.php" data-sales-filter>
     <input type="hidden" name="page" value="orders">
     <input class="search" id="search" name="search" value="<?= appEscape($orderFilters['search']) ?>" placeholder="Tìm hóa đơn..." aria-label="Tìm hóa đơn">
     <select name="search_by" id="order-search-by" aria-label="Tìm theo">
         <option value="id"<?= $orderFilters['searchBy'] === 'id' ? ' selected' : '' ?>>Mã hóa đơn</option>
         <option value="customer"<?= $orderFilters['searchBy'] === 'customer' ? ' selected' : '' ?>>Khách hàng</option>
+        <option value="date"<?= $orderFilters['searchBy'] === 'date' ? ' selected' : '' ?>>Ngày đặt</option>
+        <option value="amount"<?= $orderFilters['searchBy'] === 'amount' ? ' selected' : '' ?>>Tổng tiền</option>
         <option value="all"<?= $orderFilters['searchBy'] === 'all' ? ' selected' : '' ?>>Tất cả thông tin</option>
     </select>
     <select name="status" id="order-filter" aria-label="Lọc trạng thái">
@@ -39,7 +41,7 @@ $orderFilterQuery = [
         <?php endforeach; ?>
     </select>
     <div class="spacer"></div>
-    <a class="btn" id="add-btn" href="<?= appEscape('index.php?' . http_build_query(['page' => 'orders', 'action' => 'create'] + array_filter($orderFilterQuery, static fn ($value) => $value !== ''))) ?>">
+    <a class="btn" id="add-btn" data-sales-filter-context href="<?= appEscape('index.php?' . http_build_query(['page' => 'orders', 'action' => 'create'] + array_filter($orderFilterQuery, static fn ($value) => $value !== ''))) ?>">
         <span class="material-symbols-outlined" aria-hidden="true">add</span><span>Tạo hóa đơn</span>
     </a>
     <details class="order-advanced-search">
@@ -94,9 +96,9 @@ $orderFilterQuery = [
     <div class="form-message success" role="status"><?= appEscape($orderMessage) ?></div>
 <?php endif; ?>
 
-<section class="master-detail orders-layout">
+<section class="master-detail orders-layout" data-sales-results>
     <div class="master-list view-card">
-        <div class="list-heading"><h2>Danh sách hóa đơn bán hàng</h2><span><?= count($orders) ?> hóa đơn</span></div>
+        <div class="list-heading"><h2>Danh sách hóa đơn bán hàng</h2><span aria-live="polite"><?= count($orders) === $orderTotal ? $orderTotal : count($orders) . ' / ' . $orderTotal ?> hóa đơn</span></div>
         <div class="table-wrap master-table-wrap">
             <table class="data-table master-table">
                 <thead>

@@ -15,7 +15,7 @@ function handleCustomersPage(PDO $pdo)
     $formId = $_GET['id'] ?? null;
     $search = trim($read($_GET['search'] ?? ''));
     $searchBy = $read($_GET['search_by'] ?? 'identity');
-    if (!in_array($searchBy, ['identity', 'phone', 'email'], true)) {
+    if (!in_array($searchBy, ['identity', 'phone', 'email', 'orders', 'all'], true)) {
         $searchBy = 'identity';
     }
     $status = $read($_GET['status'] ?? '');

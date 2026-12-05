@@ -23,13 +23,15 @@ $addresses = is_array($customerForm['addresses'] ?? null) ? $customerForm['addre
 <?php endif; ?>
 
 <div class="toolbar customer-toolbar">
-    <form class="backend-filter customer-filter" method="get" action="index.php">
+    <form class="backend-filter customer-filter" method="get" action="index.php" data-sales-filter>
         <input type="hidden" name="page" value="customers">
         <input class="search" name="search" value="<?= appEscape($customerSearch) ?>" placeholder="Tìm theo ID hoặc họ tên...">
         <select name="search_by" aria-label="Phạm vi tìm khách hàng">
             <option value="identity"<?= $customerSearchBy === 'identity' ? ' selected' : '' ?>>Mã và tên</option>
             <option value="phone"<?= $customerSearchBy === 'phone' ? ' selected' : '' ?>>Số điện thoại</option>
             <option value="email"<?= $customerSearchBy === 'email' ? ' selected' : '' ?>>Email</option>
+            <option value="orders"<?= $customerSearchBy === 'orders' ? ' selected' : '' ?>>Số đơn hàng</option>
+            <option value="all"<?= $customerSearchBy === 'all' ? ' selected' : '' ?>>Tất cả</option>
         </select>
         <select name="status" aria-label="Lọc trạng thái khách hàng">
             <option value="">Tất cả trạng thái</option>
@@ -48,7 +50,7 @@ $addresses = is_array($customerForm['addresses'] ?? null) ? $customerForm['addre
     </a>
 </div>
 
-<section class="view-card customer-panel">
+<section class="view-card customer-panel" data-sales-results>
     <h2>Hồ sơ & sổ địa chỉ khách hàng</h2>
     <div class="table-wrap">
         <table class="data-table customer-table">

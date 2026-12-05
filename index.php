@@ -238,5 +238,8 @@ if ($page === 'dashboard') {
         <script src="assets/js/promotions.js?v=<?= filemtime(__DIR__ . '/assets/js/promotions.js') ?>" defer></script>
         <script src="assets/js/backend-dialogs.js?v=<?= filemtime(__DIR__ . '/assets/js/backend-dialogs.js') ?>" defer></script>
     <?php endif; ?>
+    <?php if (in_array($page, ['orders', 'customers'], true)): ?>
+        <script src="assets/js/sales-filters.js?v=<?= filemtime(__DIR__ . '/assets/js/sales-filters.js') ?>" defer></script>
+    <?php endif; ?>
 </body>
 </html>

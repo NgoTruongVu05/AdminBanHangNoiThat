@@ -128,21 +128,19 @@
         });
     };
 
-    document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('form[data-confirm]').forEach(function (form) {
-            form.addEventListener('submit', function (event) {
-                if (form.dataset.confirmed === 'true') {
-                    delete form.dataset.confirmed;
-                    return;
-                }
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!form.matches('form[data-confirm]') || event.defaultPrevented) return;
+        if (form.dataset.confirmed === 'true') {
+            delete form.dataset.confirmed;
+            return;
+        }
 
-                event.preventDefault();
-                openConfirmation(form.dataset.confirm).then(function (accepted) {
-                    if (!accepted) return;
-                    form.dataset.confirmed = 'true';
-                    form.requestSubmit();
-                });
-            });
+        event.preventDefault();
+        openConfirmation(form.dataset.confirm).then(function (accepted) {
+            if (!accepted || !form.isConnected) return;
+            form.dataset.confirmed = 'true';
+            form.requestSubmit();
         });
     });
 })();

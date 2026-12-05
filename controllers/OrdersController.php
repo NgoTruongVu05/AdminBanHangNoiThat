@@ -93,6 +93,8 @@ function handleOrdersPage(PDO $pdo, array $account)
 
     try {
         $orders = $model->getAll($filters);
+        $activeFilters = array_filter(array_diff_key($filters, ['searchBy' => true]), static fn ($value) => $value !== '');
+        $orderTotal = $activeFilters ? $model->countAll() : count($orders);
         $hasRequestedSelection = array_key_exists('selected', $_GET);
         $requestedId = $hasRequestedSelection
             ? filter_var($_GET['selected'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
@@ -121,6 +123,7 @@ function handleOrdersPage(PDO $pdo, array $account)
 
     return [
         'orders' => $orders,
+        'orderTotal' => $orderTotal,
         'selectedOrder' => $selectedOrder,
         'selectedOrderId' => $selectedId,
         'orderFilters' => $filters,

@@ -24,6 +24,7 @@ class CustomerModel
                 LEFT JOIN (
                     SELECT ID_khachHang, COUNT(*) AS soDonHang
                     FROM HOADON
+                    WHERE trangThai = 3
                     GROUP BY ID_khachHang
                 ) hd ON hd.ID_khachHang = kh.ID_khachHang
                 WHERE 1 = 1';
@@ -31,18 +32,22 @@ class CustomerModel
 
         if ($search !== '') {
             $needle = '%' . $search . '%';
-            if ($searchBy === 'phone') {
-                $sql .= ' AND kh.SDT LIKE :phone_search';
-                $params['phone_search'] = $needle;
-            } elseif ($searchBy === 'email') {
-                $sql .= ' AND kh.email LIKE :email_search';
-                $params['email_search'] = $needle;
-            } else {
-                $sql .= ' AND (CAST(kh.ID_khachHang AS CHAR) LIKE :id_search
-                          OR kh.hoTen LIKE :name_search)';
-                $params['id_search'] = $needle;
-                $params['name_search'] = $needle;
+            $identity = ['CAST(kh.ID_khachHang AS CHAR)', 'kh.hoTen'];
+            $orders = 'CAST(COALESCE(hd.soDonHang, 0) AS CHAR)';
+            $fields = match ($searchBy) {
+                'phone' => ['kh.SDT'],
+                'email' => ['kh.email'],
+                'orders' => [$orders],
+                'all' => array_merge($identity, ['kh.SDT', 'kh.email', $orders]),
+                default => $identity,
+            };
+            $conditions = [];
+            foreach ($fields as $index => $field) {
+                $parameter = 'keyword_' . $index;
+                $conditions[] = "$field LIKE :$parameter";
+                $params[$parameter] = $needle;
             }
+            $sql .= ' AND (' . implode(' OR ', $conditions) . ')';
         }
 
         if ($status === '1') {

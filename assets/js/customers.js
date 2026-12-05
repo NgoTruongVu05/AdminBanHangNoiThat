@@ -1,37 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-    var filter = document.querySelector('.customer-filter');
-    if (filter) {
-        var search = filter.querySelector('input[name="search"]');
-        var timer;
-        var cursorKey = 'customers-search-cursor';
-        var savedCursor = window.sessionStorage.getItem(cursorKey);
-        if (savedCursor !== null && search) {
-            window.sessionStorage.removeItem(cursorKey);
-            search.focus();
-            var cursorPosition = Math.min(Number(savedCursor) || 0, search.value.length);
-            search.setSelectionRange(cursorPosition, cursorPosition);
-        }
-        if (search) {
-            search.addEventListener('input', function () {
-                window.clearTimeout(timer);
-                timer = window.setTimeout(function () {
-                    window.sessionStorage.setItem(cursorKey, String(search.selectionStart));
-                    filter.requestSubmit();
-                }, 450);
-            });
-        }
-        filter.querySelectorAll('select').forEach(function (select) {
-            select.addEventListener('change', function () {
-                window.clearTimeout(timer);
-                window.sessionStorage.removeItem(cursorKey);
-                filter.requestSubmit();
-            });
-        });
-        filter.addEventListener('submit', function () {
-            window.clearTimeout(timer);
-        });
-    }
-
     var addressList = document.getElementById('customer-address-list');
     var template = document.getElementById('customer-address-template');
     var addAddressButton = document.getElementById('add-customer-address');

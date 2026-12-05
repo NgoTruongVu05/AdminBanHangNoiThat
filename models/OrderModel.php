@@ -76,10 +76,11 @@ class OrderModel
             $sql .= ' AND hd.tongTien <= :amount_max';
             $parameters['amount_max'] = $filters['amountMax'];
         }
+        $hasPromotion = "(COALESCE(TRIM(hd.ID_maCTKM), '') NOT IN ('', '0') OR COALESCE(TRIM(hd.ID_voucher), '') NOT IN ('', '0'))";
         if (($filters['promotion'] ?? '') === 'with') {
-            $sql .= ' AND (hd.ID_maCTKM IS NOT NULL OR hd.ID_voucher IS NOT NULL)';
+            $sql .= " AND $hasPromotion";
         } elseif (($filters['promotion'] ?? '') === 'without') {
-            $sql .= ' AND hd.ID_maCTKM IS NULL AND hd.ID_voucher IS NULL';
+            $sql .= " AND NOT $hasPromotion";
         }
 
         $sql .= ' ORDER BY hd.ngayDat ASC, hd.ID_hoaDon ASC';
@@ -87,6 +88,11 @@ class OrderModel
         $statement->execute($parameters);
 
         return $statement->fetchAll();
+    }
+
+    public function countAll(): int
+    {
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM HOADON')->fetchColumn();
     }
 
     public function getById($id)
