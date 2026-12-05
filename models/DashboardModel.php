@@ -9,42 +9,6 @@ class DashboardModel
         $this->pdo = $pdo;
     }
 
-    public function getMonthlyRevenueForQuarter($year, $quarter, $productId = null)
-    {
-        $year = (int) $year;
-        $quarter = (int) $quarter;
-        if ($year < 1900 || $year > 2200 || $quarter < 1 || $quarter > 4) {
-            throw new InvalidArgumentException('Năm hoặc quý không hợp lệ.');
-        }
-
-        $startMonth = (($quarter - 1) * 3) + 1;
-        $startDate = sprintf('%04d-%02d-01', $year, $startMonth);
-        $endDate = (new DateTimeImmutable($startDate))->modify('+3 months')->format('Y-m-d');
-        $sql = 'SELECT MONTH(hd.ngayDat) AS monthNumber,
-                       COALESCE(SUM(ct.thanhTien), 0) AS revenue,
-                       COUNT(DISTINCT hd.ID_hoaDon) AS orderCount
-                FROM CHITIETHOADON ct
-                INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
-                WHERE hd.trangThai = 3
-                  AND hd.ngayDat >= :start_date
-                  AND hd.ngayDat < :end_date';
-        $parameters = [
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-        ];
-
-        if ($productId !== null) {
-            $sql .= ' AND ct.ID_sanPham = :product_id';
-            $parameters['product_id'] = (int) $productId;
-        }
-        $sql .= ' GROUP BY MONTH(hd.ngayDat) ORDER BY monthNumber';
-
-        $statement = $this->pdo->prepare($sql);
-        $statement->execute($parameters);
-
-        return $statement->fetchAll();
-    }
-
     public function getReport($year)
     {
         $orderSummary = $this->pdo->query(
@@ -162,7 +126,12 @@ class DashboardModel
         unset($quarterData);
 
         $productStatement = $this->pdo->prepare(
-            'SELECT sp.ID_sanPham, sp.tenSanPham, SUM(ct.thanhTien) AS revenue
+            'SELECT sp.ID_sanPham, sp.tenSanPham,
+                    SUM(ct.thanhTien) AS revenue,
+                    SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 1 AND 3 THEN ct.thanhTien ELSE 0 END) AS quarter1,
+                    SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 4 AND 6 THEN ct.thanhTien ELSE 0 END) AS quarter2,
+                    SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 7 AND 9 THEN ct.thanhTien ELSE 0 END) AS quarter3,
+                    SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 10 AND 12 THEN ct.thanhTien ELSE 0 END) AS quarter4
              FROM CHITIETHOADON ct
              INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
              INNER JOIN SANPHAM sp ON sp.ID_sanPham = ct.ID_sanPham

@@ -224,48 +224,6 @@ function loadDashboardPage(PDO $pdo)
         return $right['total'] <=> $left['total'];
     });
 
-    $selectedProduct = filter_var($_GET['product_id'] ?? null, FILTER_VALIDATE_INT);
-    $productOptions = [];
-    foreach ($dashboard['productSales'] as $sale) {
-        $productOptions[(int) $sale['ID_sanPham']] = $sale['tenSanPham'];
-    }
-    if ($selectedProduct === false || !isset($productOptions[(int) $selectedProduct])) {
-        $selectedProduct = null;
-    }
-
-    $revenueQuarter = filter_var($_GET['revenue_quarter'] ?? $_GET['chart_quarter'] ?? 1, FILTER_VALIDATE_INT);
-    if ($revenueQuarter === false || $revenueQuarter < 1 || $revenueQuarter > 4) {
-        $revenueQuarter = 1;
-    }
-    try {
-        $quarterRevenue = $dashboardModel->getMonthlyRevenueForQuarter(
-            (int) $dashboard['year'],
-            (int) $revenueQuarter,
-            $selectedProduct
-        );
-    } catch (PDOException $exception) {
-        error_log('Dashboard quarterly revenue query failed: ' . $exception->getMessage());
-        throw $exception;
-    }
-
-    $monthlyRevenueByMonth = [];
-    foreach ($quarterRevenue as $row) {
-        $monthlyRevenueByMonth[(int) $row['monthNumber']] = [
-            'revenue' => (float) $row['revenue'],
-            'orderCount' => (int) $row['orderCount'],
-        ];
-    }
-    $quarterMonthlyRows = [];
-    $quarterStartMonth = (((int) $revenueQuarter - 1) * 3) + 1;
-    for ($month = $quarterStartMonth; $month < $quarterStartMonth + 3; $month++) {
-        $monthData = $monthlyRevenueByMonth[$month] ?? ['revenue' => 0, 'orderCount' => 0];
-        $quarterMonthlyRows[] = [
-            'label' => sprintf('%02d/%d', $month, $dashboard['year']),
-            'revenue' => $monthData['revenue'],
-            'orderCount' => $monthData['orderCount'],
-        ];
-    }
-
     return [
         'dashboard' => $dashboard,
         'financialPeriod' => $financialPeriod,
@@ -282,9 +240,5 @@ function loadDashboardPage(PDO $pdo)
         'employeeQuarter' => (int) $employeeQuarter,
         'employeeRows' => $employeeRows,
         'customerRows' => $customerRows,
-        'productOptions' => $productOptions,
-        'selectedProduct' => $selectedProduct,
-        'revenueQuarter' => (int) $revenueQuarter,
-        'quarterMonthlyRows' => $quarterMonthlyRows,
     ];
 }

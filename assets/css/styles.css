@@ -1486,7 +1486,30 @@ body,
 
 .product-financial-table th:first-child,
 .product-financial-table td:first-child {
-    width: 68%
+    width: 28%
+}
+
+.product-financial-table th:nth-child(n+2),
+.product-financial-table td:nth-child(n+2) {
+    width: 14.4%;
+    padding-left: 8px;
+    padding-right: 8px
+}
+
+.statistics-panel.product-financial-card > .table-wrap {
+    overflow: hidden
+}
+
+.statistics-panel.product-financial-card .product-financial-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed
+}
+
+.statistics-panel.product-financial-card .product-financial-table th,
+.statistics-panel.product-financial-card .product-financial-table td {
+    white-space: normal;
+    overflow-wrap: anywhere
 }
 
 .product-chart-select {
