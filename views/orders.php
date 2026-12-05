@@ -121,7 +121,7 @@ $orderFilterQuery = [
                         ));
                         ?>
                         <tr class="<?= $selectedOrderId === $orderId ? 'selected-order-row' : '' ?>">
-                            <td><a class="order-select-link" href="<?= appEscape($orderUrl . '#order-detail-panel') ?>"<?= $selectedOrderId === $orderId ? ' aria-current="true"' : '' ?>>HD<?= $orderId ?></a></td>
+                            <td><a class="order-select-link" href="<?= appEscape($orderUrl . '#order-detail-panel') ?>"<?= $selectedOrderId === $orderId ? ' aria-current="true"' : '' ?>><?= $orderId ?></a></td>
                             <td><?= appEscape($formatOrderDate($order['ngayDat'])) ?></td>
                             <td><?= appEscape($formatOrderDate($order['ngayGiao'])) ?></td>
                             <td class="money"><?= appEscape($formatOrderMoney($order['tongTien'])) ?></td>
@@ -129,21 +129,21 @@ $orderFilterQuery = [
                             <td><span class="tag <?= appEscape($statusInfo[1]) ?>"><?= appEscape($statusInfo[0]) ?></span></td>
                             <td class="actions">
                                 <?php if ((int) $order['trangThai'] === 1 && $orderEmployee !== ''): ?>
-                                    <form class="backend-inline-form" method="post" action="<?= appEscape($orderUrl) ?>" data-confirm="Duyệt hóa đơn HD<?= $orderId ?>?">
+                                    <form class="backend-inline-form" method="post" action="<?= appEscape($orderUrl) ?>" data-confirm="Duyệt hóa đơn <?= $orderId ?>?">
                                         <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
                                         <input type="hidden" name="operation" value="approve">
                                         <input type="hidden" name="id" value="<?= $orderId ?>">
-                                        <button class="icon-action approve-order" type="submit" title="Duyệt hóa đơn HD<?= $orderId ?>" aria-label="Duyệt hóa đơn HD<?= $orderId ?>"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span></button>
+                                        <button class="icon-action approve-order" type="submit" title="Duyệt hóa đơn <?= $orderId ?>" aria-label="Duyệt hóa đơn <?= $orderId ?>"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span></button>
                                     </form>
                                 <?php elseif ((int) $order['trangThai'] === 1 && $orderEmployees): ?>
-                                    <a class="icon-action approve-order" href="<?= appEscape($orderUrl . '#order-approve-employee') ?>" title="Chọn nhân viên duyệt" aria-label="Chọn nhân viên duyệt hóa đơn HD<?= $orderId ?>"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span></a>
+                                    <a class="icon-action approve-order" href="<?= appEscape($orderUrl . '#order-approve-employee') ?>" title="Chọn nhân viên duyệt" aria-label="Chọn nhân viên duyệt hóa đơn <?= $orderId ?>"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span></a>
                                 <?php endif; ?>
                                 <?php if (in_array((int) $order['trangThai'], [1, 2], true)): ?>
-                                    <form class="backend-inline-form" method="post" action="<?= appEscape($orderUrl) ?>" data-confirm="Hủy hóa đơn HD<?= $orderId ?> và hoàn tồn kho?">
+                                    <form class="backend-inline-form" method="post" action="<?= appEscape($orderUrl) ?>" data-confirm="Hủy hóa đơn <?= $orderId ?> và hoàn tồn kho?">
                                         <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
                                         <input type="hidden" name="operation" value="cancel">
                                         <input type="hidden" name="id" value="<?= $orderId ?>">
-                                        <button class="icon-action cancel-order" type="submit" title="Hủy hóa đơn HD<?= $orderId ?>" aria-label="Hủy hóa đơn HD<?= $orderId ?>"><span class="material-symbols-outlined" aria-hidden="true">cancel</span></button>
+                                        <button class="icon-action cancel-order" type="submit" title="Hủy hóa đơn <?= $orderId ?>" aria-label="Hủy hóa đơn <?= $orderId ?>"><span class="material-symbols-outlined" aria-hidden="true">cancel</span></button>
                                     </form>
                                 <?php else: ?>
                                     <span class="muted">—</span>
@@ -210,7 +210,7 @@ $orderFilterQuery = [
                 </div>
                 <div class="order-detail-heading">
                     <div>
-                        <h2>HD<?= (int) $selectedOrder['ID_hoaDon'] ?></h2>
+                        <h2><?= (int) $selectedOrder['ID_hoaDon'] ?></h2>
                         <span class="tag <?= appEscape($selectedStatus[1]) ?>"><?= appEscape($selectedStatus[0]) ?></span>
                     </div>
                     <p>
