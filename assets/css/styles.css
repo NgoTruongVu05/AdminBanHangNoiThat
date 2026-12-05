@@ -2151,10 +2151,10 @@ body,
 
 .form-row textarea {
     width: 100%;
-    min-height: 84px;
+    min-height: 5px;
     background: #f8f5ef;
     border: 1px solid #d3cabe;
-    padding: 8px 10px;
+    padding: 2px 3px;
     resize: vertical;
     font: inherit
 }
