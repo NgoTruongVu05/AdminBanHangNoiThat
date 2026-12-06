@@ -34,7 +34,7 @@ $ruleStatus = static function (array $rule, string $type) use ($programStatus): 
 $showCondition = $promoFilter !== 'product';
 $conditionHeading = ['invoice' => 'Đơn tối thiểu', 'voucher' => 'Lượt còn lại'][$promoFilter] ?? 'Điều kiện';
 $ruleHeading = ['product' => 'Sản phẩm', 'voucher' => 'Mã voucher'][$promoFilter] ?? 'Ưu đãi';
-$showForm = in_array($promoAction, ['create', 'edit_program', 'add_rules', 'edit_rule'], true);
+$showForm = $promoCanManage && in_array($promoAction, ['create', 'edit_program', 'add_rules', 'edit_rule'], true);
 ?>
 <?php if ($promoMessage !== ''): ?>
     <div class="backend-notice" role="status"><?= appEscape($promoMessage) ?></div>
@@ -43,11 +43,13 @@ $showForm = in_array($promoAction, ['create', 'edit_program', 'add_rules', 'edit
     <div class="backend-notice backend-error" role="alert"><?= appEscape($promoError) ?></div>
 <?php endif; ?>
 
-<div class="toolbar">
-    <a class="btn" href="<?= appEscape($promoUrl(['action' => 'create'])) ?>">
-        <span class="material-symbols-outlined" aria-hidden="true">add</span> Thêm chương trình khuyến mãi
-    </a>
-</div>
+<?php if ($promoCanManage): ?>
+    <div class="toolbar">
+        <a class="btn" href="<?= appEscape($promoUrl(['action' => 'create'])) ?>">
+            <span class="material-symbols-outlined" aria-hidden="true">add</span> Thêm chương trình khuyến mãi
+        </a>
+    </div>
+<?php endif; ?>
 
 <section class="master-detail promotions-layout">
     <section class="master-list view-card" aria-labelledby="promotion-list-title">
@@ -57,10 +59,10 @@ $showForm = in_array($promoAction, ['create', 'edit_program', 'add_rules', 'edit
         </div>
         <div class="table-wrap master-table-wrap">
             <table class="data-table master-table promo-program-table">
-                <thead><tr><th scope="col">Chương trình</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+                <thead><tr><th scope="col">Chương trình</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><?php if ($promoCanManage): ?><th scope="col">Thao tác</th><?php endif; ?></tr></thead>
                 <tbody id="programs-body">
                     <?php if (!$promoPrograms): ?>
-                        <tr><td colspan="4" class="backend-empty">Chưa có chương trình khuyến mãi.</td></tr>
+                        <tr><td colspan="<?= $promoCanManage ? 4 : 3 ?>" class="backend-empty">Chưa có chương trình khuyến mãi.</td></tr>
                     <?php endif; ?>
                     <?php foreach ($promoPrograms as $program): ?>
                         <?php
@@ -79,24 +81,26 @@ $showForm = in_array($promoAction, ['create', 'edit_program', 'add_rules', 'edit
                                 <span title="Ngày kết thúc"><?= $date($program['ngayKT']) ?></span>
                             </td>
                             <td><span class="tag <?= $statusClass ?>"><?= $statusLabel ?></span></td>
-                            <td><div class="promo-actions">
-                                <a class="icon-btn" href="<?= appEscape($promoUrl(['action' => 'edit_program', 'item' => $id, 'selected' => $id])) ?>" title="Sửa chương trình" aria-label="Sửa chương trình"><span class="material-symbols-outlined" aria-hidden="true">edit</span></a>
-                                <form class="backend-inline-form" method="post" action="<?= appEscape($promoUrl()) ?>" data-confirm="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình này?">
-                                    <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
-                                    <input type="hidden" name="operation" value="program_status">
-                                    <input type="hidden" name="program_id" value="<?= $display($id) ?>">
-                                    <input type="hidden" name="status" value="<?= $next ?>">
-                                    <button class="icon-btn" type="submit" title="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình" aria-label="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình"><span class="material-symbols-outlined" aria-hidden="true"><?= $next ? 'lock_open' : 'lock' ?></span></button>
-                                </form>
-                                <?php if ((int) $program['isDeleted'] === 1 && (int) $program['ruleCount'] === 0): ?>
-                                    <form class="backend-inline-form" method="post" action="<?= appEscape($promoUrl()) ?>" data-confirm="Xóa chương trình này?">
+                            <?php if ($promoCanManage): ?>
+                                <td><div class="promo-actions">
+                                    <a class="icon-btn" href="<?= appEscape($promoUrl(['action' => 'edit_program', 'item' => $id, 'selected' => $id])) ?>" title="Sửa chương trình" aria-label="Sửa chương trình"><span class="material-symbols-outlined" aria-hidden="true">edit</span></a>
+                                    <form class="backend-inline-form" method="post" action="<?= appEscape($promoUrl()) ?>" data-confirm="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình này?">
                                         <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
-                                        <input type="hidden" name="operation" value="delete_program">
+                                        <input type="hidden" name="operation" value="program_status">
                                         <input type="hidden" name="program_id" value="<?= $display($id) ?>">
-                                        <button class="icon-btn danger" type="submit" title="Xóa chương trình" aria-label="Xóa chương trình"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button>
+                                        <input type="hidden" name="status" value="<?= $next ?>">
+                                        <button class="icon-btn" type="submit" title="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình" aria-label="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình"><span class="material-symbols-outlined" aria-hidden="true"><?= $next ? 'lock_open' : 'lock' ?></span></button>
                                     </form>
-                                <?php endif; ?>
-                            </div></td>
+                                    <?php if ((int) $program['isDeleted'] === 1 && (int) $program['ruleCount'] === 0): ?>
+                                        <form class="backend-inline-form" method="post" action="<?= appEscape($promoUrl()) ?>" data-confirm="Xóa chương trình này?">
+                                            <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
+                                            <input type="hidden" name="operation" value="delete_program">
+                                            <input type="hidden" name="program_id" value="<?= $display($id) ?>">
+                                            <button class="icon-btn danger" type="submit" title="Xóa chương trình" aria-label="Xóa chương trình"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button>
+                                        </form>
+                                    <?php endif; ?>
+                                </div></td>
+                            <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -132,11 +136,11 @@ $showForm = in_array($promoAction, ['create', 'edit_program', 'add_rules', 'edit
                     <thead><tr>
                         <th scope="col"><?= $ruleHeading ?></th>
                         <?php if ($showCondition): ?><th scope="col"><?= $conditionHeading ?></th><?php endif; ?>
-                        <th scope="col">Mức giảm</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th>
+                        <th scope="col">Mức giảm</th><th scope="col">Trạng thái</th><?php if ($promoCanManage): ?><th scope="col">Thao tác</th><?php endif; ?>
                     </tr></thead>
                     <tbody>
                         <?php if (!array_filter($promoDetails)): ?>
-                            <tr><td colspan="<?= $showCondition ? 5 : 4 ?>" class="backend-empty"><?= $promoFilter === '' ? 'Chương trình chưa có ưu đãi.' : 'Chưa có ưu đãi thuộc loại này.' ?></td></tr>
+                            <tr><td colspan="<?= $showCondition ? ($promoCanManage ? 5 : 4) : ($promoCanManage ? 4 : 3) ?>" class="backend-empty"><?= $promoFilter === '' ? 'Chương trình chưa có ưu đãi.' : 'Chưa có ưu đãi thuộc loại này.' ?></td></tr>
                         <?php endif; ?>
                         <?php foreach ($promoDetails as $type => $rules): ?>
                             <?php foreach ($rules as $rule): ?>
@@ -161,20 +165,22 @@ $showForm = in_array($promoAction, ['create', 'edit_program', 'add_rules', 'edit
                                     <?php if ($showCondition): ?><td class="promo-condition"><?= $condition ?></td><?php endif; ?>
                                     <td class="mono"><?= $percent($rule['phanTram']) ?></td>
                                     <td><span class="tag <?= $statusClass ?>"><?= $statusLabel ?></span></td>
-                                    <td><div class="promo-actions">
-                                        <a class="icon-btn" title="Sửa ưu đãi" aria-label="Sửa ưu đãi" href="<?= appEscape($promoUrl([
-                                            'action' => 'edit_rule', 'type' => $type, 'rule' => $rule['ruleId'],
-                                        ])) ?>"><span class="material-symbols-outlined" aria-hidden="true">edit</span></a>
-                                        <form class="backend-inline-form" method="post" action="<?= appEscape($promoUrl()) ?>" data-confirm="<?= $toggleLabel ?> này?">
-                                            <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
-                                            <input type="hidden" name="operation" value="rule_status">
-                                            <input type="hidden" name="program_id" value="<?= $display($rule['ID_maCTKM']) ?>">
-                                            <input type="hidden" name="rule_id" value="<?= $display($rule['ruleId']) ?>">
-                                            <input type="hidden" name="rule_type" value="<?= $type ?>">
-                                            <input type="hidden" name="status" value="<?= $next ?>">
-                                            <button class="icon-btn" type="submit" title="<?= $toggleLabel ?>" aria-label="<?= $toggleLabel ?>"><span class="material-symbols-outlined" aria-hidden="true"><?= $next ? 'lock_open' : 'lock' ?></span></button>
-                                        </form>
-                                    </div></td>
+                                    <?php if ($promoCanManage): ?>
+                                        <td><div class="promo-actions">
+                                            <a class="icon-btn" title="Sửa ưu đãi" aria-label="Sửa ưu đãi" href="<?= appEscape($promoUrl([
+                                                'action' => 'edit_rule', 'type' => $type, 'rule' => $rule['ruleId'],
+                                            ])) ?>"><span class="material-symbols-outlined" aria-hidden="true">edit</span></a>
+                                            <form class="backend-inline-form" method="post" action="<?= appEscape($promoUrl()) ?>" data-confirm="<?= $toggleLabel ?> này?">
+                                                <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
+                                                <input type="hidden" name="operation" value="rule_status">
+                                                <input type="hidden" name="program_id" value="<?= $display($rule['ID_maCTKM']) ?>">
+                                                <input type="hidden" name="rule_id" value="<?= $display($rule['ruleId']) ?>">
+                                                <input type="hidden" name="rule_type" value="<?= $type ?>">
+                                                <input type="hidden" name="status" value="<?= $next ?>">
+                                                <button class="icon-btn" type="submit" title="<?= $toggleLabel ?>" aria-label="<?= $toggleLabel ?>"><span class="material-symbols-outlined" aria-hidden="true"><?= $next ? 'lock_open' : 'lock' ?></span></button>
+                                            </form>
+                                        </div></td>
+                                    <?php endif; ?>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endforeach; ?>

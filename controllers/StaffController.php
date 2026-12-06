@@ -1,10 +1,13 @@
 <?php
 
+require_once __DIR__ . '/AuthController.php';
 require_once __DIR__ . '/ControllerHelpers.php';
 require_once __DIR__ . '/../models/StaffModel.php';
 
 function handleStaffPage(PDO $pdo)
 {
+    requireAdmin();
+
     $model = new StaffModel($pdo);
     $error = '';
     $staffForm = [];
@@ -58,16 +61,7 @@ function handleStaffPage(PDO $pdo)
                 appRedirectWithFlash('staff', 'Đã cập nhật thông tin nhân viên.');
             }
 
-            if ($operation !== 'toggle-status') {
-                throw new InvalidArgumentException('Thao tác nhân viên không hợp lệ.');
-            }
-            $cccd = $read($_POST['CCCD'] ?? '');
-            if ($cccd === '' || strlen($cccd) > 20) {
-                throw new InvalidArgumentException('Mã CCCD nhân viên không hợp lệ.');
-            }
-
-            $status = $model->toggleStatus($cccd);
-            appRedirectWithFlash('staff', $status === 0 ? 'Đã khóa nhân viên.' : 'Đã mở khóa nhân viên.');
+            throw new InvalidArgumentException('Thao tác nhân viên không hợp lệ.');
         } catch (InvalidArgumentException $exception) {
             $error = $exception->getMessage();
         } catch (PDOException $exception) {
@@ -76,9 +70,7 @@ function handleStaffPage(PDO $pdo)
                 ? 'CCCD hoặc tên đăng nhập đã được sử dụng.'
                 : ($operation === 'create'
                     ? 'Không thể thêm nhân viên do lỗi cơ sở dữ liệu.'
-                    : ($operation === 'update'
-                        ? 'Không thể cập nhật thông tin nhân viên do lỗi cơ sở dữ liệu.'
-                        : 'Không thể cập nhật trạng thái nhân viên do lỗi cơ sở dữ liệu.'));
+                    : 'Không thể cập nhật thông tin nhân viên do lỗi cơ sở dữ liệu.');
         } catch (RuntimeException $exception) {
             $error = $exception->getMessage();
         }

@@ -87,20 +87,6 @@ $staff = $staff ?? [];
                             >
                                 <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                             </button>
-                            <?php if ($hasAccount): ?>
-                                <form class="backend-inline-form" method="post" action="index.php?page=staff" data-confirm="<?= $active ? 'Khóa nhân viên này?' : 'Mở khóa nhân viên này?' ?>">
-                                    <input type="hidden" name="csrf_token" value="<?= $staffEscape($csrfToken ?? '') ?>">
-                                    <input type="hidden" name="operation" value="toggle-status">
-                                    <input type="hidden" name="CCCD" value="<?= $staffEscape($employee['CCCD']) ?>">
-                                    <button class="icon-btn" type="submit" title="<?= $active ? 'Khóa tài khoản' : 'Mở khóa tài khoản' ?>" aria-label="<?= $active ? 'Khóa tài khoản' : 'Mở khóa tài khoản' ?>">
-                                        <span class="material-symbols-outlined" aria-hidden="true"><?= $active ? 'lock' : 'lock_open' ?></span>
-                                    </button>
-                                </form>
-                            <?php else: ?>
-                                <button class="icon-btn" type="button" disabled title="Nhân viên chưa có tài khoản đăng nhập" aria-label="Nhân viên chưa có tài khoản đăng nhập">
-                                    <span class="material-symbols-outlined" aria-hidden="true">lock_open</span>
-                                </button>
-                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

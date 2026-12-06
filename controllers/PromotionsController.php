@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/AuthController.php';
 require_once __DIR__ . '/ControllerHelpers.php';
 require_once __DIR__ . '/../models/PromotionModel.php';
 
@@ -97,6 +98,10 @@ function promotionRulesInput(array $rows, string $fixedType = ''): array
 
 function handlePromotionsPage(PDO $pdo): array
 {
+    requireAuth();
+
+    $account = getCurrentAccount() ?? [];
+    $canManage = ($account['role'] ?? '') === 'QUANTRIVIEN';
     $model = new PromotionModel($pdo);
     $types = array_map(static fn ($type) => $type[2], PromotionModel::TYPES);
     $filter = promotionText($_GET['filter'] ?? $_GET['tab'] ?? '');
@@ -106,13 +111,19 @@ function handlePromotionsPage(PDO $pdo): array
     if (!in_array($action, ['create', 'edit_program', 'add_rules', 'edit_rule'], true)) {
         $action = '';
     }
+    if (!$canManage) {
+        $action = '';
+    }
     $ruleId = promotionText($_GET['rule'] ?? '');
     $ruleType = promotionText($_GET['type'] ?? $filter);
     $today = (new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d');
     $error = '';
     $programs = array_column($model->getPrograms(), null, 'ID_maCTKM');
 
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$canManage) {
+        http_response_code(403);
+        $error = 'Nhân viên chỉ có quyền xem chương trình khuyến mãi.';
+    } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $operation = promotionText($_POST['operation'] ?? '');
         $id = promotionText($_POST['program_id'] ?? '');
         $ruleId = promotionText($_POST['rule_id'] ?? '');
@@ -192,7 +203,7 @@ function handlePromotionsPage(PDO $pdo): array
     }
 
     $selected = $programs[$programId] ?? reset($programs);
-    $canAddRules = $selected && (int) $selected['trangThai'] === 1 && $selected['ngayKT'] >= $today;
+    $canAddRules = $canManage && $selected && (int) $selected['trangThai'] === 1 && $selected['ngayKT'] >= $today;
     $rules = [];
     if ($selected) {
         foreach ($filter === '' ? array_keys($types) : [$filter] as $type) {
@@ -218,6 +229,7 @@ function handlePromotionsPage(PDO $pdo): array
         'promoTypes' => $types, 'promoRuleType' => $ruleType, 'promoPrograms' => $programs, 'promoFilter' => $filter,
         'promoSelected' => $selected, 'promoDetails' => $rules,
         'promoAction' => $action, 'promoEditProgram' => $editProgram, 'promoEditRule' => $editRule,
+        'promoCanManage' => $canManage,
         'promoCanAddRules' => $canAddRules, 'promoToday' => $today,
         'promoProducts' => $needsProducts ? $model->getProducts() : [],
         'promoError' => $error, 'promoMessage' => appConsumeFlash(), 'csrfToken' => appCsrfToken(),

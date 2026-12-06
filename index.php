@@ -97,7 +97,7 @@ $navGroups = [
 $account = getCurrentAccount() ?? [];
 $isAdmin = ($account['role'] ?? '') === 'QUANTRIVIEN';
 $page = $_GET['page'] ?? 'dashboard';
-if (!isset($viewFiles[$page]) || (!$isAdmin && in_array($page, ['promotions', 'staff', 'accounts'], true))) {
+if (!isset($viewFiles[$page]) || (!$isAdmin && in_array($page, ['staff', 'accounts'], true))) {
     $page = 'dashboard';
 }
 $title = $titles[$page];
@@ -161,7 +161,7 @@ if ($page === 'dashboard') {
                 <?php foreach ($navGroups as $group): ?>
                     <?php
                     $items = array_filter($group['items'], static function ($item) use ($isAdmin) {
-                        return $isAdmin || !in_array($item[0], ['promotions', 'staff', 'accounts'], true);
+                        return $isAdmin || !in_array($item[0], ['staff', 'accounts'], true);
                     });
                     if (!$items) {
                         continue;

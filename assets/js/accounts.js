@@ -1,8 +1,15 @@
 document.addEventListener('DOMContentLoaded', function () {
     var filter = document.getElementById('accounts-filter');
     if (filter) {
+        var accountType = filter.querySelector('select[name="account_type"]');
         var status = filter.querySelector('select[name="status"]');
         var search = filter.querySelector('input[name="search"]');
+
+        if (accountType) {
+            accountType.addEventListener('change', function () {
+                filter.requestSubmit();
+            });
+        }
 
         if (status) {
             status.addEventListener('change', function () {

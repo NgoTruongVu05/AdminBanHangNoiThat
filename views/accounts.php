@@ -10,6 +10,11 @@
     <form class="backend-filter accounts-filter" id="accounts-filter" method="get" action="index.php">
         <input type="hidden" name="page" value="accounts">
         <input class="search" name="search" value="<?= appEscape($accountSearch ?? '') ?>" placeholder="Tìm theo tên đăng nhập, họ tên hoặc email...">
+        <select name="account_type" aria-label="Lọc loại tài khoản">
+            <option value=""<?= ($accountType ?? '') === '' ? ' selected' : '' ?>>Tất cả loại tài khoản</option>
+            <option value="KHACHHANG"<?= ($accountType ?? '') === 'KHACHHANG' ? ' selected' : '' ?>>Tài khoản khách hàng</option>
+            <option value="NHANVIEN"<?= ($accountType ?? '') === 'NHANVIEN' ? ' selected' : '' ?>>Tài khoản nhân viên</option>
+        </select>
         <select name="status" aria-label="Lọc trạng thái tài khoản">
             <option value=""<?= ($accountStatus ?? '') === '' ? ' selected' : '' ?>>Tất cả trạng thái</option>
             <option value="active"<?= ($accountStatus ?? '') === 'active' ? ' selected' : '' ?>>Đang hoạt động</option>
@@ -48,6 +53,15 @@
                         <td><span class="tag"><?= appEscape($accountRow['loaiTaiKhoan']) ?></span></td>
                         <td><span class="tag <?= $active ? 'green' : 'locked' ?>"><?= $active ? 'Đang hoạt động' : 'Bị khóa' ?></span></td>
                         <td class="actions">
+                            <form class="backend-inline-form" method="post" action="index.php?page=accounts" data-confirm="<?= $active ? 'Khóa tài khoản này?' : 'Mở khóa tài khoản này?' ?>">
+                                <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken ?? '') ?>">
+                                <input type="hidden" name="operation" value="toggle-status">
+                                <input type="hidden" name="tenDangNhap" value="<?= appEscape($accountRow['tenDangNhap']) ?>">
+                                <input type="hidden" name="loaiTaiKhoan" value="<?= appEscape($accountRow['loaiTaiKhoan']) ?>">
+                                <button class="icon-btn" type="submit" title="<?= $active ? 'Khóa tài khoản' : 'Mở khóa tài khoản' ?>" aria-label="<?= $active ? 'Khóa tài khoản' : 'Mở khóa tài khoản' ?> <?= appEscape($accountRow['tenDangNhap']) ?>">
+                                    <span class="material-symbols-outlined" aria-hidden="true"><?= $active ? 'lock' : 'lock_open' ?></span>
+                                </button>
+                            </form>
                             <button
                                 class="icon-btn"
                                 type="button"

@@ -9,7 +9,7 @@ class AccountModel
         $this->pdo = $pdo;
     }
 
-    public function getAll($search = '', $status = '')
+    public function getAll($search = '', $status = '', $accountType = '')
     {
         $sql =
             "SELECT dn.tenDangNhap, dn.loaiTaiKhoan, dn.trangThai,
@@ -20,6 +20,11 @@ class AccountModel
              LEFT JOIN KHACHHANG kh ON kh.ID_khachHang = dn.ID_khachHang";
         $conditions = [];
         $parameters = [];
+
+        if (in_array($accountType, ['KHACHHANG', 'NHANVIEN'], true)) {
+            $conditions[] = 'dn.loaiTaiKhoan = :account_type';
+            $parameters['account_type'] = $accountType;
+        }
 
         if ($search !== '') {
             $conditions[] = '(dn.tenDangNhap LIKE :username_search
@@ -46,6 +51,46 @@ class AccountModel
         $statement->execute($parameters);
 
         return $statement->fetchAll();
+    }
+
+    public function toggleStatus($username, $accountType)
+    {
+        if (!in_array($accountType, ['KHACHHANG', 'NHANVIEN'], true) || $username === '') {
+            throw new InvalidArgumentException('Tài khoản cần đổi trạng thái không hợp lệ.');
+        }
+
+        $this->pdo->beginTransaction();
+        try {
+            $lookup = $this->pdo->prepare(
+                'SELECT trangThai FROM DANGNHAP
+                 WHERE tenDangNhap = :username AND loaiTaiKhoan = :account_type
+                 FOR UPDATE'
+            );
+            $lookup->execute(['username' => $username, 'account_type' => $accountType]);
+            $status = $lookup->fetchColumn();
+            if ($status === false) {
+                throw new InvalidArgumentException('Không tìm thấy tài khoản cần đổi trạng thái.');
+            }
+
+            $newStatus = (int) $status === 1 ? 0 : 1;
+            $update = $this->pdo->prepare(
+                'UPDATE DANGNHAP SET trangThai = :status
+                 WHERE tenDangNhap = :username AND loaiTaiKhoan = :account_type'
+            );
+            $update->execute([
+                'status' => $newStatus,
+                'username' => $username,
+                'account_type' => $accountType,
+            ]);
+            $this->pdo->commit();
+
+            return $newStatus;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $exception;
+        }
     }
 
     public function validateUpdate(array $data)
