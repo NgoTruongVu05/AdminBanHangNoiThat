@@ -9,9 +9,16 @@ $escapeHtml = static function ($value) {
 ?>
 <!-- Styles View - Kiểu dáng nội thất -->
 <div class="toolbar">
-    <input class="search" id="search" placeholder="Tìm theo mã hoặc tên kiểu dáng...">
-    <select id="style-filter">
+    <input class="search" id="search" data-catalog-search placeholder="Tìm kiếm..." aria-label="Nhập nội dung tìm kiếm">
+    <select data-search-field aria-label="Trường tìm kiếm">
+        <option value="code">Mã kiểu</option>
+        <option value="name">Tên kiểu dáng</option>
+        <option value="category">Loại sản phẩm</option>
+    </select>
+    <select id="style-filter" data-status-filter aria-label="Lọc theo trạng thái">
         <option value="">Tất cả trạng thái</option>
+        <option value="1">Đang hoạt động</option>
+        <option value="0">Bị khóa</option>
     </select>
     <div class="spacer"></div>
     <button class="btn" id="add-btn" data-catalog-action="add"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm kiểu dáng</span></button>
@@ -37,11 +44,11 @@ $escapeHtml = static function ($value) {
                     <?php foreach ($styles as $style): ?>
                         <?php $isActive = (int)$style['trangThai'] === 1; ?>
                         <?php $canDelete = (int)$style['isDeleted'] === 1; ?>
-                        <tr data-record-id="<?= (int)$style['ID_kieuDang'] ?>" data-edit-name="<?= $escapeHtml($style['tenKieuDang']) ?>" data-edit-category-id="<?= $escapeHtml($style['ID_loaiSP']) ?>" data-can-delete="<?= (int)$style['isDeleted'] ?>" data-locked="<?= $isActive ? '0' : '1' ?>">
+                        <tr data-record-id="<?= (int)$style['ID_kieuDang'] ?>" data-search-code="<?= $escapeHtml($style['ID_kieuDang']) ?>" data-search-name="<?= $escapeHtml($style['tenKieuDang']) ?>" data-search-category="<?= $escapeHtml($style['tenLoai']) ?>" data-edit-name="<?= $escapeHtml($style['tenKieuDang']) ?>" data-edit-category-id="<?= $escapeHtml($style['ID_loaiSP']) ?>" data-can-delete="<?= (int)$style['isDeleted'] ?>" data-locked="<?= $isActive ? '0' : '1' ?>">
                             <td><?= $escapeHtml($style['ID_kieuDang']) ?></td>
                             <td><?= $escapeHtml($style['tenKieuDang']) ?></td>
                             <td><?= $escapeHtml($style['tenLoai']) ?></td>
-                            <td><span class="tag <?= $isActive ? 'green' : 'warn' ?>"><?= $isActive ? 'Hoạt động' : 'Ngừng hoạt động' ?></span></td>
+                            <td><span class="tag <?= $isActive ? 'green' : 'locked' ?>"><?= $isActive ? 'Đang hoạt động' : 'Bị khóa' ?></span></td>
                             <td class="actions">
                                 <button type="button" class="icon-btn" data-catalog-action="edit" title="Sửa" aria-label="Sửa"><span class="material-symbols-outlined">edit</span></button>
                                 <button type="button" class="icon-btn" data-catalog-action="lock" title="<?= $isActive ? 'Khóa' : 'Mở khóa' ?>" aria-label="<?= $isActive ? 'Khóa' : 'Mở khóa' ?>"><span class="material-symbols-outlined"><?= $isActive ? 'lock' : 'lock_open' ?></span></button>
@@ -50,6 +57,7 @@ $escapeHtml = static function ($value) {
                         </tr>
                     <?php endforeach; ?>
                 <?php endif; ?>
+                <tr data-filter-empty hidden><td colspan="5">Không tìm thấy kiểu dáng phù hợp.</td></tr>
             </tbody>
         </table>
     </div>
