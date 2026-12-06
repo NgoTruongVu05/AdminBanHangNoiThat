@@ -9,7 +9,7 @@ class StaffModel
         $this->pdo = $pdo;
     }
 
-    public function getAll($search = '', $status = '', $searchBy = 'identity', $role = '')
+    public function getStaffList($search = '', $status = '', $searchBy = 'identity', $role = '')
     {
         $sql =
             "SELECT nv.CCCD, nv.hoTen, nv.sdt, nv.email, nv.vaiTro,
@@ -66,6 +66,11 @@ class StaffModel
         $statement->execute($parameters);
 
         return $statement->fetchAll();
+    }
+
+    public function getAll($search = '', $status = '', $searchBy = 'identity', $role = '')
+    {
+        return $this->getStaffList($search, $status, $searchBy, $role);
     }
 
     public function validateNewStaff(array $data)

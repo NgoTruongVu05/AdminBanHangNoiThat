@@ -150,7 +150,6 @@ $employeeHeading = $employeePeriod === 'quarter'
                     <option value="revenue"<?= $dashboard['topMetric'] === 'revenue' ? ' selected' : '' ?>>Doanh thu sản phẩm</option>
                 </select>
             </label>
-            <button class="btn" type="submit">Xem thống kê</button>
         </form>
         <?php if ($dashboard['topFilterError'] !== ''): ?>
             <div class="backend-notice backend-error" role="alert"><?= appEscape($dashboard['topFilterError']) ?></div>
@@ -192,7 +191,6 @@ $employeeHeading = $employeePeriod === 'quarter'
                     <?php endforeach; ?>
                 </select>
             </label>
-            <button class="btn" type="submit">Xem thống kê</button>
         </form>
         <div class="table-wrap">
             <table class="data-table financial-table product-financial-table">
@@ -267,7 +265,6 @@ $employeeHeading = $employeePeriod === 'quarter'
                     <?php endfor; ?>
                 </select>
             </label>
-            <button class="btn" type="submit">Xem thống kê</button>
         </form>
         <?php if ($financialError !== ''): ?>
             <div class="backend-notice backend-error" role="alert"><?= appEscape($financialError) ?></div>

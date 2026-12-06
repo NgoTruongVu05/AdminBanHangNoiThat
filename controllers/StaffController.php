@@ -101,7 +101,7 @@ function handleStaffPage(PDO $pdo)
     }
 
     try {
-        $staff = $model->getAll($search, $status, $searchBy, $role);
+        $staff = $model->getStaffList($search, $status, $searchBy, $role);
     } catch (PDOException $exception) {
         error_log('Staff list failed: ' . $exception->getMessage());
         throw $exception;
