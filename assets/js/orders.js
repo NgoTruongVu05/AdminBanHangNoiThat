@@ -37,19 +37,22 @@
     const subtotalText = document.getElementById('order-create-subtotal');
     const discountText = document.getElementById('order-create-discount');
     const totalText = document.getElementById('order-create-total');
-    const formatMoney = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+    const formatMoney = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 2 });
+    const formatPercent = new Intl.NumberFormat('vi-VN', { style: 'percent', maximumFractionDigits: 2 });
 
     function updateTotals() {
         const rows = Array.from(items.querySelectorAll('[data-order-item]'));
         const quantities = new Map();
-        let subtotal = 0;
+        let subtotalCents = 0;
         rows.forEach(row => {
             const product = row.querySelector('select').selectedOptions[0];
             const quantity = row.querySelector('input').valueAsNumber || 0;
             const price = Number(product.dataset.price) || 0;
             quantities.set(product.value, (quantities.get(product.value) || 0) + quantity);
-            subtotal += price * quantity;
-            row.querySelector('[data-unit-price]').textContent = price ? formatMoney.format(price) : '—';
+            subtotalCents += Math.round(price * 100) * quantity;
+            const percent = Number(product.dataset.discount);
+            const discountLabel = percent > 0 ? ` (−${formatPercent.format(percent / 100)})` : '';
+            row.querySelector('[data-unit-price]').textContent = product.value ? formatMoney.format(price) + discountLabel : '—';
             row.querySelector('[data-remove-item]').disabled = rows.length === 1;
         });
         rows.forEach(row => {
@@ -58,6 +61,7 @@
             quantity.setCustomValidity(quantities.get(product.value) > Number(product.dataset.stock)
                 ? 'Tổng số lượng đã chọn vượt quá tồn kho.' : '');
         });
+        const subtotal = subtotalCents / 100;
         const rules = JSON.parse(promotion.selectedOptions[0].dataset.rules || '[]');
         const rule = rules.find(([minimum]) => subtotal >= minimum);
         const promotionError = rules.length && !rule ? 'Tổng hóa đơn chưa đạt mức tối thiểu để áp dụng khuyến mãi.' : '';

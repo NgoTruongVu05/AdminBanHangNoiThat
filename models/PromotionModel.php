@@ -18,7 +18,7 @@ class PromotionModel
     public function getPrograms(): array
     {
         return $this->pdo->query(
-            'SELECT p.*, COALESCE(r.ruleCount, 0) AS ruleCount
+            'SELECT p.*, COALESCE(r.ruleCount, 0) AS ruleCount, (' . $this->programUsedCondition('p.ID_maCTKM') . ') AS hasBeenUsed
              FROM CHUONGTRINHKHUYENMAI p
              LEFT JOIN (
                  SELECT ID_maCTKM, COUNT(*) AS ruleCount FROM (
@@ -29,6 +29,22 @@ class PromotionModel
              ) r ON r.ID_maCTKM = p.ID_maCTKM
              ORDER BY p.ngayBD DESC, p.ID_maCTKM DESC'
         )->fetchAll();
+    }
+
+    private function programUsedCondition(string $programId): string
+    {
+        return "EXISTS (SELECT 1 FROM HOADON h WHERE h.ID_maCTKM = $programId)
+             OR EXISTS (SELECT 1 FROM CHITIETHOADON ct WHERE ct.ID_maCTKM = $programId)";
+    }
+
+    private function requireUnusedProgram(string $id): void
+    {
+        $statement = $this->pdo->prepare('SELECT ' . $this->programUsedCondition('p.ID_maCTKM')
+            . ' FROM CHUONGTRINHKHUYENMAI p WHERE p.ID_maCTKM = :id');
+        $statement->execute(['id' => $id]);
+        if ((int) $statement->fetchColumn() === 1) {
+            throw new DomainException('Chương trình đã được dùng trong hóa đơn.');
+        }
     }
 
     public function getRules(string $type, string $programId = '', string $ruleId = ''): array
@@ -174,8 +190,15 @@ class PromotionModel
 
     public function updateProgramStatus(string $id, int $status): void
     {
-        $statement = $this->pdo->prepare('UPDATE CHUONGTRINHKHUYENMAI SET trangThai = :status WHERE ID_maCTKM = :id');
+        $sql = 'UPDATE CHUONGTRINHKHUYENMAI SET trangThai = :status WHERE ID_maCTKM = :id';
+        if ($status === 1) {
+            $sql .= ' AND NOT (' . $this->programUsedCondition('CHUONGTRINHKHUYENMAI.ID_maCTKM') . ')';
+        }
+        $statement = $this->pdo->prepare($sql);
         $statement->execute(['status' => $status, 'id' => $id]);
+        if ($status === 1 && $statement->rowCount() === 0) {
+            $this->requireUnusedProgram($id);
+        }
     }
 
     public function deleteProgram(string $id): void
@@ -185,12 +208,12 @@ class PromotionModel
              AND NOT EXISTS (SELECT 1 FROM KMTHEOSANPHAM r WHERE r.ID_maCTKM = CHUONGTRINHKHUYENMAI.ID_maCTKM)
              AND NOT EXISTS (SELECT 1 FROM KMTHEOHD r WHERE r.ID_maCTKM = CHUONGTRINHKHUYENMAI.ID_maCTKM)
              AND NOT EXISTS (SELECT 1 FROM KMTHEOVOUCHER r WHERE r.ID_maCTKM = CHUONGTRINHKHUYENMAI.ID_maCTKM)
-             AND NOT EXISTS (SELECT 1 FROM HOADON h WHERE h.ID_maCTKM = CHUONGTRINHKHUYENMAI.ID_maCTKM)
-             AND NOT EXISTS (SELECT 1 FROM CHITIETHOADON ct WHERE ct.ID_maCTKM = CHUONGTRINHKHUYENMAI.ID_maCTKM)'
+             AND NOT (' . $this->programUsedCondition('CHUONGTRINHKHUYENMAI.ID_maCTKM') . ')'
         );
         $statement->execute(['id' => $id]);
         if ($statement->rowCount() !== 1) {
-            throw new DomainException('Chỉ có thể xóa chương trình chưa có ưu đãi và chưa được dùng trong hóa đơn.');
+            $this->requireUnusedProgram($id);
+            throw new DomainException('Chỉ có thể xóa chương trình chưa từng được gắn ưu đãi.');
         }
     }
 

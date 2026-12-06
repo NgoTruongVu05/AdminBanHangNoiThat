@@ -253,11 +253,28 @@ class OrderModel
 
     public function getAvailableProducts(): array
     {
-        return $this->pdo->query(
-            'SELECT ID_sanPham, tenSanPham, donGia, soLuong FROM SANPHAM
-             WHERE COALESCE(trangThai, 1) <> 0 AND COALESCE(isDeleted, 0) <> 1 AND soLuong > 0 AND donGia > 0
-             ORDER BY tenSanPham'
-        )->fetchAll();
+        $statement = $this->pdo->prepare($this->orderProductQuery()
+            . ' AND sp.soLuong > 0 AND sp.donGia > 0 ORDER BY sp.tenSanPham');
+        $today = $this->today();
+        $statement->execute(['starts' => $today, 'ends' => $today]);
+        return $statement->fetchAll();
+    }
+
+    private function orderProductQuery(bool $forUpdate = false): string
+    {
+        $lock = $forUpdate ? ' FOR UPDATE' : '';
+        return 'SELECT sp.ID_sanPham, sp.tenSanPham, sp.donGia, sp.soLuong, km.ID_maCTKM, km.phanTram,
+                       ROUND(sp.donGia * (100 - COALESCE(km.phanTram, 0)) / 100, 2) AS giaBan
+                FROM SANPHAM sp
+                LEFT JOIN KMTHEOSANPHAM km ON km.ID_sanPham = sp.ID_sanPham AND km.ID_maCTKM = (
+                    SELECT r.ID_maCTKM
+                    FROM KMTHEOSANPHAM r
+                    JOIN CHUONGTRINHKHUYENMAI p ON p.ID_maCTKM = r.ID_maCTKM
+                    WHERE r.ID_sanPham = sp.ID_sanPham AND ' . $this->activePromotionCondition() . '
+                    ORDER BY r.phanTram DESC, r.ID_maCTKM
+                    LIMIT 1' . $lock . '
+                )
+                WHERE COALESCE(sp.trangThai, 1) <> 0 AND COALESCE(sp.isDeleted, 0) <> 1';
     }
 
     public function getPromotionOptions(): array
@@ -289,9 +306,14 @@ class OrderModel
         $remaining = $isVoucher ? ' AND r.soLuongHienTai > 0' : '';
         return "SELECT p.ID_maCTKM, p.tenCTKM, r.phanTram, $fields
                 FROM CHUONGTRINHKHUYENMAI p INNER JOIN $table r ON r.ID_maCTKM = p.ID_maCTKM
-                WHERE COALESCE(p.isDeleted, 0) <> 1 AND COALESCE(p.trangThai, 1) <> 0
+                WHERE " . $this->activePromotionCondition() . $remaining;
+    }
+
+    private function activePromotionCondition(): string
+    {
+        return 'COALESCE(p.trangThai, 1) <> 0
                 AND COALESCE(r.trangThai, 1) <> 0 AND p.ngayBD <= :starts AND p.ngayKT >= :ends
-                AND r.phanTram > 0 AND r.phanTram <= 100$remaining";
+                AND r.phanTram > 0 AND r.phanTram <= 100';
     }
 
     private function applyPromotion(array $promotion, float $total, string $today): float
@@ -346,23 +368,23 @@ class OrderModel
             $address->execute(['customer' => $customerId]);
             $addressId = $address->fetchColumn();
 
-            $product = $this->pdo->prepare(
-                'SELECT tenSanPham, donGia, soLuong FROM SANPHAM WHERE ID_sanPham = :id
-                 AND COALESCE(trangThai, 1) <> 0 AND COALESCE(isDeleted, 0) <> 1 FOR UPDATE'
-            );
+            $today = $this->today();
+            $product = $this->pdo->prepare($this->orderProductQuery(true) . ' AND sp.ID_sanPham = :id FOR UPDATE');
             $items = [];
             $total = 0;
             foreach ($quantities as $productId => $quantity) {
-                $product->execute(['id' => $productId]);
+                $product->execute(['id' => $productId, 'starts' => $today, 'ends' => $today]);
                 $row = $product->fetch();
                 if (!$row || $row['donGia'] <= 0 || $quantity <= 0 || $row['soLuong'] < $quantity) {
                     throw new DomainException('Sản phẩm ' . ($row['tenSanPham'] ?? ('#' . $productId)) . ' không còn bán, thiếu tồn kho hoặc có đơn giá không hợp lệ.');
                 }
-                $lineTotal = round((float) $row['donGia'] * $quantity, 2);
-                $items[$productId] = ['quantity' => $quantity, 'price' => $row['donGia'], 'total' => $lineTotal];
+                $lineTotal = round((float) $row['giaBan'] * $quantity, 2);
+                $items[$productId] = [
+                    'quantity' => $quantity, 'price' => $row['giaBan'], 'total' => $lineTotal, 'program' => $row['ID_maCTKM'],
+                ];
                 $total += $lineTotal;
             }
-            $today = $this->today();
+            $total = round($total, 2);
             $payable = $promotion === null ? $total : $this->applyPromotion($promotion, $total, $today);
             $insert = $this->pdo->prepare(
                 'INSERT INTO HOADON (ID_khachHang, CCCD_nhanVien, ngayDat, ID_diaChiGiaoHang, tongTien, thanhTien, trangThai, ID_maCTKM, ID_voucher)
@@ -375,8 +397,8 @@ class OrderModel
             ]);
             $orderId = (int) $this->pdo->lastInsertId();
             $insertDetail = $this->pdo->prepare(
-                'INSERT INTO CHITIETHOADON (ID_hoaDon, ID_sanPham, soLuong, donGia, thanhTien)
-                 VALUES (:orderId, :product, :quantity, :price, :total)'
+                'INSERT INTO CHITIETHOADON (ID_hoaDon, ID_sanPham, soLuong, donGia, thanhTien, ID_maCTKM)
+                 VALUES (:orderId, :product, :quantity, :price, :total, :program)'
             );
             $updateStock = $this->pdo->prepare('UPDATE SANPHAM SET soLuong = soLuong - :quantity WHERE ID_sanPham = :id');
             foreach ($items as $productId => $item) {

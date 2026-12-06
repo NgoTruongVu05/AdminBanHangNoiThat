@@ -27,7 +27,8 @@ $renderOrderItem = static function ($selectedProduct, $quantity) use ($orderProd
             <option value="">Chọn sản phẩm</option>
             <?php foreach ($orderProducts as $product): ?>
                 <option value="<?= (int) $product['ID_sanPham'] ?>"
-                        data-price="<?= appEscape($product['donGia']) ?>" data-stock="<?= (int) $product['soLuong'] ?>"
+                        data-price="<?= appEscape($product['giaBan']) ?>" data-stock="<?= (int) $product['soLuong'] ?>"
+                        data-discount="<?= (float) $product['phanTram'] ?>"
                         <?= (string) $product['ID_sanPham'] === $selectedProduct ? 'selected' : '' ?>>
                     <?= appEscape($product['tenSanPham']) ?> (tồn <?= (int) $product['soLuong'] ?>)
                 </option>
@@ -91,7 +92,7 @@ $renderOrderItem = static function ($selectedProduct, $quantity) use ($orderProd
             <button class="btn alt" type="button" id="add-order-item">Thêm sản phẩm</button>
         </fieldset>
         <div class="form-row">
-            <label for="order-create-promotion">Khuyến mãi</label>
+            <label for="order-create-promotion">Khuyến mãi hóa đơn / voucher</label>
             <select id="order-create-promotion" name="order_promotion">
                 <option value="">Không áp dụng</option>
                 <?php foreach ($orderPromotions as $value => $promotionOption): ?>
@@ -105,7 +106,7 @@ $renderOrderItem = static function ($selectedProduct, $quantity) use ($orderProd
         </div>
         <div class="order-create-summary" aria-live="polite">
             <div><span>Tạm tính</span><strong id="order-create-subtotal">0 ₫</strong></div>
-            <div><span>Tiền khuyến mãi</span><strong id="order-create-discount">0 ₫</strong></div>
+            <div><span>Giảm thêm</span><strong id="order-create-discount">0 ₫</strong></div>
             <div class="order-create-total"><span>Thành tiền</span><strong id="order-create-total">0 ₫</strong></div>
         </div>
         <div class="modal-actions">

@@ -88,11 +88,12 @@ $showForm = $promoCanManage && in_array($promoAction, ['create', 'edit_program',
                         $isSelected = $promoSelected && (string) $promoSelected['ID_maCTKM'] === $id;
                         [$statusLabel, $statusClass] = $programStatus($program['trangThai'], $program['ngayBD'], $program['ngayKT']);
                         $next = $statusClass === 'locked' ? 1 : 0;
+                        $used = (bool) $program['hasBeenUsed'];
                         ?>
                         <tr class="<?= $isSelected ? 'active' : '' ?>">
                             <td>
                                 <a class="promo-program-link" href="<?= appEscape($promoUrl(['selected' => $id]) . '#promotion-detail') ?>"<?= $isSelected ? ' aria-current="true"' : '' ?>><?= $display($program['tenCTKM']) ?></a>
-                                <div class="sub"><?= $display($id) ?> · <?= (int) $program['ruleCount'] ?> ưu đãi</div>
+                                <div class="sub"><?= $display($id) ?> · <?= (int) $program['ruleCount'] ?> ưu đãi<?= $used ? ' · Đã sử dụng' : '' ?></div>
                             </td>
                             <td class="mono promo-period">
                                 <span title="Ngày bắt đầu"><?= $date($program['ngayBD']) ?></span>
@@ -102,14 +103,16 @@ $showForm = $promoCanManage && in_array($promoAction, ['create', 'edit_program',
                             <?php if ($promoCanManage): ?>
                                 <td><div class="promo-actions">
                                     <a class="icon-btn" href="<?= appEscape($promoUrl(['action' => 'edit_program', 'item' => $id, 'selected' => $id])) ?>" title="Sửa chương trình" aria-label="Sửa chương trình"><span class="material-symbols-outlined" aria-hidden="true">edit</span></a>
-                                    <form class="backend-inline-form" method="post" action="<?= appEscape($promoUrl()) ?>" data-confirm="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình này?">
-                                        <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
-                                        <input type="hidden" name="operation" value="program_status">
-                                        <input type="hidden" name="program_id" value="<?= $display($id) ?>">
-                                        <input type="hidden" name="status" value="<?= $next ?>">
-                                        <button class="icon-btn" type="submit" title="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình" aria-label="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình"><span class="material-symbols-outlined" aria-hidden="true"><?= $next ? 'lock_open' : 'lock' ?></span></button>
-                                    </form>
-                                    <?php if ((int) $program['isDeleted'] === 1 && (int) $program['ruleCount'] === 0): ?>
+                                    <?php if (!$used || $next === 0): ?>
+                                        <form class="backend-inline-form" method="post" action="<?= appEscape($promoUrl()) ?>" data-confirm="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình này?">
+                                            <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
+                                            <input type="hidden" name="operation" value="program_status">
+                                            <input type="hidden" name="program_id" value="<?= $display($id) ?>">
+                                            <input type="hidden" name="status" value="<?= $next ?>">
+                                            <button class="icon-btn" type="submit" title="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình" aria-label="<?= $next ? 'Mở khóa' : 'Khóa' ?> chương trình"><span class="material-symbols-outlined" aria-hidden="true"><?= $next ? 'lock_open' : 'lock' ?></span></button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <?php if (!$used && (int) $program['isDeleted'] === 1 && (int) $program['ruleCount'] === 0): ?>
                                         <form class="backend-inline-form" method="post" action="<?= appEscape($promoUrl()) ?>" data-confirm="Xóa chương trình này?">
                                             <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
                                             <input type="hidden" name="operation" value="delete_program">

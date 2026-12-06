@@ -21,7 +21,9 @@ $orderStatusLabels = [
     0 => ['Đã hủy', 'locked'],
 ];
 $formatOrderMoney = static function ($amount) {
-    return number_format((float) $amount, 0, ',', '.') . ' ₫';
+    $amount = round((float) $amount, 2);
+    $decimals = $amount === round($amount) ? 0 : 2;
+    return number_format($amount, $decimals, ',', '.') . ' ₫';
 };
 $formatOrderDate = static function ($date) {
     return $date ? date('d/m/Y', strtotime($date)) : '—';
