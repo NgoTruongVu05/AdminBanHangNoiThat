@@ -37,6 +37,21 @@ $employeeYear = isset($employeeYear) ? (int) $employeeYear : (int) date('Y');
 $employeeQuarter = isset($employeeQuarter) ? (int) $employeeQuarter : 1;
 $employeeRows = $employeeRows ?? [];
 $customerRows = $customerRows ?? [];
+$preserveDashboardFilters = static function (array $excluded) {
+    $filterNames = [
+        'top_months', 'top_custom_months', 'top_limit', 'top_metric', 'product_year',
+        'financial_period', 'financial_from', 'financial_to', 'financial_month',
+        'financial_year', 'financial_quarter', 'employee_period', 'employee_year',
+        'employee_quarter',
+    ];
+    foreach ($filterNames as $name) {
+        $value = $_GET[$name] ?? null;
+        if (in_array($name, $excluded, true) || !is_scalar($value)) {
+            continue;
+        }
+        echo '<input type="hidden" name="' . appEscape($name) . '" value="' . appEscape((string) $value) . '">';
+    }
+};
 $dashboardMoney = static function ($amount) {
     return number_format((float) $amount, 0, ',', '.') . ' ₫';
 };
@@ -124,7 +139,7 @@ $employeeHeading = $employeePeriod === 'quarter'
         </div>
         <form class="financial-filters" method="get" action="index.php">
             <input type="hidden" name="page" value="dashboard">
-            <input type="hidden" name="product_year" value="<?= (int) $dashboard['year'] ?>">
+            <?php $preserveDashboardFilters(['top_months', 'top_custom_months', 'top_limit', 'top_metric']); ?>
             <label>Khoảng thời gian
                 <select name="top_months" id="top-months-select">
                     <option value="3"<?= $dashboard['topChoice'] === '3' ? ' selected' : '' ?>>3 tháng gần nhất</option>
@@ -184,6 +199,7 @@ $employeeHeading = $employeePeriod === 'quarter'
         </div>
         <form class="financial-filters backend-year-filter" method="get" action="index.php">
             <input type="hidden" name="page" value="dashboard">
+            <?php $preserveDashboardFilters(['product_year']); ?>
             <label>Năm
                 <select name="product_year">
                     <?php foreach (($dashboard['productYears'] ?: $dashboard['years']) as $year): ?>
@@ -233,6 +249,7 @@ $employeeHeading = $employeePeriod === 'quarter'
         </div>
         <form class="financial-filters" method="get" action="index.php">
             <input type="hidden" name="page" value="dashboard">
+            <?php $preserveDashboardFilters(['financial_period', 'financial_from', 'financial_to', 'financial_month', 'financial_year', 'financial_quarter']); ?>
             <label>Kiểu thống kê
                 <select id="financial-period" name="financial_period">
                     <option value="range"<?= $financialPeriod === 'range' ? ' selected' : '' ?>>Từ ngày đến ngày</option>
@@ -308,6 +325,7 @@ $employeeHeading = $employeePeriod === 'quarter'
         </div>
         <form class="financial-filters" id="employee-financial-filters" method="get" action="index.php">
             <input type="hidden" name="page" value="dashboard">
+            <?php $preserveDashboardFilters(['employee_period', 'employee_year', 'employee_quarter']); ?>
             <label>Kiểu thống kê
                 <select id="employee-period" name="employee_period">
                     <option value="quarter"<?= $employeePeriod === 'quarter' ? ' selected' : '' ?>>Theo quý</option>
