@@ -1,4 +1,15 @@
 <?php
+/**
+ * @var array<int, array<string, mixed>> $suppliers
+ * @var string $supplierSearch
+ * @var string $supplierSearchBy
+ * @var string $supplierStatus
+ * @var string $supplierAction
+ * @var array<string, mixed>|null $supplierForm
+ * @var string $supplierError
+ * @var string $supplierMessage
+ * @var string $csrfToken
+ */
 $supplierAddress = static function ($supplier) {
     return implode(', ', array_filter([
         trim((string) ($supplier['duong'] ?? '')),

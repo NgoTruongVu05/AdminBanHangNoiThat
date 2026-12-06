@@ -39,13 +39,52 @@ function loadDashboardPage(PDO $pdo)
         $requestedYear = (int) date('Y');
     }
 
+    $topLimit = filter_var($_GET['top_limit'] ?? 5, FILTER_VALIDATE_INT);
+    if (!in_array($topLimit, [5, 10], true)) {
+        $topLimit = 5;
+    }
+    $topMetric = $_GET['top_metric'] ?? 'quantity';
+    if (!in_array($topMetric, ['quantity', 'revenue'], true)) {
+        $topMetric = 'quantity';
+    }
+    $topChoice = $_GET['top_months'] ?? '3';
+    if (!is_scalar($topChoice) || !in_array((string) $topChoice, ['3', '6', '9', '12', 'custom'], true)) {
+        $topChoice = '3';
+    }
+    $topCustomInput = $_GET['top_custom_months'] ?? '';
+    $topCustomInput = is_scalar($topCustomInput) ? trim((string) $topCustomInput) : '';
+    $topCustomMonths = filter_var($topCustomInput, FILTER_VALIDATE_INT);
+    $topFilterError = '';
+    if ($topChoice === 'custom') {
+        if ($topCustomInput === '') {
+            $topCustomMonths = 3;
+        } elseif ($topCustomMonths === false || $topCustomMonths < 1 || $topCustomMonths > 120) {
+            $topFilterError = 'Số tháng tùy chỉnh phải từ 1 đến 120. Tạm hiển thị 3 tháng.';
+            $topCustomMonths = 3;
+            $topCustomInput = '';
+        }
+        $topMonths = (int) $topCustomMonths;
+    } else {
+        $topMonths = (int) $topChoice;
+    }
+    $topFrom = (new DateTimeImmutable('first day of this month'))
+        ->modify('-' . ($topMonths - 1) . ' months')
+        ->format('Y-m-d');
+    $topTo = (new DateTimeImmutable('today'))->format('Y-m-d');
+
     $dashboardModel = new DashboardModel($pdo);
     try {
-        $dashboard = $dashboardModel->getReport((int) $requestedYear);
+        $dashboard = $dashboardModel->getReport((int) $requestedYear, $topLimit, $topMetric, $topFrom, $topTo);
     } catch (PDOException $exception) {
         error_log('Dashboard report failed: ' . $exception->getMessage());
         throw $exception;
     }
+    $dashboard['topMonths'] = $topMonths;
+    $dashboard['topChoice'] = (string) $topChoice;
+    $dashboard['topCustomInput'] = $topCustomInput;
+    $dashboard['topFrom'] = $topFrom;
+    $dashboard['topTo'] = $topTo;
+    $dashboard['topFilterError'] = $topFilterError;
 
     $availableYears = $dashboard['years'];
     $latestYear = $availableYears[0] ?? (int) date('Y');

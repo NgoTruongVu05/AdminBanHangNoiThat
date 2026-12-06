@@ -1,4 +1,22 @@
 <?php
+/**
+ * @var array<string, string> $promoTypes
+ * @var string $promoRuleType
+ * @var array<string, array<string, mixed>> $promoPrograms
+ * @var string $promoFilter
+ * @var array<string, mixed>|null $promoSelected
+ * @var array<string, array<int, array<string, mixed>>> $promoDetails
+ * @var string $promoAction
+ * @var array<string, mixed>|null $promoEditProgram
+ * @var array<string, mixed>|null $promoEditRule
+ * @var bool $promoCanManage
+ * @var bool $promoCanAddRules
+ * @var string $promoToday
+ * @var array<int, array<string, mixed>> $promoProducts
+ * @var string $promoError
+ * @var string $promoMessage
+ * @var string $csrfToken
+ */
 $promoUrl = static function (array $query = []) use ($promoSelected, $promoFilter) {
     return 'index.php?' . http_build_query(array_filter(
         $query + ['page' => 'promotions', 'selected' => $promoSelected['ID_maCTKM'] ?? '', 'filter' => $promoFilter],

@@ -1,4 +1,17 @@
 <?php
+/**
+ * @var string $csrfToken
+ * @var string $orderError
+ * @var string $orderToday
+ * @var string $orderEmployee
+ * @var array<int, array<string, mixed>> $orderEmployees
+ * @var array<int, array<string, mixed>> $orderCustomers
+ * @var array<int, array<string, mixed>> $orderProducts
+ * @var array<int, array<string, mixed>> $orderPromotions
+ * @var array<string, string> $orderFilterQuery
+ * @var Closure $formatOrderDate
+ * @var Closure $formatOrderMoney
+ */
 $postedValue = static function ($value): string {
     return is_scalar($value) ? (string) $value : '';
 };

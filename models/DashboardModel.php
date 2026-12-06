@@ -9,8 +9,13 @@ class DashboardModel
         $this->pdo = $pdo;
     }
 
-    public function getReport($year)
+    public function getReport($year, $topLimit = 5, $topMetric = 'quantity', $topFrom = null, $topTo = null)
     {
+        $topLimit = in_array($topLimit, [5, 10], true) ? $topLimit : 5;
+        $topOrder = $topMetric === 'revenue'
+            ? 'revenue DESC, quantity DESC, sp.tenSanPham ASC'
+            : 'quantity DESC, revenue DESC, sp.tenSanPham ASC';
+
         $orderSummary = $this->pdo->query(
             'SELECT COALESCE(SUM(tongTien), 0) AS revenue, COUNT(*) AS completedOrders
              FROM HOADON WHERE trangThai = 3'
@@ -141,6 +146,20 @@ class DashboardModel
         );
         $productStatement->execute(['year' => (int) $year]);
 
+        $topProductStatement = $this->pdo->prepare(
+            'SELECT sp.ID_sanPham, sp.tenSanPham,
+                    SUM(ct.soLuong) AS quantity,
+                    SUM(ct.thanhTien) AS revenue
+             FROM CHITIETHOADON ct
+             INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
+             INNER JOIN SANPHAM sp ON sp.ID_sanPham = ct.ID_sanPham
+             WHERE hd.trangThai = 3 AND hd.ngayDat BETWEEN :top_from AND :top_to
+             GROUP BY sp.ID_sanPham, sp.tenSanPham
+             ORDER BY ' . $topOrder . '
+             LIMIT ' . (int) $topLimit
+        );
+        $topProductStatement->execute(['top_from' => $topFrom, 'top_to' => $topTo]);
+
         return [
             'revenue' => (float) $orderSummary['revenue'],
             'completedOrders' => (int) $orderSummary['completedOrders'],
@@ -155,6 +174,9 @@ class DashboardModel
             'productYears' => array_map('intval', $productYears),
             'year' => (int) $year,
             'products' => $productStatement->fetchAll(),
+            'topProducts' => $topProductStatement->fetchAll(),
+            'topLimit' => $topLimit,
+            'topMetric' => in_array($topMetric, ['quantity', 'revenue'], true) ? $topMetric : 'quantity',
             'quarters' => $quarterTotals,
             'financialOrders' => $financialOrders,
             'financialImports' => $financialImports,
