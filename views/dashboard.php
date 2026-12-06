@@ -105,8 +105,18 @@ $employeeHeading = $employeePeriod === 'quarter'
 
 <section class="card statistics-card">
     <div class="statistics-heading">
-        <h2>Sổ sách thống kê chi tiết</h2>
-        <p>Các mục thống kê được tách riêng, mỗi mục có bộ lọc và bảng riêng.</p>
+        <div>
+            <h2>Sổ sách thống kê chi tiết</h2>
+            <p>Các mục thống kê được tách riêng, mỗi mục có bộ lọc và bảng riêng.</p>
+        </div>
+        <button class="btn dashboard-pdf-export" id="dashboard-pdf-export" type="button" title="Mở hộp thoại in, sau đó chọn Lưu dưới dạng PDF">
+            <span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>
+            <span>Xuất PDF</span>
+        </button>
+    </div>
+    <div class="dashboard-print-meta">
+        <strong>BÁO CÁO &amp; THỐNG KÊ WOODCRAFT</strong>
+        <span>Ngày xuất: <?= date('d/m/Y H:i') ?></span>
     </div>
 
     <section class="statistics-panel top-products-card">
@@ -174,7 +184,7 @@ $employeeHeading = $employeePeriod === 'quarter'
         <div class="card-head">
             <div>
                 <h2>Thống kê tiền hóa đơn theo sản phẩm</h2>
-                <p>Tổng tiền hàng theo quý trong các hóa đơn đã hoàn thành</p>
+                <p>Tổng tiền hàng theo quý trong các hóa đơn đã hoàn thành · Năm <?= (int) $dashboard['year'] ?></p>
             </div>
         </div>
         <form class="financial-filters backend-year-filter" method="get" action="index.php">
