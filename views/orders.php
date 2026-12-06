@@ -210,7 +210,7 @@ $orderFilterQuery = [
                 </div>
                 <div class="order-detail-heading">
                     <div>
-                        <h2><?= (int) $selectedOrder['ID_hoaDon'] ?></h2>
+                        <h2>Mã: <?= (int) $selectedOrder['ID_hoaDon'] ?></h2>
                         <span class="tag <?= appEscape($selectedStatus[1]) ?>"><?= appEscape($selectedStatus[0]) ?></span>
                     </div>
                     <p>
