@@ -9,6 +9,38 @@ class DashboardModel
         $this->pdo = $pdo;
     }
 
+    public function getEmployeeInvoiceStatistics($period, $year, $quarter)
+    {
+        if ($period === 'quarter') {
+            $startMonth = ($quarter - 1) * 3 + 1;
+            $endMonth = $startMonth + 2;
+            $query = 'SELECT nv.CCCD, nv.hoTen AS name,
+                             COUNT(hd.ID_hoaDon) AS count,
+                             COALESCE(SUM(hd.thanhTien), 0) AS total
+                      FROM HOADON hd
+                      INNER JOIN NHANVIEN nv ON hd.CCCD_nhanVien = nv.CCCD
+                      WHERE hd.trangThai = 3 AND YEAR(hd.ngayDat) = :year
+                            AND MONTH(hd.ngayDat) BETWEEN :startMonth AND :endMonth
+                      GROUP BY nv.CCCD, nv.hoTen
+                      ORDER BY name ASC, count DESC, total DESC';
+            $stmt = $this->pdo->prepare($query);
+            $stmt->execute(['year' => $year, 'startMonth' => $startMonth, 'endMonth' => $endMonth]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } else if ($period === 'year') {
+            $query = 'SELECT nv.CCCD, nv.hoTen AS name,
+                             COUNT(hd.ID_hoaDon) AS count,
+                             COALESCE(SUM(hd.thanhTien), 0) AS total
+                      FROM HOADON hd
+                      INNER JOIN NHANVIEN nv ON hd.CCCD_nhanVien = nv.CCCD
+                      WHERE hd.trangThai = 3 AND YEAR(hd.ngayDat) = :year
+                      GROUP BY nv.CCCD, nv.hoTen
+                      ORDER BY name ASC, count DESC, total DESC';
+            $stmt = $this->pdo->prepare($query);
+            $stmt->execute(['year' => $year]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+    }
+
     public function getReport($year, $topLimit = 5, $topMetric = 'quantity', $topFrom = null, $topTo = null)
     {
         $topLimit = in_array($topLimit, [5, 10], true) ? $topLimit : 5;
@@ -66,9 +98,6 @@ class DashboardModel
              ORDER BY hd.ngayDat, hd.ID_hoaDon, sp.tenSanPham'
         )->fetchAll();
 
-        $employees = $this->pdo->query(
-            'SELECT CCCD AS id, hoTen AS name FROM NHANVIEN ORDER BY hoTen'
-        )->fetchAll();
         $customers = $this->pdo->query(
             'SELECT ID_khachHang AS id, hoTen AS name FROM KHACHHANG ORDER BY hoTen'
         )->fetchAll();
@@ -181,7 +210,6 @@ class DashboardModel
             'financialOrders' => $financialOrders,
             'financialImports' => $financialImports,
             'productSales' => $productSales,
-            'employees' => $employees,
             'customers' => $customers,
         ];
     }

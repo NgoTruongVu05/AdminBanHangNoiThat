@@ -192,46 +192,16 @@ function loadDashboardPage(PDO $pdo)
         $employeeQuarter = 1;
     }
 
-    $employeeMap = [];
-    foreach ($dashboard['employees'] as $employee) {
-        $employeeMap[(string) $employee['id']] = [
-            'name' => $employee['name'] ?: 'Chưa xác định',
-            'count' => 0,
-            'quarters' => [0, 0, 0, 0],
-        ];
+    try {
+        $employeeRows = $dashboardModel->getEmployeeInvoiceStatistics(
+            $employeePeriod,
+            (int) $employeeYear,
+            (int) $employeeQuarter
+        );
+    } catch (PDOException $exception) {
+        error_log('Dashboard employee financial report failed: ' . $exception->getMessage());
+        throw $exception;
     }
-    foreach ($dashboard['financialOrders'] as $order) {
-        $date = $order['ngayDat'];
-        if ((int) substr($date, 0, 4) !== (int) $employeeYear) {
-            continue;
-        }
-        $quarter = (int) floor(((int) substr($date, 5, 2) - 1) / 3) + 1;
-        if ($employeePeriod === 'quarter' && $quarter !== (int) $employeeQuarter) {
-            continue;
-        }
-
-        $employeeId = (string) ($order['CCCD_nhanVien'] ?? '');
-        if (!isset($employeeMap[$employeeId])) {
-            $employeeMap[$employeeId] = [
-                'name' => 'Chưa xác định',
-                'count' => 0,
-                'quarters' => [0, 0, 0, 0],
-            ];
-        }
-        $employeeMap[$employeeId]['count']++;
-        $employeeMap[$employeeId]['quarters'][$quarter - 1] += (float) $order['tongTien'];
-    }
-
-    $employeeRows = [];
-    foreach ($employeeMap as $employee) {
-        $employee['total'] = array_sum($employee['quarters']);
-        if ($employee['total'] > 0) {
-            $employeeRows[] = $employee;
-        }
-    }
-    usort($employeeRows, static function ($left, $right) {
-        return $right['total'] <=> $left['total'];
-    });
 
     $customerMap = [];
     foreach ($dashboard['customers'] as $customer) {
