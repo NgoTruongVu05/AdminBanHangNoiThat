@@ -56,4 +56,13 @@ document.addEventListener('DOMContentLoaded', function () {
         updateEmployeeFields();
     }
 
+    var employeeFilters = document.getElementById('employee-financial-filters');
+    if (employeeFilters) {
+        employeeFilters.addEventListener('change', function (event) {
+            if (event.target.matches('select')) {
+                employeeFilters.requestSubmit();
+            }
+        });
+    }
+
 });

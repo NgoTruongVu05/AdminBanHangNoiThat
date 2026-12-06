@@ -44,15 +44,11 @@ $profitMargin = $dashboard['revenue'] > 0
     ? ($dashboard['profit'] / $dashboard['revenue']) * 100
     : 0;
 $displayYears = array_reverse($dashboard['invoiceYears']);
-$employeeQuarterTotals = [0, 0, 0, 0];
 $employeeInvoiceCount = 0;
 $employeeRevenue = 0;
 foreach ($employeeRows as $employee) {
     $employeeInvoiceCount += $employee['count'];
     $employeeRevenue += $employee['total'];
-    foreach ($employee['quarters'] as $index => $amount) {
-        $employeeQuarterTotals[$index] += $amount;
-    }
 }
 $customerYearTotals = array_fill_keys($displayYears, 0);
 $customerRevenue = 0;
@@ -313,7 +309,7 @@ $employeeHeading = $employeePeriod === 'quarter'
                 <p><?= appEscape($employeeHeading) ?></p>
             </div>
         </div>
-        <form class="financial-filters" method="get" action="index.php">
+        <form class="financial-filters" id="employee-financial-filters" method="get" action="index.php">
             <input type="hidden" name="page" value="dashboard">
             <label>Kiểu thống kê
                 <select id="employee-period" name="employee_period">
@@ -335,24 +331,23 @@ $employeeHeading = $employeePeriod === 'quarter'
                     <?php endfor; ?>
                 </select>
             </label>
-            <button class="btn" type="submit">Xem thống kê</button>
         </form>
         <div class="table-wrap">
             <table class="data-table financial-table">
                 <?php if ($employeePeriod === 'year'): ?>
-                    <thead><tr><th>Nhân viên</th><th>Quý 1</th><th>Quý 2</th><th>Quý 3</th><th>Quý 4</th><th>Tổng cộng</th></tr></thead>
+                    <thead><tr><th>Nhân viên</th><th>Số hóa đơn</th><th>Tổng tiền hóa đơn</th></tr></thead>
                     <tbody>
-                        <?php if (!$employeeRows): ?><tr><td colspan="6" class="backend-empty">Chưa có hóa đơn hoàn thành trong năm này.</td></tr><?php endif; ?>
+                        <?php if (!$employeeRows): ?><tr><td colspan="3" class="backend-empty">Chưa có hóa đơn hoàn thành trong năm này.</td></tr><?php endif; ?>
                         <?php foreach ($employeeRows as $employee): ?>
                             <tr>
                                 <td><b><?= appEscape($employee['name']) ?></b></td>
-                                <?php foreach ($employee['quarters'] as $amount): ?><td class="money"><?= $dashboardMoney($amount) ?></td><?php endforeach; ?>
+                                <td><?= number_format($employee['count']) ?></td>
                                 <td class="money"><b><?= $dashboardMoney($employee['total']) ?></b></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                     <?php if ($employeeRows): ?>
-                        <tfoot><tr><th>TỔNG CỘNG</th><?php foreach ($employeeQuarterTotals as $amount): ?><th class="money"><?= $dashboardMoney($amount) ?></th><?php endforeach; ?><th class="money"><?= $dashboardMoney($employeeRevenue) ?></th></tr></tfoot>
+                        <tfoot><tr><th>TỔNG CỘNG</th><th><?= number_format($employeeInvoiceCount) ?></th><th class="money"><?= $dashboardMoney($employeeRevenue) ?></th></tr></tfoot>
                     <?php endif; ?>
                 <?php else: ?>
                     <thead><tr><th>Nhân viên</th><th>Số hóa đơn</th><th>Tổng tiền hóa đơn</th></tr></thead>
