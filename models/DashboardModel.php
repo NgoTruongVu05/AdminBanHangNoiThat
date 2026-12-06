@@ -16,7 +16,7 @@ class DashboardModel
             $endMonth = $startMonth + 2;
             $query = 'SELECT nv.CCCD, nv.hoTen AS name,
                              COUNT(hd.ID_hoaDon) AS count,
-                             COALESCE(SUM(hd.tongTien), 0) AS total
+                             COALESCE(SUM(hd.thanhTien), 0) AS total
                       FROM HOADON hd
                       INNER JOIN NHANVIEN nv ON hd.CCCD_nhanVien = nv.CCCD
                       WHERE hd.trangThai = 3 AND YEAR(hd.ngayDat) = :year
@@ -29,7 +29,7 @@ class DashboardModel
         } else if ($period === 'year') {
             $query = 'SELECT nv.CCCD, nv.hoTen AS name,
                              COUNT(hd.ID_hoaDon) AS count,
-                             COALESCE(SUM(hd.tongTien), 0) AS total
+                             COALESCE(SUM(hd.thanhTien), 0) AS total
                       FROM HOADON hd
                       INNER JOIN NHANVIEN nv ON hd.CCCD_nhanVien = nv.CCCD
                       WHERE hd.trangThai = 3 AND YEAR(hd.ngayDat) = :year
