@@ -33,7 +33,7 @@ function handleOrdersPage(PDO $pdo, array $account)
 
     $error = '';
     $operation = '';
-    $showCreate = $read($_GET['action'] ?? '') === 'create';
+    $showOrderCreate = $read($_GET['action'] ?? '') === 'create';
     $employee = $model->findEmployee($account['username'] ?? '');
     $canAssignEmployee = $employee === '' && ($account['role'] ?? '') === 'QUANTRIVIEN';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -42,7 +42,7 @@ function handleOrdersPage(PDO $pdo, array $account)
             $operation = $read($_POST['operation'] ?? '');
             $actingEmployee = $canAssignEmployee ? $read($_POST['employee'] ?? '') : $employee;
             if ($operation === 'create') {
-                $showCreate = true;
+                $showOrderCreate = true;
                 $customerId = appPositiveId($_POST['customer'] ?? null, 'Khách hàng');
                 $products = $_POST['product'] ?? [];
                 $quantities = $_POST['quantity'] ?? [];
@@ -133,9 +133,9 @@ function handleOrdersPage(PDO $pdo, array $account)
         'orderToday' => $model->today(),
         'orderEmployee' => $employee,
         'orderEmployees' => $canAssignEmployee ? $model->getEmployees() : [],
-        'showOrderCreate' => $showCreate,
-        'orderCustomers' => $showCreate ? $model->getCustomers() : [],
-        'orderProducts' => $showCreate ? $model->getAvailableProducts() : [],
-        'orderPromotions' => $showCreate ? $model->getPromotionOptions() : [],
+        'showOrderCreate' => $showOrderCreate,
+        'orderCustomers' => $showOrderCreate ? $model->getCustomers() : [],
+        'orderProducts' => $showOrderCreate ? $model->getAvailableProducts() : [],
+        'orderPromotions' => $showOrderCreate ? $model->getPromotionOptions() : [],
     ];
 }

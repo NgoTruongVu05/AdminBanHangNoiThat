@@ -1,4 +1,15 @@
 <?php
+/**
+ * @var array<int, array<string, mixed>> $customers
+ * @var string $customerSearch
+ * @var string $customerSearchBy
+ * @var string $customerStatus
+ * @var string $customerAction
+ * @var array<string, mixed>|null $customerForm
+ * @var string $customerError
+ * @var string $customerMessage
+ * @var string $csrfToken
+ */
 $returnParams = ['page' => 'customers'];
 if ($customerSearch !== '') {
     $returnParams['search'] = $customerSearch;

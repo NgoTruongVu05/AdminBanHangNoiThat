@@ -39,9 +39,18 @@ $productImageUrl = static function ($imagePath) {
 ?>
 <!-- Products View - Quản lý sản phẩm nội thất -->
 <div class="toolbar">
-    <input class="search" id="search" placeholder="Tìm theo mã hoặc tên sản phẩm...">
-    <select id="product-filter">
+    <input class="search" id="search" data-catalog-search placeholder="Tìm kiếm..." aria-label="Nhập nội dung tìm kiếm">
+    <select data-search-field aria-label="Trường tìm kiếm">
+        <option value="code">Mã sản phẩm</option>
+        <option value="name">Tên sản phẩm</option>
+        <option value="category">Loại sản phẩm</option>
+        <option value="style">Kiểu dáng</option>
+        <option value="wood">Loại gỗ</option>
+    </select>
+    <select id="product-filter" data-status-filter aria-label="Lọc theo trạng thái">
         <option value="">Tất cả trạng thái</option>
+        <option value="1">Đang hoạt động</option>
+        <option value="0">Bị khóa</option>
     </select>
     <div class="spacer"></div>
     <button class="btn" id="add-btn" data-catalog-action="add"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Thêm sản phẩm</span></button>
@@ -58,6 +67,7 @@ $productImageUrl = static function ($imagePath) {
                     <th>Tên sản phẩm</th>
                     <th>Loại sản phẩm</th>
                     <th>Kiểu dáng</th>
+                    <th>Loại gỗ</th>
                     <th>Đơn giá</th>
                     <th>Số lượng</th>
                     <th>Trạng thái</th>
@@ -66,13 +76,18 @@ $productImageUrl = static function ($imagePath) {
             </thead>
             <tbody id="products-body">
                 <?php if (!$products): ?>
-                    <tr><td colspan="9">Chưa có sản phẩm.</td></tr>
+                    <tr><td colspan="10">Chưa có sản phẩm.</td></tr>
                 <?php else: ?>
                     <?php foreach ($products as $product): ?>
                         <?php $isActive = (int)$product['trangThai'] === 1; ?>
                         <?php $canDelete = (int)$product['isDeleted'] === 1; ?>
                         <tr
                             data-record-id="<?= (int)$product['ID_sanPham'] ?>"
+                            data-search-code="<?= $escapeHtml($product['ID_sanPham']) ?>"
+                            data-search-name="<?= $escapeHtml($product['tenSanPham']) ?>"
+                            data-search-category="<?= $escapeHtml($product['tenLoai'] ?? '') ?>"
+                            data-search-style="<?= $escapeHtml($product['tenKieuDang'] ?? '') ?>"
+                            data-search-wood="<?= $escapeHtml($product['tenGo'] ?? '') ?>"
                             data-edit-name="<?= $escapeHtml($product['tenSanPham']) ?>"
                             data-edit-category-id="<?= $escapeHtml($product['ID_loaiSP'] ?? '') ?>"
                             data-edit-style-id="<?= $escapeHtml($product['ID_kieuDang']) ?>"
@@ -96,9 +111,10 @@ $productImageUrl = static function ($imagePath) {
                             <td><?= $escapeHtml($product['tenSanPham']) ?></td>
                             <td><?= $escapeHtml($product['tenLoai'] ?? '—') ?></td>
                             <td><?= $escapeHtml($product['tenKieuDang'] ?? '—') ?></td>
+                            <td><?= $escapeHtml($product['tenGo'] ?? '—') ?></td>
                             <td><?= number_format((float)$product['donGia'], 0, ',', '.') ?> ₫</td>
                             <td><?= number_format((int)$product['soLuong'], 0, ',', '.') ?></td>
-                            <td><span class="tag <?= $isActive ? 'green' : 'warn' ?>"><?= $isActive ? 'Hoạt động' : 'Ngừng hoạt động' ?></span></td>
+                            <td><span class="tag <?= $isActive ? 'green' : 'locked' ?>"><?= $isActive ? 'Đang hoạt động' : 'Bị khóa' ?></span></td>
                             <td class="actions">
                                 <button type="button" class="icon-btn" data-catalog-action="edit" title="Sửa" aria-label="Sửa"><span class="material-symbols-outlined">edit</span></button>
                                 <button type="button" class="icon-btn" data-catalog-action="lock" title="<?= $isActive ? 'Khóa' : 'Mở khóa' ?>" aria-label="<?= $isActive ? 'Khóa' : 'Mở khóa' ?>"><span class="material-symbols-outlined"><?= $isActive ? 'lock' : 'lock_open' ?></span></button>
@@ -107,6 +123,7 @@ $productImageUrl = static function ($imagePath) {
                         </tr>
                     <?php endforeach; ?>
                 <?php endif; ?>
+                <tr data-filter-empty hidden><td colspan="10">Không tìm thấy sản phẩm phù hợp.</td></tr>
             </tbody>
         </table>
     </div>

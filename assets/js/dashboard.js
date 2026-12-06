@@ -17,6 +17,23 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    var pdfExportButton = document.getElementById('dashboard-pdf-export');
+    if (pdfExportButton) {
+        pdfExportButton.addEventListener('click', function () {
+            window.print();
+        });
+    }
+
+    var topMonthsSelect = document.getElementById('top-months-select');
+    var customTopMonthsField = document.querySelector('[data-top-custom-field]');
+    if (topMonthsSelect && customTopMonthsField) {
+        var updateCustomTopMonthsField = function () {
+            customTopMonthsField.hidden = topMonthsSelect.value !== 'custom';
+        };
+        topMonthsSelect.addEventListener('change', updateCustomTopMonthsField);
+        updateCustomTopMonthsField();
+    }
+
     var reportPeriod = document.getElementById('financial-period');
     if (reportPeriod) {
         var updateFinancialFields = function () {

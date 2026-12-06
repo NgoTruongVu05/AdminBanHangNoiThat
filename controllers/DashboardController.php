@@ -39,13 +39,52 @@ function loadDashboardPage(PDO $pdo)
         $requestedYear = (int) date('Y');
     }
 
+    $topLimit = filter_var($_GET['top_limit'] ?? 5, FILTER_VALIDATE_INT);
+    if (!in_array($topLimit, [5, 10], true)) {
+        $topLimit = 5;
+    }
+    $topMetric = $_GET['top_metric'] ?? 'quantity';
+    if (!in_array($topMetric, ['quantity', 'revenue'], true)) {
+        $topMetric = 'quantity';
+    }
+    $topChoice = $_GET['top_months'] ?? '3';
+    if (!is_scalar($topChoice) || !in_array((string) $topChoice, ['3', '6', '9', '12', 'custom'], true)) {
+        $topChoice = '3';
+    }
+    $topCustomInput = $_GET['top_custom_months'] ?? '';
+    $topCustomInput = is_scalar($topCustomInput) ? trim((string) $topCustomInput) : '';
+    $topCustomMonths = filter_var($topCustomInput, FILTER_VALIDATE_INT);
+    $topFilterError = '';
+    if ($topChoice === 'custom') {
+        if ($topCustomInput === '') {
+            $topCustomMonths = 3;
+        } elseif ($topCustomMonths === false || $topCustomMonths < 1 || $topCustomMonths > 120) {
+            $topFilterError = 'Số tháng tùy chỉnh phải từ 1 đến 120. Tạm hiển thị 3 tháng.';
+            $topCustomMonths = 3;
+            $topCustomInput = '';
+        }
+        $topMonths = (int) $topCustomMonths;
+    } else {
+        $topMonths = (int) $topChoice;
+    }
+    $topFrom = (new DateTimeImmutable('first day of this month'))
+        ->modify('-' . ($topMonths - 1) . ' months')
+        ->format('Y-m-d');
+    $topTo = (new DateTimeImmutable('today'))->format('Y-m-d');
+
     $dashboardModel = new DashboardModel($pdo);
     try {
-        $dashboard = $dashboardModel->getReport((int) $requestedYear);
+        $dashboard = $dashboardModel->getReport((int) $requestedYear, $topLimit, $topMetric, $topFrom, $topTo);
     } catch (PDOException $exception) {
         error_log('Dashboard report failed: ' . $exception->getMessage());
         throw $exception;
     }
+    $dashboard['topMonths'] = $topMonths;
+    $dashboard['topChoice'] = (string) $topChoice;
+    $dashboard['topCustomInput'] = $topCustomInput;
+    $dashboard['topFrom'] = $topFrom;
+    $dashboard['topTo'] = $topTo;
+    $dashboard['topFilterError'] = $topFilterError;
 
     $availableYears = $dashboard['years'];
     $latestYear = $availableYears[0] ?? (int) date('Y');
@@ -224,48 +263,6 @@ function loadDashboardPage(PDO $pdo)
         return $right['total'] <=> $left['total'];
     });
 
-    $selectedProduct = filter_var($_GET['product_id'] ?? null, FILTER_VALIDATE_INT);
-    $productOptions = [];
-    foreach ($dashboard['productSales'] as $sale) {
-        $productOptions[(int) $sale['ID_sanPham']] = $sale['tenSanPham'];
-    }
-    if ($selectedProduct === false || !isset($productOptions[(int) $selectedProduct])) {
-        $selectedProduct = null;
-    }
-
-    $revenueQuarter = filter_var($_GET['revenue_quarter'] ?? $_GET['chart_quarter'] ?? 1, FILTER_VALIDATE_INT);
-    if ($revenueQuarter === false || $revenueQuarter < 1 || $revenueQuarter > 4) {
-        $revenueQuarter = 1;
-    }
-    try {
-        $quarterRevenue = $dashboardModel->getMonthlyRevenueForQuarter(
-            (int) $dashboard['year'],
-            (int) $revenueQuarter,
-            $selectedProduct
-        );
-    } catch (PDOException $exception) {
-        error_log('Dashboard quarterly revenue query failed: ' . $exception->getMessage());
-        throw $exception;
-    }
-
-    $monthlyRevenueByMonth = [];
-    foreach ($quarterRevenue as $row) {
-        $monthlyRevenueByMonth[(int) $row['monthNumber']] = [
-            'revenue' => (float) $row['revenue'],
-            'orderCount' => (int) $row['orderCount'],
-        ];
-    }
-    $quarterMonthlyRows = [];
-    $quarterStartMonth = (((int) $revenueQuarter - 1) * 3) + 1;
-    for ($month = $quarterStartMonth; $month < $quarterStartMonth + 3; $month++) {
-        $monthData = $monthlyRevenueByMonth[$month] ?? ['revenue' => 0, 'orderCount' => 0];
-        $quarterMonthlyRows[] = [
-            'label' => sprintf('%02d/%d', $month, $dashboard['year']),
-            'revenue' => $monthData['revenue'],
-            'orderCount' => $monthData['orderCount'],
-        ];
-    }
-
     return [
         'dashboard' => $dashboard,
         'financialPeriod' => $financialPeriod,
@@ -282,9 +279,5 @@ function loadDashboardPage(PDO $pdo)
         'employeeQuarter' => (int) $employeeQuarter,
         'employeeRows' => $employeeRows,
         'customerRows' => $customerRows,
-        'productOptions' => $productOptions,
-        'selectedProduct' => $selectedProduct,
-        'revenueQuarter' => (int) $revenueQuarter,
-        'quarterMonthlyRows' => $quarterMonthlyRows,
     ];
 }

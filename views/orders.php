@@ -1,4 +1,19 @@
 <?php
+/**
+ * @var array<int, array<string, mixed>> $orders
+ * @var int $orderTotal
+ * @var array<string, mixed>|null $selectedOrder
+ * @var int|null $selectedOrderId
+ * @var array<string, string> $orderFilters
+ * @var string $orderError
+ * @var string $orderMessage
+ * @var string $csrfToken
+ * @var string $orderToday
+ * @var string $orderEmployee
+ * @var array<int, array<string, mixed>> $orderEmployees
+ */
+/** @var bool $showOrderCreate */
+$showOrderCreate = isset($showOrderCreate) ? (bool) $showOrderCreate : false;
 $orderStatusLabels = [
     1 => ['Chờ duyệt', 'warn'],
     2 => ['Đã duyệt', 'blue'],

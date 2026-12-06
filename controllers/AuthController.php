@@ -66,3 +66,14 @@ function getCurrentAccount()
 {
     return $_SESSION['current_account'] ?? null;
 }
+
+function requireAdmin()
+{
+    requireAuth();
+
+    $account = getCurrentAccount();
+    if (($account['role'] ?? '') !== 'QUANTRIVIEN') {
+        http_response_code(403);
+        exit('Bạn không có quyền truy cập chức năng này.');
+    }
+}

@@ -1,4 +1,17 @@
 <?php
+/**
+ * @var array<string, string> $promoTypes
+ * @var string $promoRuleType
+ * @var string $promoFilter
+ * @var string $promoAction
+ * @var array<string, mixed>|null $promoSelected
+ * @var array<string, mixed>|null $promoEditProgram
+ * @var array<string, mixed>|null $promoEditRule
+ * @var array<int, array<string, mixed>> $promoProducts
+ * @var string $promoError
+ * @var string $csrfToken
+ * @var Closure $promoUrl
+ */
 $creating = $promoAction === 'create';
 $addingRules = $promoAction === 'add_rules';
 $fixedType = $addingRules ? $promoFilter : '';

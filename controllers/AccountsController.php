@@ -1,10 +1,13 @@
 <?php
 
+require_once __DIR__ . '/AuthController.php';
 require_once __DIR__ . '/ControllerHelpers.php';
 require_once __DIR__ . '/../models/AccountModel.php';
 
 function handleAccountsPage(PDO $pdo)
 {
+    requireAdmin();
+
     $model = new AccountModel($pdo);
     $error = '';
     $accountForm = [];
@@ -13,6 +16,10 @@ function handleAccountsPage(PDO $pdo)
         return is_scalar($value) ? trim((string) $value) : '';
     };
     $search = $read($_GET['search'] ?? '');
+    $accountType = $read($_GET['account_type'] ?? '');
+    if (!in_array($accountType, ['', 'KHACHHANG', 'NHANVIEN'], true)) {
+        $accountType = '';
+    }
     $status = $read($_GET['status'] ?? '');
     if (!in_array($status, ['', 'active', 'locked'], true)) {
         $status = '';
@@ -22,6 +29,12 @@ function handleAccountsPage(PDO $pdo)
         $operation = $read($_POST['operation'] ?? '');
         try {
             appVerifyCsrfToken($_POST['csrf_token'] ?? null);
+            if ($operation === 'toggle-status') {
+                $username = $read($_POST['tenDangNhap'] ?? '');
+                $postedType = $read($_POST['loaiTaiKhoan'] ?? '');
+                $newStatus = $model->toggleStatus($username, $postedType);
+                appRedirectWithFlash('accounts', $newStatus === 0 ? 'Đã khóa tài khoản.' : 'Đã mở khóa tài khoản.');
+            }
             if ($operation !== 'update') {
                 throw new InvalidArgumentException('Thao tác tài khoản không hợp lệ.');
             }
@@ -62,7 +75,7 @@ function handleAccountsPage(PDO $pdo)
     }
 
     try {
-        $accounts = $model->getAll($search, $status);
+        $accounts = $model->getAll($search, $status, $accountType);
     } catch (PDOException $exception) {
         error_log('Account list failed: ' . $exception->getMessage());
         throw $exception;
@@ -71,6 +84,7 @@ function handleAccountsPage(PDO $pdo)
     return [
         'accounts' => $accounts,
         'accountSearch' => $search,
+        'accountType' => $accountType,
         'accountStatus' => $status,
         'accountForm' => $accountForm,
         'showAccountForm' => $showAccountForm,

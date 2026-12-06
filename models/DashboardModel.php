@@ -9,44 +9,13 @@ class DashboardModel
         $this->pdo = $pdo;
     }
 
-    public function getMonthlyRevenueForQuarter($year, $quarter, $productId = null)
+    public function getReport($year, $topLimit = 5, $topMetric = 'quantity', $topFrom = null, $topTo = null)
     {
-        $year = (int) $year;
-        $quarter = (int) $quarter;
-        if ($year < 1900 || $year > 2200 || $quarter < 1 || $quarter > 4) {
-            throw new InvalidArgumentException('Năm hoặc quý không hợp lệ.');
-        }
+        $topLimit = in_array($topLimit, [5, 10], true) ? $topLimit : 5;
+        $topOrder = $topMetric === 'revenue'
+            ? 'revenue DESC, quantity DESC, sp.tenSanPham ASC'
+            : 'quantity DESC, revenue DESC, sp.tenSanPham ASC';
 
-        $startMonth = (($quarter - 1) * 3) + 1;
-        $startDate = sprintf('%04d-%02d-01', $year, $startMonth);
-        $endDate = (new DateTimeImmutable($startDate))->modify('+3 months')->format('Y-m-d');
-        $sql = 'SELECT MONTH(hd.ngayDat) AS monthNumber,
-                       COALESCE(SUM(ct.thanhTien), 0) AS revenue,
-                       COUNT(DISTINCT hd.ID_hoaDon) AS orderCount
-                FROM CHITIETHOADON ct
-                INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
-                WHERE hd.trangThai = 3
-                  AND hd.ngayDat >= :start_date
-                  AND hd.ngayDat < :end_date';
-        $parameters = [
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-        ];
-
-        if ($productId !== null) {
-            $sql .= ' AND ct.ID_sanPham = :product_id';
-            $parameters['product_id'] = (int) $productId;
-        }
-        $sql .= ' GROUP BY MONTH(hd.ngayDat) ORDER BY monthNumber';
-
-        $statement = $this->pdo->prepare($sql);
-        $statement->execute($parameters);
-
-        return $statement->fetchAll();
-    }
-
-    public function getReport($year)
-    {
         $orderSummary = $this->pdo->query(
             'SELECT COALESCE(SUM(tongTien), 0) AS revenue, COUNT(*) AS completedOrders
              FROM HOADON WHERE trangThai = 3'
@@ -162,7 +131,12 @@ class DashboardModel
         unset($quarterData);
 
         $productStatement = $this->pdo->prepare(
-            'SELECT sp.ID_sanPham, sp.tenSanPham, SUM(ct.thanhTien) AS revenue
+            'SELECT sp.ID_sanPham, sp.tenSanPham,
+                    SUM(ct.thanhTien) AS revenue,
+                    SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 1 AND 3 THEN ct.thanhTien ELSE 0 END) AS quarter1,
+                    SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 4 AND 6 THEN ct.thanhTien ELSE 0 END) AS quarter2,
+                    SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 7 AND 9 THEN ct.thanhTien ELSE 0 END) AS quarter3,
+                    SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 10 AND 12 THEN ct.thanhTien ELSE 0 END) AS quarter4
              FROM CHITIETHOADON ct
              INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
              INNER JOIN SANPHAM sp ON sp.ID_sanPham = ct.ID_sanPham
@@ -171,6 +145,20 @@ class DashboardModel
              ORDER BY revenue DESC, sp.tenSanPham'
         );
         $productStatement->execute(['year' => (int) $year]);
+
+        $topProductStatement = $this->pdo->prepare(
+            'SELECT sp.ID_sanPham, sp.tenSanPham,
+                    SUM(ct.soLuong) AS quantity,
+                    SUM(ct.thanhTien) AS revenue
+             FROM CHITIETHOADON ct
+             INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
+             INNER JOIN SANPHAM sp ON sp.ID_sanPham = ct.ID_sanPham
+             WHERE hd.trangThai = 3 AND hd.ngayDat BETWEEN :top_from AND :top_to
+             GROUP BY sp.ID_sanPham, sp.tenSanPham
+             ORDER BY ' . $topOrder . '
+             LIMIT ' . (int) $topLimit
+        );
+        $topProductStatement->execute(['top_from' => $topFrom, 'top_to' => $topTo]);
 
         return [
             'revenue' => (float) $orderSummary['revenue'],
@@ -186,6 +174,9 @@ class DashboardModel
             'productYears' => array_map('intval', $productYears),
             'year' => (int) $year,
             'products' => $productStatement->fetchAll(),
+            'topProducts' => $topProductStatement->fetchAll(),
+            'topLimit' => $topLimit,
+            'topMetric' => in_array($topMetric, ['quantity', 'revenue'], true) ? $topMetric : 'quantity',
             'quarters' => $quarterTotals,
             'financialOrders' => $financialOrders,
             'financialImports' => $financialImports,

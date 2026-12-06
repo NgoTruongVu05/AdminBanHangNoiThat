@@ -1,4 +1,19 @@
 <?php
+/**
+ * @var array<int, array<string, mixed>> $imports
+ * @var string $importSearch
+ * @var string $importSearchBy
+ * @var string $importStatus
+ * @var string $importAction
+ * @var array<string, mixed>|null $importForm
+ * @var array<int, array<string, mixed>> $importFormItems
+ * @var array<int, array<string, mixed>> $importProducts
+ * @var array<int, array<string, mixed>> $importSuppliers
+ * @var array<string, mixed>|null $selectedReceipt
+ * @var string $importError
+ * @var string $importMessage
+ * @var string $csrfToken
+ */
 $formatMoney = static function ($amount) {
     return number_format((float) $amount, 0, ',', '.') . ' ₫';
 };

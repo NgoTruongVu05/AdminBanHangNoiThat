@@ -202,37 +202,4 @@ class StaffModel
             }
         }
     }
-
-    public function toggleStatus($cccd)
-    {
-        $this->pdo->beginTransaction();
-        try {
-            $statement = $this->pdo->prepare(
-                "SELECT trangThai FROM DANGNHAP
-                 WHERE CCCD_nhanVien = :cccd AND loaiTaiKhoan = 'NHANVIEN'
-                 FOR UPDATE"
-            );
-            $statement->execute(['cccd' => $cccd]);
-            $statuses = $statement->fetchAll(PDO::FETCH_COLUMN);
-            if (!$statuses) {
-                throw new InvalidArgumentException('Nhân viên chưa có tài khoản đăng nhập để đổi trạng thái.');
-            }
-
-            $hasActiveAccount = in_array(1, array_map('intval', $statuses), true);
-            $newStatus = $hasActiveAccount ? 0 : 1;
-            $update = $this->pdo->prepare(
-                "UPDATE DANGNHAP SET trangThai = :status
-                 WHERE CCCD_nhanVien = :cccd AND loaiTaiKhoan = 'NHANVIEN'"
-            );
-            $update->execute(['status' => $newStatus, 'cccd' => $cccd]);
-            $this->pdo->commit();
-
-            return $newStatus;
-        } catch (Throwable $exception) {
-            if ($this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
-            }
-            throw $exception;
-        }
-    }
 }
