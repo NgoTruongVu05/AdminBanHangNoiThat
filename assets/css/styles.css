@@ -4129,3 +4129,183 @@ a.backend-modal-close:active {
     outline: 2px solid #a47d61;
     outline-offset: -2px;
 }
+
+/* Dashboard product revenue report and print layout */
+.product-revenue-card {
+    padding-bottom: 18px;
+}
+
+.product-revenue-card .statistics-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 20px;
+}
+
+.product-revenue-filters {
+    flex: 0 1 360px;
+    margin: 0;
+}
+
+.product-revenue-filters label {
+    min-width: 120px;
+}
+
+.dashboard-pdf-export {
+    flex: 0 0 auto;
+}
+
+.product-revenue-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: 20px;
+    padding: 18px 20px 0;
+    border-top: 1px solid var(--line);
+}
+
+.product-revenue-table-panel,
+.product-revenue-chart-panel {
+    min-width: 0;
+}
+
+.product-revenue-chart-panel {
+    padding-left: 18px;
+    border-left: 1px solid var(--line);
+}
+
+.product-revenue-table-panel h3,
+.product-revenue-chart-panel h3 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.product-revenue-caption {
+    margin: 5px 0 14px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.product-revenue-table {
+    width: 100%;
+    min-width: 620px;
+}
+
+.product-revenue-table th,
+.product-revenue-table td {
+    padding: 9px 8px;
+}
+
+.product-quarter-chart {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.product-quarter-group {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.product-quarter-bars {
+    display: flex;
+    height: 190px;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 5px;
+    border-bottom: 1px solid var(--line);
+    background: repeating-linear-gradient(to top, transparent 0, transparent 24%, #e8edf4 25%);
+}
+
+.product-quarter-bar {
+    width: min(18px, 18%);
+    height: var(--bar-height);
+    min-height: 2px;
+    background: #285ca8;
+    border-radius: 3px 3px 0 0;
+}
+
+.product-quarter-bar:nth-child(5n + 2) { background: #17877d; }
+.product-quarter-bar:nth-child(5n + 3) { background: #8055a5; }
+.product-quarter-bar:nth-child(5n + 4) { background: #bd6814; }
+.product-quarter-bar:nth-child(5n) { background: #b04b70; }
+
+.product-quarter-label {
+    padding: 7px 0 3px;
+    text-align: center;
+    font-size: 11px;
+}
+
+.product-quarter-legend {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.product-quarter-legend li {
+    overflow: hidden;
+    padding: 3px 0 3px 10px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.product-quarter-legend li::before {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-left: -10px;
+    margin-right: 4px;
+    border-radius: 2px;
+    background: #285ca8;
+    content: "";
+}
+
+.product-quarter-legend li:nth-child(5n + 2)::before { background: #17877d; }
+.product-quarter-legend li:nth-child(5n + 3)::before { background: #8055a5; }
+.product-quarter-legend li:nth-child(5n + 4)::before { background: #bd6814; }
+.product-quarter-legend li:nth-child(5n)::before { background: #b04b70; }
+
+.product-quarter-legend-empty { color: var(--muted); }
+.dashboard-print-meta { display: none; }
+
+@media(max-width:1100px) {
+    .product-revenue-card .statistics-heading { flex-wrap: wrap; }
+    .product-revenue-filters { flex: 1 1 100%; }
+}
+
+@media(max-width:900px) {
+    .product-revenue-layout { grid-template-columns: minmax(0, 1fr); }
+    .product-revenue-chart-panel { padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+
+@media print {
+    @page { size: A4 landscape; margin: 12mm; }
+
+    .dashboard-pdf-export { display: none !important; }
+    .dashboard-print-meta {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 20px 12px;
+        font-size: 10px;
+    }
+    .product-revenue-card .statistics-heading { padding-bottom: 10px; }
+    .product-revenue-card .product-revenue-filters { display: none; }
+    .product-revenue-layout { display: block; }
+    .product-revenue-table-panel { break-inside: avoid; page-break-inside: avoid; }
+    .product-revenue-chart-panel {
+        margin-top: 12mm;
+        padding: 0;
+        border: 0;
+        break-before: page;
+        page-break-before: always;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    .product-quarter-bars { height: 145px; }
+    .product-revenue-card,
+    .product-revenue-layout { break-inside: auto; }
+}

@@ -1,4 +1,50 @@
 <?php
+$dashboard = $dashboard ?? [
+    'revenue' => 0,
+    'profit' => 0,
+    'invoiceYears' => [],
+    'importCost' => 0,
+    'completedOrders' => 0,
+    'completedImports' => 0,
+    'stock' => 0,
+    'productCount' => 0,
+    'customerCount' => 0,
+    'productYears' => [],
+    'years' => [(int) date('Y')],
+    'year' => (int) date('Y'),
+    'products' => [],
+    'topProducts' => [],
+    'topLimit' => 5,
+];
+$financialPeriod = $financialPeriod ?? 'range';
+$financialFrom = $financialFrom ?? date('Y-m-d');
+$financialTo = $financialTo ?? date('Y-m-d');
+$financialMonth = $financialMonth ?? date('Y-m');
+$financialYear = isset($financialYear) ? (int) $financialYear : (int) date('Y');
+$financialQuarter = isset($financialQuarter) ? (int) $financialQuarter : 1;
+$financialRows = $financialRows ?? [];
+$financialTotal = $financialTotal ?? ['revenue' => 0, 'cost' => 0, 'profit' => 0];
+$financialError = $financialError ?? '';
+$employeePeriod = $employeePeriod ?? 'quarter';
+$employeeYear = isset($employeeYear) ? (int) $employeeYear : (int) date('Y');
+$employeeQuarter = isset($employeeQuarter) ? (int) $employeeQuarter : 1;
+$employeeRows = $employeeRows ?? [];
+$customerRows = $customerRows ?? [];
+$preserveDashboardFilters = static function (array $excluded) {
+    $filterNames = [
+        'product_year', 'top_limit', 'revenue_quarter', 'product_id',
+        'financial_period', 'financial_from', 'financial_to', 'financial_month',
+        'financial_year', 'financial_quarter', 'employee_period', 'employee_year',
+        'employee_quarter',
+    ];
+    foreach ($filterNames as $name) {
+        $value = $_GET[$name] ?? null;
+        if (in_array($name, $excluded, true) || !is_scalar($value)) {
+            continue;
+        }
+        echo '<input type="hidden" name="' . appEscape($name) . '" value="' . appEscape((string) $value) . '">';
+    }
+};
 $dashboardMoney = static function ($amount) {
     return number_format((float) $amount, 0, ',', '.') . ' ₫';
 };
@@ -29,6 +75,21 @@ foreach ($customerRows as $customer) {
 $employeeHeading = $employeePeriod === 'quarter'
     ? 'Quý ' . $employeeQuarter . '/' . $employeeYear
     : 'Năm ' . $employeeYear;
+$quarterChartProducts = [];
+$quarterChartMaximum = 0;
+for ($quarter = 1; $quarter <= 4; $quarter++) {
+    $quarterProducts = array_values(array_filter($dashboard['products'], static function ($product) use ($quarter) {
+        return (float) $product['quarter' . $quarter] > 0;
+    }));
+    usort($quarterProducts, static function ($left, $right) use ($quarter) {
+        $revenueOrder = (float) $right['quarter' . $quarter] <=> (float) $left['quarter' . $quarter];
+        return $revenueOrder !== 0 ? $revenueOrder : strcmp($left['tenSanPham'], $right['tenSanPham']);
+    });
+    $quarterChartProducts[$quarter] = array_slice($quarterProducts, 0, 5);
+    foreach ($quarterChartProducts[$quarter] as $product) {
+        $quarterChartMaximum = max($quarterChartMaximum, (float) $product['quarter' . $quarter]);
+    }
+}
 ?>
 <div class="dashboard">
     <div class="stats">
@@ -65,20 +126,15 @@ $employeeHeading = $employeePeriod === 'quarter'
     </div>
 </div>
 
-<div class="dashboard-grid backend-dashboard-grid">
-    <section class="card product-financial-card">
-        <div class="card-head">
-            <div>
-                <h2>Thống kê tiền hóa đơn theo sản phẩm</h2>
-                <p>Tổng tiền hàng trong các hóa đơn đã hoàn thành</p>
-            </div>
+<section class="card statistics-card product-revenue-card">
+    <div class="statistics-heading">
+        <div>
+            <h2>Doanh thu sản phẩm theo quý</h2>
+            <p>Top sản phẩm theo doanh thu năm <?= (int) $dashboard['year'] ?> · Hóa đơn đã hoàn thành</p>
         </div>
-        <form class="financial-filters backend-year-filter" method="get" action="index.php">
+        <form class="financial-filters product-revenue-filters" method="get" action="index.php">
             <input type="hidden" name="page" value="dashboard">
-            <input type="hidden" name="revenue_quarter" value="<?= (int) $revenueQuarter ?>">
-            <?php if ($selectedProduct !== null): ?>
-                <input type="hidden" name="product_id" value="<?= (int) $selectedProduct ?>">
-            <?php endif; ?>
+            <?php $preserveDashboardFilters(['product_year', 'top_limit']); ?>
             <label>Năm
                 <select name="product_year">
                     <?php foreach (($dashboard['productYears'] ?: $dashboard['years']) as $year): ?>
@@ -86,34 +142,97 @@ $employeeHeading = $employeePeriod === 'quarter'
                     <?php endforeach; ?>
                 </select>
             </label>
-            <button class="btn" type="submit">Xem thống kê</button>
+            <label>Hiển thị
+                <select name="top_limit">
+                    <option value="5"<?= $dashboard['topLimit'] === 5 ? ' selected' : '' ?>>Top 5</option>
+                    <option value="10"<?= $dashboard['topLimit'] === 10 ? ' selected' : '' ?>>Top 10</option>
+                </select>
+            </label>
         </form>
-        <div class="table-wrap">
-            <table class="data-table financial-table product-financial-table">
-                <thead><tr><th>Sản phẩm</th><th>Tổng doanh thu</th></tr></thead>
-                <tbody>
-                    <?php if (!$dashboard['products']): ?>
-                        <tr><td colspan="2" class="backend-empty">Chưa có dữ liệu hóa đơn theo sản phẩm trong năm này.</td></tr>
+        <button class="btn dashboard-pdf-export" id="dashboard-pdf-export" type="button" title="Mở hộp thoại in, sau đó chọn Lưu dưới dạng PDF">
+            <span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>
+            <span>Xuất PDF</span>
+        </button>
+    </div>
+    <div class="dashboard-print-meta">
+        <strong>BÁO CÁO &amp; THỐNG KÊ WOODCRAFT</strong>
+        <span>Ngày xuất: <?= date('d/m/Y H:i') ?></span>
+    </div>
+    <div class="product-revenue-layout">
+        <section class="product-revenue-table-panel">
+            <h3>Top <?= (int) $dashboard['topLimit'] ?> sản phẩm theo doanh thu</h3>
+            <p class="product-revenue-caption">Doanh thu theo quý · Đơn vị: VND</p>
+            <div class="table-wrap">
+                <table class="data-table financial-table product-revenue-table">
+                    <thead><tr><th>Sản phẩm</th><th>Quý 1</th><th>Quý 2</th><th>Quý 3</th><th>Quý 4</th><th>Tổng cộng</th></tr></thead>
+                    <tbody>
+                        <?php if (!$dashboard['topProducts']): ?>
+                            <tr><td colspan="6" class="backend-empty">Chưa có doanh thu sản phẩm trong năm này.</td></tr>
+                        <?php endif; ?>
+                        <?php foreach ($dashboard['topProducts'] as $product): ?>
+                            <tr>
+                                <td><?= appEscape($product['tenSanPham']) ?></td>
+                                <?php for ($quarter = 1; $quarter <= 4; $quarter++): ?>
+                                    <td class="money"><?= $dashboardMoney($product['quarter' . $quarter]) ?></td>
+                                <?php endfor; ?>
+                                <td class="money"><b><?= $dashboardMoney($product['revenue']) ?></b></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                    <?php if ($dashboard['topProducts']): ?>
+                        <tfoot>
+                            <tr>
+                                <th>Tổng top <?= (int) $dashboard['topLimit'] ?></th>
+                                <?php for ($quarter = 1; $quarter <= 4; $quarter++): ?>
+                                    <th class="money"><?= $dashboardMoney(array_sum(array_column($dashboard['topProducts'], 'quarter' . $quarter))) ?></th>
+                                <?php endfor; ?>
+                                <th class="money"><?= $dashboardMoney(array_sum(array_column($dashboard['topProducts'], 'revenue'))) ?></th>
+                            </tr>
+                        </tfoot>
                     <?php endif; ?>
-                    <?php foreach ($dashboard['products'] as $product): ?>
-                        <tr>
-                            <td><?= appEscape($product['tenSanPham']) ?></td>
-                            <td class="money"><?= $dashboardMoney($product['revenue']) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-                <?php if ($dashboard['products']): ?>
-                    <tfoot>
-                        <tr>
-                            <th>TỔNG CỘNG</th>
-                            <th class="money"><?= $dashboardMoney(array_sum(array_column($dashboard['products'], 'revenue'))) ?></th>
-                        </tr>
-                    </tfoot>
-                <?php endif; ?>
-            </table>
-        </div>
-    </section>
+                </table>
+            </div>
+        </section>
+        <section class="product-revenue-chart-panel">
+            <h3>Top 5 sản phẩm theo từng quý</h3>
+            <p class="product-revenue-caption">Mỗi quý hiển thị tối đa 5 sản phẩm · Đơn vị: VND</p>
+            <div class="product-quarter-chart">
+                <?php for ($quarter = 1; $quarter <= 4; $quarter++): ?>
+                    <div class="product-quarter-group">
+                        <div class="product-quarter-bars" role="group" aria-label="Doanh thu sản phẩm quý <?= $quarter ?>">
+                            <?php foreach ($quarterChartProducts[$quarter] as $product): ?>
+                                <?php
+                                $quarterRevenue = (float) $product['quarter' . $quarter];
+                                $barHeight = $quarterChartMaximum > 0 ? ($quarterRevenue / $quarterChartMaximum) * 100 : 0;
+                                ?>
+                                <span
+                                    class="product-quarter-bar"
+                                    role="img"
+                                    style="--bar-height: <?= number_format($barHeight, 2, '.', '') ?>%"
+                                    title="<?= appEscape($product['tenSanPham'] . ': ' . $dashboardMoney($quarterRevenue)) ?>"
+                                    aria-label="<?= appEscape($product['tenSanPham'] . ': ' . $dashboardMoney($quarterRevenue)) ?>"
+                                ></span>
+                            <?php endforeach; ?>
+                        </div>
+                        <strong class="product-quarter-label">Quý <?= $quarter ?></strong>
+                        <ul class="product-quarter-legend">
+                            <?php if (!$quarterChartProducts[$quarter]): ?>
+                                <li class="product-quarter-legend-empty">Chưa có doanh thu</li>
+                            <?php endif; ?>
+                            <?php foreach ($quarterChartProducts[$quarter] as $product): ?>
+                                <li title="<?= appEscape($product['tenSanPham'] . ': ' . $dashboardMoney($product['quarter' . $quarter])) ?>">
+                                    <?= appEscape($product['tenSanPham']) ?>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endfor; ?>
+            </div>
+        </section>
+    </div>
+</section>
 
+<div class="dashboard-grid backend-dashboard-grid">
     <section class="card">
         <div class="card-head">
             <div>
@@ -123,6 +242,7 @@ $employeeHeading = $employeePeriod === 'quarter'
         </div>
         <form class="financial-filters backend-year-filter" method="get" action="index.php">
             <input type="hidden" name="page" value="dashboard">
+            <?php $preserveDashboardFilters(['product_year', 'revenue_quarter', 'product_id']); ?>
             <label>Năm
                 <select name="product_year">
                     <?php foreach (($dashboard['productYears'] ?: $dashboard['years']) as $year): ?>
@@ -145,7 +265,6 @@ $employeeHeading = $employeePeriod === 'quarter'
                     <?php endforeach; ?>
                 </select>
             </label>
-            <button class="btn" type="submit">Xem thống kê</button>
         </form>
         <?php
         $quarterRevenueTotal = array_sum(array_column($quarterMonthlyRows, 'revenue'));
@@ -193,6 +312,7 @@ $employeeHeading = $employeePeriod === 'quarter'
         </div>
         <form class="financial-filters" method="get" action="index.php">
             <input type="hidden" name="page" value="dashboard">
+            <?php $preserveDashboardFilters(['financial_period', 'financial_from', 'financial_to', 'financial_month', 'financial_year', 'financial_quarter']); ?>
             <label>Kiểu thống kê
                 <select id="financial-period" name="financial_period">
                     <option value="range"<?= $financialPeriod === 'range' ? ' selected' : '' ?>>Từ ngày đến ngày</option>
@@ -225,7 +345,6 @@ $employeeHeading = $employeePeriod === 'quarter'
                     <?php endfor; ?>
                 </select>
             </label>
-            <button class="btn" type="submit">Xem thống kê</button>
         </form>
         <?php if ($financialError !== ''): ?>
             <div class="backend-notice backend-error" role="alert"><?= appEscape($financialError) ?></div>
@@ -269,6 +388,7 @@ $employeeHeading = $employeePeriod === 'quarter'
         </div>
         <form class="financial-filters" method="get" action="index.php">
             <input type="hidden" name="page" value="dashboard">
+            <?php $preserveDashboardFilters(['employee_period', 'employee_year', 'employee_quarter']); ?>
             <label>Kiểu thống kê
                 <select id="employee-period" name="employee_period">
                     <option value="quarter"<?= $employeePeriod === 'quarter' ? ' selected' : '' ?>>Theo quý</option>
@@ -289,7 +409,6 @@ $employeeHeading = $employeePeriod === 'quarter'
                     <?php endfor; ?>
                 </select>
             </label>
-            <button class="btn" type="submit">Xem thống kê</button>
         </form>
         <div class="table-wrap">
             <table class="data-table financial-table">

@@ -45,6 +45,63 @@ class DashboardModel
         return $statement->fetchAll();
     }
 
+    public function getEmployeeInvoiceStatistics($period, $year, $quarter)
+    {
+        $year = (int) $year;
+        $quarter = (int) $quarter;
+        if (!in_array($period, ['quarter', 'year'], true) || $year < 1900 || $year > 2200 || $quarter < 1 || $quarter > 4) {
+            throw new InvalidArgumentException('Kỳ thống kê nhân viên không hợp lệ.');
+        }
+
+        $startDate = sprintf('%04d-01-01', $year);
+        $endDate = sprintf('%04d-01-01', $year + 1);
+        if ($period === 'quarter') {
+            $startMonth = (($quarter - 1) * 3) + 1;
+            $startDate = sprintf('%04d-%02d-01', $year, $startMonth);
+            $endDate = (new DateTimeImmutable($startDate))->modify('+3 months')->format('Y-m-d');
+        }
+
+        $query = 'SELECT nv.CCCD, nv.hoTen AS name,
+                         COUNT(hd.ID_hoaDon) AS count,
+                         COALESCE(SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 1 AND 3 THEN hd.thanhTien ELSE 0 END), 0) AS quarter1,
+                         COALESCE(SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 4 AND 6 THEN hd.thanhTien ELSE 0 END), 0) AS quarter2,
+                         COALESCE(SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 7 AND 9 THEN hd.thanhTien ELSE 0 END), 0) AS quarter3,
+                         COALESCE(SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 10 AND 12 THEN hd.thanhTien ELSE 0 END), 0) AS quarter4,
+                         COALESCE(SUM(hd.thanhTien), 0) AS total
+                  FROM NHANVIEN nv
+                  LEFT JOIN HOADON hd ON hd.CCCD_nhanVien = nv.CCCD
+                       AND hd.trangThai = 3
+                       AND hd.ngayDat >= :start_date
+                       AND hd.ngayDat < :end_date
+                  GROUP BY nv.CCCD, nv.hoTen
+                  HAVING total > 0
+                  ORDER BY total DESC, name ASC';
+        $statement = $this->pdo->prepare($query);
+        $statement->execute(['start_date' => $startDate, 'end_date' => $endDate]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getProductFinancialStatistics($year)
+    {
+        $query = 'SELECT sp.ID_sanPham, sp.tenSanPham,
+                         SUM(ct.thanhTien) AS revenue,
+                         SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 1 AND 3 THEN ct.thanhTien ELSE 0 END) AS quarter1,
+                         SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 4 AND 6 THEN ct.thanhTien ELSE 0 END) AS quarter2,
+                         SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 7 AND 9 THEN ct.thanhTien ELSE 0 END) AS quarter3,
+                         SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 10 AND 12 THEN ct.thanhTien ELSE 0 END) AS quarter4
+                  FROM CHITIETHOADON ct
+                  INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
+                  INNER JOIN SANPHAM sp ON sp.ID_sanPham = ct.ID_sanPham
+                  WHERE hd.trangThai = 3 AND YEAR(hd.ngayDat) = :year
+                  GROUP BY sp.ID_sanPham, sp.tenSanPham
+                  ORDER BY revenue DESC, sp.tenSanPham ASC';
+        $statement = $this->pdo->prepare($query);
+        $statement->execute(['year' => (int) $year]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function getReport($year)
     {
         $orderSummary = $this->pdo->query(

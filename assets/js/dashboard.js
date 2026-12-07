@@ -15,7 +15,20 @@ document.addEventListener('DOMContentLoaded', function () {
         form.addEventListener('submit', function () {
             window.sessionStorage.setItem(scrollStorageKey, String(window.scrollY));
         });
+
+        form.addEventListener('change', function (event) {
+            if (event.target.matches('select, input')) {
+                form.requestSubmit();
+            }
+        });
     });
+
+    var pdfExportButton = document.getElementById('dashboard-pdf-export');
+    if (pdfExportButton) {
+        pdfExportButton.addEventListener('click', function () {
+            window.print();
+        });
+    }
 
     var reportPeriod = document.getElementById('financial-period');
     if (reportPeriod) {
