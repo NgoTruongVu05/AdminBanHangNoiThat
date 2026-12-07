@@ -15,6 +15,19 @@ document.addEventListener('DOMContentLoaded', function () {
         form.addEventListener('submit', function () {
             window.sessionStorage.setItem(scrollStorageKey, String(window.scrollY));
         });
+
+        form.addEventListener('change', function (event) {
+            if (!event.target.matches('select, input')) {
+                return;
+            }
+
+            // Selecting custom reveals the month input; wait until a value is entered.
+            if (event.target.id === 'top-months-select' && event.target.value === 'custom') {
+                return;
+            }
+
+            form.requestSubmit();
+        });
     });
 
     var pdfExportButton = document.getElementById('dashboard-pdf-export');
@@ -54,15 +67,6 @@ document.addEventListener('DOMContentLoaded', function () {
         };
         employeePeriod.addEventListener('change', updateEmployeeFields);
         updateEmployeeFields();
-    }
-
-    var employeeFilters = document.getElementById('employee-financial-filters');
-    if (employeeFilters) {
-        employeeFilters.addEventListener('change', function (event) {
-            if (event.target.matches('select')) {
-                employeeFilters.requestSubmit();
-            }
-        });
     }
 
 });

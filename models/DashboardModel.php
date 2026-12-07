@@ -49,12 +49,51 @@ class DashboardModel
         }
     }
 
-    public function getReport($year, $topLimit = 5, $topMetric = 'quantity', $topFrom = null, $topTo = null)
+    public function getProductFinancialStatistics($year)
     {
-        $topLimit = in_array($topLimit, [5, 10], true) ? $topLimit : 5;
-        $topOrder = $topMetric === 'revenue'
+        $query = 'SELECT sp.ID_sanPham, sp.tenSanPham,
+                         SUM(ct.thanhTien) AS revenue,
+                         SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 1 AND 3 THEN ct.thanhTien ELSE 0 END) AS quarter1,
+                         SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 4 AND 6 THEN ct.thanhTien ELSE 0 END) AS quarter2,
+                         SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 7 AND 9 THEN ct.thanhTien ELSE 0 END) AS quarter3,
+                         SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 10 AND 12 THEN ct.thanhTien ELSE 0 END) AS quarter4
+                  FROM CHITIETHOADON ct
+                  INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
+                  INNER JOIN SANPHAM sp ON sp.ID_sanPham = ct.ID_sanPham
+                  WHERE hd.trangThai = 3 AND YEAR(hd.ngayDat) = :year
+                  GROUP BY sp.ID_sanPham, sp.tenSanPham
+                  ORDER BY revenue DESC, sp.tenSanPham ASC';
+        $statement = $this->pdo->prepare($query);
+        $statement->execute(['year' => (int) $year]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getTopProductStatistics($from, $to, $limit = 5, $metric = 'quantity')
+    {
+        $limit = in_array($limit, [5, 10], true) ? $limit : 5;
+        $orderBy = $metric === 'revenue'
             ? 'revenue DESC, quantity DESC, sp.tenSanPham ASC'
             : 'quantity DESC, revenue DESC, sp.tenSanPham ASC';
+
+        $query = 'SELECT sp.ID_sanPham, sp.tenSanPham,
+                         SUM(ct.soLuong) AS quantity,
+                         SUM(ct.thanhTien) AS revenue
+                  FROM CHITIETHOADON ct
+                  INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
+                  INNER JOIN SANPHAM sp ON sp.ID_sanPham = ct.ID_sanPham
+                  WHERE hd.trangThai = 3 AND hd.ngayDat BETWEEN :from AND :to
+                  GROUP BY sp.ID_sanPham, sp.tenSanPham
+                  ORDER BY ' . $orderBy . '
+                  LIMIT ' . (int) $limit;
+        $statement = $this->pdo->prepare($query);
+        $statement->execute(['from' => $from, 'to' => $to]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getReport($year)
+    {
 
         $orderSummary = $this->pdo->query(
             'SELECT COALESCE(SUM(tongTien), 0) AS revenue, COUNT(*) AS completedOrders
@@ -167,36 +206,6 @@ class DashboardModel
         }
         unset($quarterData);
 
-        $productStatement = $this->pdo->prepare(
-            'SELECT sp.ID_sanPham, sp.tenSanPham,
-                    SUM(ct.thanhTien) AS revenue,
-                    SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 1 AND 3 THEN ct.thanhTien ELSE 0 END) AS quarter1,
-                    SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 4 AND 6 THEN ct.thanhTien ELSE 0 END) AS quarter2,
-                    SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 7 AND 9 THEN ct.thanhTien ELSE 0 END) AS quarter3,
-                    SUM(CASE WHEN MONTH(hd.ngayDat) BETWEEN 10 AND 12 THEN ct.thanhTien ELSE 0 END) AS quarter4
-             FROM CHITIETHOADON ct
-             INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
-             INNER JOIN SANPHAM sp ON sp.ID_sanPham = ct.ID_sanPham
-             WHERE hd.trangThai = 3 AND YEAR(hd.ngayDat) = :year
-             GROUP BY sp.ID_sanPham, sp.tenSanPham
-             ORDER BY revenue DESC, sp.tenSanPham'
-        );
-        $productStatement->execute(['year' => (int) $year]);
-
-        $topProductStatement = $this->pdo->prepare(
-            'SELECT sp.ID_sanPham, sp.tenSanPham,
-                    SUM(ct.soLuong) AS quantity,
-                    SUM(ct.thanhTien) AS revenue
-             FROM CHITIETHOADON ct
-             INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
-             INNER JOIN SANPHAM sp ON sp.ID_sanPham = ct.ID_sanPham
-             WHERE hd.trangThai = 3 AND hd.ngayDat BETWEEN :top_from AND :top_to
-             GROUP BY sp.ID_sanPham, sp.tenSanPham
-             ORDER BY ' . $topOrder . '
-             LIMIT ' . (int) $topLimit
-        );
-        $topProductStatement->execute(['top_from' => $topFrom, 'top_to' => $topTo]);
-
         return [
             'revenue' => (float) $orderSummary['revenue'],
             'completedOrders' => (int) $orderSummary['completedOrders'],
@@ -210,10 +219,6 @@ class DashboardModel
             'invoiceYears' => array_map('intval', $invoiceYears),
             'productYears' => array_map('intval', $productYears),
             'year' => (int) $year,
-            'products' => $productStatement->fetchAll(),
-            'topProducts' => $topProductStatement->fetchAll(),
-            'topLimit' => $topLimit,
-            'topMetric' => in_array($topMetric, ['quantity', 'revenue'], true) ? $topMetric : 'quantity',
             'quarters' => $quarterTotals,
             'financialOrders' => $financialOrders,
             'financialImports' => $financialImports,

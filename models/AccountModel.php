@@ -9,7 +9,7 @@ class AccountModel
         $this->pdo = $pdo;
     }
 
-    public function getAll($search = '', $status = '', $accountType = '')
+    public function getAccountList($search = '', $status = '', $accountType = '')
     {
         $sql =
             "SELECT dn.tenDangNhap, dn.loaiTaiKhoan, dn.trangThai,
@@ -51,6 +51,11 @@ class AccountModel
         $statement->execute($parameters);
 
         return $statement->fetchAll();
+    }
+
+    public function getAll($search = '', $status = '', $accountType = '')
+    {
+        return $this->getAccountList($search, $status, $accountType);
     }
 
     public function toggleStatus($username, $accountType)

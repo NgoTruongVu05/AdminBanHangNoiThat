@@ -75,7 +75,7 @@ function handleAccountsPage(PDO $pdo)
     }
 
     try {
-        $accounts = $model->getAll($search, $status, $accountType);
+        $accounts = $model->getAccountList($search, $status, $accountType);
     } catch (PDOException $exception) {
         error_log('Account list failed: ' . $exception->getMessage());
         throw $exception;

@@ -74,12 +74,21 @@ function loadDashboardPage(PDO $pdo)
 
     $dashboardModel = new DashboardModel($pdo);
     try {
-        $dashboard = $dashboardModel->getReport((int) $requestedYear, $topLimit, $topMetric, $topFrom, $topTo);
+        $dashboard = $dashboardModel->getReport((int) $requestedYear);
+        $dashboard['products'] = $dashboardModel->getProductFinancialStatistics($dashboard['year']);
+        $dashboard['topProducts'] = $dashboardModel->getTopProductStatistics(
+            $topFrom,
+            $topTo,
+            $topLimit,
+            $topMetric
+        );
     } catch (PDOException $exception) {
         error_log('Dashboard report failed: ' . $exception->getMessage());
         throw $exception;
     }
     $dashboard['topMonths'] = $topMonths;
+    $dashboard['topLimit'] = $topLimit;
+    $dashboard['topMetric'] = $topMetric;
     $dashboard['topChoice'] = (string) $topChoice;
     $dashboard['topCustomInput'] = $topCustomInput;
     $dashboard['topFrom'] = $topFrom;
