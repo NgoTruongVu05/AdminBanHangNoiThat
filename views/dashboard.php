@@ -46,9 +46,17 @@ $profitMargin = $dashboard['revenue'] > 0
 $displayYears = array_reverse($dashboard['invoiceYears']);
 $employeeInvoiceCount = 0;
 $employeeRevenue = 0;
+$employeeQuarterTotals = [1 => 0, 2 => 0, 3 => 0, 4 => 0];
 foreach ($employeeRows as $employee) {
-    $employeeInvoiceCount += $employee['count'];
+    if ($employeePeriod === 'quarter') {
+        $employeeInvoiceCount += $employee['count'];
+    }
     $employeeRevenue += $employee['total'];
+    if ($employeePeriod === 'year') {
+        for ($quarter = 1; $quarter <= 4; $quarter++) {
+            $employeeQuarterTotals[$quarter] += (float) $employee['quarter' . $quarter];
+        }
+    }
 }
 $customerYearTotals = array_fill_keys($displayYears, 0);
 $customerRevenue = 0;
@@ -335,19 +343,26 @@ $employeeHeading = $employeePeriod === 'quarter'
         <div class="table-wrap">
             <table class="data-table financial-table">
                 <?php if ($employeePeriod === 'year'): ?>
-                    <thead><tr><th>Nhân viên</th><th>Số hóa đơn</th><th>Tổng tiền hóa đơn</th></tr></thead>
+                    <thead><tr><th>Nhân viên</th><th>Quý 1</th><th>Quý 2</th><th>Quý 3</th><th>Quý 4</th><th>Tổng tiền</th></tr></thead>
                     <tbody>
-                        <?php if (!$employeeRows): ?><tr><td colspan="3" class="backend-empty">Chưa có hóa đơn hoàn thành trong năm này.</td></tr><?php endif; ?>
+                        <?php if (!$employeeRows): ?><tr><td colspan="6" class="backend-empty">Chưa có hóa đơn hoàn thành trong năm này.</td></tr><?php endif; ?>
                         <?php foreach ($employeeRows as $employee): ?>
                             <tr>
                                 <td><b><?= appEscape($employee['name']) ?></b></td>
-                                <td><?= number_format($employee['count']) ?></td>
+                                <?php for ($quarter = 1; $quarter <= 4; $quarter++): ?>
+                                    <td class="money"><?= $dashboardMoney($employee['quarter' . $quarter]) ?></td>
+                                <?php endfor; ?>
                                 <td class="money"><b><?= $dashboardMoney($employee['total']) ?></b></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                     <?php if ($employeeRows): ?>
-                        <tfoot><tr><th>TỔNG CỘNG</th><th><?= number_format($employeeInvoiceCount) ?></th><th class="money"><?= $dashboardMoney($employeeRevenue) ?></th></tr></tfoot>
+                        <tfoot><tr><th>TỔNG CỘNG</th>
+                            <?php for ($quarter = 1; $quarter <= 4; $quarter++): ?>
+                                <th class="money"><?= $dashboardMoney($employeeQuarterTotals[$quarter]) ?></th>
+                            <?php endfor; ?>
+                            <th class="money"><?= $dashboardMoney($employeeRevenue) ?></th>
+                        </tr></tfoot>
                     <?php endif; ?>
                 <?php else: ?>
                     <thead><tr><th>Nhân viên</th><th>Số hóa đơn</th><th>Tổng tiền hóa đơn</th></tr></thead>
