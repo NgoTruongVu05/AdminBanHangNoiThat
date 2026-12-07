@@ -2597,6 +2597,61 @@ body,
     align-items: center;
 }
 
+.imports-excel-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin: -8px 0 20px;
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+}
+
+.imports-excel-upload {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-left: auto;
+}
+
+.imports-excel-help {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.imports-excel-file {
+    position: relative;
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    gap: 7px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    padding: 0 10px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.imports-excel-file input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.imports-excel-file:focus-within {
+    outline: 2px solid var(--brown);
+    outline-offset: 2px;
+}
+
 .account-identity {
     display: grid;
     gap: 4px;
@@ -2720,6 +2775,16 @@ body,
 @media(max-width: 650px) {
     .backend-filter {
         flex-wrap: wrap;
+    }
+
+    .imports-excel-upload {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .imports-excel-upload > * {
+        flex: 1 1 auto;
+        justify-content: center;
     }
 
     .backend-filter .search {

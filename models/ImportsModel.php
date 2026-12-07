@@ -118,6 +118,44 @@ class ImportsModel
         }
     }
 
+    public function importPendingReceipts(array $receipts)
+    {
+        if (!$receipts || count($receipts) > 100) {
+            throw new InvalidArgumentException('Tệp Excel phải có từ 1 đến 100 phiếu nhập.');
+        }
+
+        $this->pdo->beginTransaction();
+        try {
+            $insert = $this->pdo->prepare(
+                'INSERT INTO PHIEUNHAP (ngayNhap, trangThai, tongTien, ID_nhaCungCap)
+                 VALUES (:date, 0, :total, :supplier)'
+            );
+
+            foreach ($receipts as $receipt) {
+                $supplierId = filter_var($receipt['supplier_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                $date = (string) ($receipt['date'] ?? '');
+                $items = $receipt['items'] ?? null;
+                if ($supplierId === false || !is_array($items)) {
+                    throw new InvalidArgumentException('Thông tin nhà cung cấp hoặc sản phẩm trong Excel không hợp lệ.');
+                }
+
+                $this->assertSupplierActive($supplierId);
+                $total = $this->validateItems($items);
+                $insert->execute(['date' => $date, 'total' => $total, 'supplier' => $supplierId]);
+                $receiptId = (int) $this->pdo->lastInsertId();
+                $this->insertDetails($receiptId, $items);
+            }
+
+            $this->pdo->commit();
+            return count($receipts);
+        } catch (Throwable $error) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $error;
+        }
+    }
+
     public function updatePending($id, $supplierId, $date, $items)
     {
         $this->pdo->beginTransaction();
