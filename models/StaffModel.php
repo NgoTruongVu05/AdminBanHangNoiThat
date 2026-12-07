@@ -13,14 +13,12 @@ class StaffModel
     {
         $sql =
             "SELECT nv.CCCD, nv.hoTen, nv.sdt, nv.email, nv.vaiTro,
-                    accounts.trangThai, COALESCE(accounts.soTaiKhoan, 0) AS soTaiKhoan
+                    account.trangThai,
+                    CASE WHEN account.tenDangNhap IS NULL THEN 0 ELSE 1 END AS coTaiKhoan
              FROM NHANVIEN nv
-             LEFT JOIN (
-                 SELECT CCCD_nhanVien, MAX(trangThai) AS trangThai, COUNT(*) AS soTaiKhoan
-                 FROM DANGNHAP
-                 WHERE loaiTaiKhoan = 'NHANVIEN'
-                 GROUP BY CCCD_nhanVien
-             ) accounts ON accounts.CCCD_nhanVien = nv.CCCD";
+             LEFT JOIN DANGNHAP account
+                ON account.CCCD_nhanVien = nv.CCCD
+                AND account.loaiTaiKhoan = 'NHANVIEN'";
         $conditions = [];
         $parameters = [];
 
@@ -50,11 +48,11 @@ class StaffModel
         }
 
         if ($status === 'active') {
-            $conditions[] = 'accounts.soTaiKhoan > 0 AND accounts.trangThai = 1';
+            $conditions[] = 'account.trangThai = 1';
         } elseif ($status === 'locked') {
-            $conditions[] = 'accounts.soTaiKhoan > 0 AND (accounts.trangThai IS NULL OR accounts.trangThai <> 1)';
+            $conditions[] = 'account.tenDangNhap IS NOT NULL AND (account.trangThai IS NULL OR account.trangThai <> 1)';
         } elseif ($status === 'none') {
-            $conditions[] = 'accounts.soTaiKhoan IS NULL';
+            $conditions[] = 'account.tenDangNhap IS NULL';
         }
 
         if ($conditions) {
