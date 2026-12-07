@@ -1074,4 +1074,67 @@ INSERT INTO CHITIETHOADON (ID_sanPham, ID_hoaDon, soLuong, donGia, thanhTien, ID
 (50, 100, 2, 2000000, 4000000, NULL);
 
 
--- Kết thúc mở rộng mock data. Các hóa đơn mới bao phủ đủ trạng thái 0-3; chỉ trạng thái 3 có ngày giao.
+-- Kết thúc dữ liệu hóa đơn hiện có. Phần dưới bổ sung doanh thu theo sản phẩm cho năm 2025.
+
+
+-- Bổ sung chi tiết cụ thể cho 12 hóa đơn hoàn thành trong năm 2025.
+-- Mỗi quý có 10 sản phẩm khác nhau, đủ dữ liệu để hiển thị Top 10 và biểu đồ Top 5.
+INSERT INTO CHITIETHOADON (ID_sanPham, ID_hoaDon, soLuong, donGia, thanhTien, ID_maCTKM) VALUES
+(1, 35, 3, 5000000, 15000000, NULL),
+(2, 35, 1, 12000000, 12000000, NULL),
+(3, 35, 2, 7500000, 15000000, NULL),
+(4, 35, 3, 2750000, 8250000, NULL),
+(4, 39, 1, 2750000, 2750000, NULL),
+(5, 39, 2, 3125000, 6250000, NULL),
+(6, 39, 3, 3500000, 10500000, NULL),
+(7, 39, 1, 3875000, 3875000, NULL),
+(7, 43, 2, 3875000, 7750000, NULL),
+(8, 43, 3, 4250000, 12750000, NULL),
+(9, 43, 1, 4625000, 4625000, NULL),
+(10, 43, 2, 5000000, 10000000, NULL),
+(1, 47, 1, 5000000, 5000000, NULL),
+(2, 47, 2, 12000000, 24000000, NULL),
+(3, 47, 3, 7500000, 22500000, NULL),
+(4, 47, 1, 2750000, 2750000, NULL),
+(4, 51, 2, 2750000, 5500000, NULL),
+(5, 51, 3, 3125000, 9375000, NULL),
+(6, 51, 1, 3500000, 3500000, NULL),
+(7, 51, 2, 3875000, 7750000, NULL),
+(7, 55, 3, 3875000, 11625000, NULL),
+(8, 55, 1, 4250000, 4250000, NULL),
+(9, 55, 2, 4625000, 9250000, NULL),
+(10, 55, 3, 5000000, 15000000, NULL),
+(1, 59, 2, 5000000, 10000000, NULL),
+(2, 59, 3, 12000000, 36000000, NULL),
+(3, 59, 1, 7500000, 7500000, NULL),
+(4, 59, 2, 2750000, 5500000, NULL),
+(4, 63, 3, 2750000, 8250000, NULL),
+(5, 63, 1, 3125000, 3125000, NULL),
+(6, 63, 2, 3500000, 7000000, NULL),
+(7, 63, 3, 3875000, 11625000, NULL),
+(7, 67, 1, 3875000, 3875000, NULL),
+(8, 67, 2, 4250000, 8500000, NULL),
+(9, 67, 3, 4625000, 13875000, NULL),
+(10, 67, 1, 5000000, 5000000, NULL),
+(1, 71, 3, 5000000, 15000000, NULL),
+(2, 71, 1, 12000000, 12000000, NULL),
+(3, 71, 2, 7500000, 15000000, NULL),
+(4, 71, 3, 2750000, 8250000, NULL),
+(4, 75, 1, 2750000, 2750000, NULL),
+(5, 75, 2, 3125000, 6250000, NULL),
+(6, 75, 3, 3500000, 10500000, NULL),
+(7, 75, 1, 3875000, 3875000, NULL),
+(7, 79, 2, 3875000, 7750000, NULL),
+(8, 79, 3, 4250000, 12750000, NULL),
+(9, 79, 1, 4625000, 4625000, NULL),
+(10, 79, 2, 5000000, 10000000, NULL);
+
+UPDATE HOADON hd
+JOIN (
+    SELECT ID_hoaDon, SUM(thanhTien) AS tongChiTiet
+    FROM CHITIETHOADON
+    WHERE ID_hoaDon IN (35, 39, 43, 47, 51, 55, 59, 63, 67, 71, 75, 79)
+    GROUP BY ID_hoaDon
+) ct ON ct.ID_hoaDon = hd.ID_hoaDon
+SET hd.tongTien = ct.tongChiTiet,
+    hd.thanhTien = ct.tongChiTiet;

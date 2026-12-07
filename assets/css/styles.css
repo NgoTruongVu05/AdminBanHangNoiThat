@@ -1479,39 +1479,6 @@ body,
     background: #f7f1e9
 }
 
-.product-financial-table {
-    min-width: 0;
-    table-layout: fixed
-}
-
-.product-financial-table th:first-child,
-.product-financial-table td:first-child {
-    width: 28%
-}
-
-.product-financial-table th:nth-child(n+2),
-.product-financial-table td:nth-child(n+2) {
-    width: 14.4%;
-    padding-left: 8px;
-    padding-right: 8px
-}
-
-.statistics-panel.product-financial-card > .table-wrap {
-    overflow: hidden
-}
-
-.statistics-panel.product-financial-card .product-financial-table {
-    width: 100%;
-    min-width: 0;
-    table-layout: fixed
-}
-
-.statistics-panel.product-financial-card .product-financial-table th,
-.statistics-panel.product-financial-card .product-financial-table td {
-    white-space: normal;
-    overflow-wrap: anywhere
-}
-
 .product-chart-select {
     border: 0;
     padding: 2px 4px;
@@ -1537,22 +1504,234 @@ body,
     margin-top: 0
 }
 
-.product-financial-card {
+.customer-financial-card {
     margin-top: 0
 }
 
-.top-products-card {
-    margin-top: 0
+.product-revenue-report {
+    margin: 20px 0;
 }
 
-.top-products-note {
-    margin: 12px 0 0;
+.product-report-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 20px;
+    margin-bottom: 18px;
+}
+
+.product-report-heading p {
+    margin: 5px 0 0;
     color: var(--muted);
     font-size: 11px;
 }
 
-.customer-financial-card {
-    margin-top: 0
+.product-report-filters {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.product-report-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 20px;
+}
+
+.product-report-table,
+.product-report-chart {
+    min-width: 0;
+}
+
+.product-report-table .card-head,
+.product-report-chart .card-head {
+    margin-bottom: 12px;
+}
+
+.product-report-table .card-head h3,
+.product-report-chart .card-head h3 {
+    margin: 0;
+    color: #092044;
+    font-size: 13px;
+}
+
+.product-report-table .card-head p,
+.product-report-chart .card-head p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.product-report-table .table-wrap {
+    max-width: 100%;
+    max-height: none;
+    overflow: hidden;
+}
+
+.product-revenue-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+}
+
+.product-revenue-table th:first-child,
+.product-revenue-table td:first-child {
+    width: 27%;
+    text-align: left;
+}
+
+.product-revenue-table th {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.product-revenue-table th:nth-child(n+2),
+.product-revenue-table td:nth-child(n+2) {
+    width: 14.6%;
+}
+
+.product-revenue-table th,
+.product-revenue-table td {
+    padding: 8px 5px;
+    font-size: 9px;
+}
+
+.product-revenue-table .money {
+    font-size: 9px;
+}
+
+.product-report-note {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.product-quarter-chart {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.product-quarter {
+    min-width: 0;
+    text-align: center;
+}
+
+.product-quarter-bars {
+    display: flex;
+    height: 220px;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 5px 0;
+    border-bottom: 1px solid #cbd7e8;
+    background: repeating-linear-gradient(
+        to top,
+        transparent 0,
+        transparent calc(25% - 1px),
+        #dfe6f2 calc(25% - 1px),
+        #dfe6f2 25%
+    );
+}
+
+.product-quarter-bar {
+    flex: 1 1 0;
+    max-width: 30px;
+    min-width: 7px;
+    height: var(--bar-height);
+    border-radius: 3px 3px 0 0;
+    background: #285eae;
+}
+
+.product-quarter-bar:nth-child(2),
+.product-quarter-legend li:nth-child(2) .product-legend-swatch {
+    background: #16877d;
+}
+
+.product-quarter-bar:nth-child(3),
+.product-quarter-legend li:nth-child(3) .product-legend-swatch {
+    background: #7952a8;
+}
+
+.product-quarter-bar:nth-child(4),
+.product-quarter-legend li:nth-child(4) .product-legend-swatch {
+    background: #b36a13;
+}
+
+.product-quarter-bar:nth-child(5),
+.product-quarter-legend li:nth-child(5) .product-legend-swatch {
+    background: #ad4d70;
+}
+
+.product-quarter-label {
+    display: block;
+    margin: 8px 0 6px;
+    color: #092044;
+    font-size: 10px;
+}
+
+.product-quarter-legend {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.product-quarter-legend li {
+    display: flex;
+    align-items: start;
+    gap: 5px;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1.3;
+}
+
+.product-quarter-legend li:first-child .product-legend-swatch {
+    background: #285eae;
+}
+
+.product-legend-swatch {
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    margin-top: 2px;
+    border-radius: 2px;
+}
+
+.product-quarter-legend li span:last-child {
+    overflow-wrap: anywhere;
+}
+
+.product-quarter-legend .product-quarter-empty {
+    justify-content: center;
+    color: var(--muted);
+}
+
+@media (max-width: 1100px) {
+    .product-report-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .product-report-table .table-wrap {
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 650px) {
+    .product-revenue-table th,
+    .product-revenue-table td {
+        padding: 6px 2px;
+        font-size: 8px;
+    }
+
+    .product-revenue-table .money {
+        font-size: 8px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }
 
 .statistics-card {
@@ -4859,9 +5038,33 @@ a.backend-modal-close:active {
         display: table-row-group;
     }
 
-    .top-products-note {
-        color: #4c5968 !important;
-        font-size: 7.5pt !important;
+    .product-revenue-report {
+        overflow: visible !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+    }
+
+    .product-report-grid {
+        display: block !important;
+        overflow: visible !important;
+    }
+
+    .product-report-table {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .product-report-chart {
+        margin-top: 0 !important;
+        padding-top: 10mm !important;
+        break-before: page;
+        page-break-before: always;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .product-quarter-bars {
+        height: 150px !important;
     }
 
     a {
