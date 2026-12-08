@@ -172,24 +172,43 @@ function loadDashboardPage(PDO $pdo)
         throw $exception;
     }
 
+    $customerPeriod = ($_GET['customer_period'] ?? '') === 'quarter' ? 'quarter' : 'year';
+    $customerYears = array_reverse($dashboard['invoiceYears']) ?: [(int) date('Y')];
+    $customerYear = filter_var($_GET['customer_year'] ?? $customerYears[0], FILTER_VALIDATE_INT);
+    if (!in_array($customerYear, $customerYears, true)) {
+        $customerYear = $customerYears[0];
+    }
+    $customerAmounts = array_fill_keys(
+        $customerPeriod === 'quarter' ? range(1, 4) : $dashboard['invoiceYears'],
+        0
+    );
+
     $customerMap = [];
     foreach ($dashboard['customers'] as $customer) {
         $customerMap[(string) $customer['id']] = [
             'name' => $customer['name'] ?: 'Chưa xác định',
-            'amounts' => array_fill_keys($dashboard['invoiceYears'], 0),
+            'amounts' => $customerAmounts,
         ];
     }
     foreach ($dashboard['financialOrders'] as $order) {
         $year = (int) substr($order['ngayDat'], 0, 4);
+        $periodKey = $year;
+        if ($customerPeriod === 'quarter') {
+            $month = (int) substr($order['ngayDat'], 5, 2);
+            if ($year !== $customerYear || $month < 1 || $month > 12) {
+                continue;
+            }
+            $periodKey = intdiv($month - 1, 3) + 1;
+        }
         $customerId = (string) ($order['ID_khachHang'] ?? '');
         if (!isset($customerMap[$customerId])) {
             $customerMap[$customerId] = [
                 'name' => 'Chưa xác định',
-                'amounts' => array_fill_keys($dashboard['invoiceYears'], 0),
+                'amounts' => $customerAmounts,
             ];
         }
-        $customerMap[$customerId]['amounts'][$year] =
-            ($customerMap[$customerId]['amounts'][$year] ?? 0) + (float) $order['tongTien'];
+        $customerMap[$customerId]['amounts'][$periodKey] =
+            ($customerMap[$customerId]['amounts'][$periodKey] ?? 0) + (float) $order['tongTien'];
     }
     $customerRows = [];
     foreach ($customerMap as $customer) {
@@ -217,6 +236,9 @@ function loadDashboardPage(PDO $pdo)
         'employeeYear' => (int) $employeeYear,
         'employeeQuarter' => (int) $employeeQuarter,
         'employeeRows' => $employeeRows,
+        'customerPeriod' => $customerPeriod,
+        'customerYears' => $customerYears,
+        'customerYear' => $customerYear,
         'customerRows' => $customerRows,
     ];
 }

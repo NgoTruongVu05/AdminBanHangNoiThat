@@ -29,17 +29,25 @@ $employeePeriod = $employeePeriod ?? 'quarter';
 $employeeYear = isset($employeeYear) ? (int) $employeeYear : (int) date('Y');
 $employeeQuarter = isset($employeeQuarter) ? (int) $employeeQuarter : 1;
 $employeeRows = $employeeRows ?? [];
+$customerPeriod = $customerPeriod ?? 'year';
+$customerYears = $customerYears ?? [(int) date('Y')];
+$customerYear = $customerYear ?? $customerYears[0];
 $customerRows = $customerRows ?? [];
-$preserveDashboardFilters = static function (array $excluded) {
-    $filterNames = [
-        'top_limit', 'product_year',
-        'financial_period', 'financial_from', 'financial_to', 'financial_month',
-        'financial_year', 'financial_quarter', 'employee_period', 'employee_year',
-        'employee_quarter',
-    ];
-    foreach ($filterNames as $name) {
-        $value = $_GET[$name] ?? null;
-        if (in_array($name, $excluded, true) || !is_scalar($value)) {
+$dashboardFilters = [];
+foreach ([
+    'top_limit', 'product_year', 'year',
+    'financial_period', 'financial_from', 'financial_to', 'financial_month',
+    'financial_year', 'financial_quarter', 'employee_period', 'employee_year',
+    'employee_quarter', 'customer_period', 'customer_year', 'customer_page',
+] as $name) {
+    $value = $_GET[$name] ?? null;
+    if (is_scalar($value)) {
+        $dashboardFilters[$name] = $value;
+    }
+}
+$preserveDashboardFilters = static function (array $excluded) use ($dashboardFilters) {
+    foreach ($dashboardFilters as $name => $value) {
+        if (in_array($name, $excluded, true)) {
             continue;
         }
         echo '<input type="hidden" name="' . appEscape($name) . '" value="' . appEscape((string) $value) . '">';
@@ -51,7 +59,6 @@ $dashboardMoney = static function ($amount) {
 $profitMargin = $dashboard['revenue'] > 0
     ? ($dashboard['profit'] / $dashboard['revenue']) * 100
     : 0;
-$displayYears = array_reverse($dashboard['invoiceYears']);
 $quarterlyTopProducts = [];
 $maxQuarterlyProductRevenue = 0;
 for ($quarter = 1; $quarter <= 4; $quarter++) {
@@ -86,16 +93,38 @@ foreach ($employeeRows as $employee) {
         }
     }
 }
-$customerYearTotals = array_fill_keys($displayYears, 0);
+$customerColumns = [];
+if ($customerPeriod === 'quarter') {
+    foreach (range(1, 4) as $quarter) {
+        $customerColumns[$quarter] = 'Quý ' . $quarter;
+    }
+} else {
+    foreach (array_reverse($dashboard['invoiceYears']) as $year) {
+        $customerColumns[$year] = (string) $year;
+    }
+}
+$customerPeriodTotals = array_fill_keys(array_keys($customerColumns), 0);
 $customerRevenue = 0;
 foreach ($customerRows as $customer) {
     $customerRevenue += $customer['total'];
-    foreach ($customer['amounts'] as $year => $amount) {
-        if (isset($customerYearTotals[$year])) {
-            $customerYearTotals[$year] += $amount;
-        }
+    foreach ($customerColumns as $periodKey => $label) {
+        $customerPeriodTotals[$periodKey] += $customer['amounts'][$periodKey] ?? 0;
     }
 }
+$customersPerPage = 10;
+$customerCount = count($customerRows);
+$customerPageCount = max(1, (int) ceil($customerCount / $customersPerPage));
+$requestedCustomerPage = filter_var($_GET['customer_page'] ?? 1, FILTER_VALIDATE_INT);
+$customerPage = min($customerPageCount, max(1, (int) $requestedCustomerPage));
+$customerPageStart = ($customerPage - 1) * $customersPerPage;
+$customerPageEnd = min($customerCount, $customerPageStart + $customersPerPage);
+$customerVisibleRows = max(1, $customerPageEnd - $customerPageStart);
+$customerPageUrl = static function (int $page) use ($dashboardFilters) {
+    return 'index.php?' . http_build_query(array_merge(
+        $dashboardFilters,
+        ['page' => 'dashboard', 'customer_page' => $page]
+    )) . '#customer-financial-report';
+};
 $employeeHeading = $employeePeriod === 'quarter'
     ? 'Quý ' . $employeeQuarter . '/' . $employeeYear
     : 'Năm ' . $employeeYear;
@@ -401,30 +430,92 @@ $employeeHeading = $employeePeriod === 'quarter'
         </div>
     </section>
 
-    <section class="statistics-panel customer-financial-card">
+    <section class="statistics-panel customer-financial-card" id="customer-financial-report">
         <div class="card-head">
             <div>
                 <h2>Thống kê tiền hóa đơn theo khách hàng</h2>
-                <p>Hóa đơn đã hoàn thành qua tất cả các năm</p>
+                <p><?= $customerPeriod === 'quarter'
+                    ? 'Hóa đơn đã hoàn thành trong năm ' . (int) $customerYear
+                    : 'Hóa đơn đã hoàn thành qua tất cả các năm' ?></p>
             </div>
         </div>
+        <form class="financial-filters" method="get" action="index.php">
+            <input type="hidden" name="page" value="dashboard">
+            <?php $preserveDashboardFilters(['customer_period', 'customer_year', 'customer_page']); ?>
+            <label>Kiểu thống kê
+                <select name="customer_period">
+                    <option value="year"<?= $customerPeriod === 'year' ? ' selected' : '' ?>>Theo năm</option>
+                    <option value="quarter"<?= $customerPeriod === 'quarter' ? ' selected' : '' ?>>Theo quý</option>
+                </select>
+            </label>
+            <?php if ($customerPeriod === 'quarter'): ?>
+                <label>Năm
+                    <select name="customer_year">
+                        <?php foreach ($customerYears as $year): ?>
+                            <option value="<?= (int) $year ?>"<?= $customerYear === (int) $year ? ' selected' : '' ?>><?= (int) $year ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            <?php else: ?>
+                <input type="hidden" name="customer_year" value="<?= (int) $customerYear ?>">
+            <?php endif; ?>
+            <noscript><button type="submit" class="btn">Áp dụng</button></noscript>
+        </form>
         <div class="table-wrap">
             <table class="data-table financial-table">
-                <thead><tr><th>Khách hàng</th><?php foreach ($displayYears as $year): ?><th><?= (int) $year ?></th><?php endforeach; ?><th>Tổng cộng</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Khách hàng</th>
+                        <?php foreach ($customerColumns as $label): ?>
+                            <th><?= appEscape($label) ?></th>
+                        <?php endforeach; ?>
+                        <th>Tổng cộng</th>
+                    </tr>
+                </thead>
                 <tbody>
-                    <?php if (!$customerRows): ?><tr><td colspan="<?= count($displayYears) + 2 ?>" class="backend-empty">Chưa có hóa đơn hoàn thành.</td></tr><?php endif; ?>
-                    <?php foreach ($customerRows as $customer): ?>
-                        <tr>
+                    <?php if (!$customerRows): ?>
+                        <tr><td colspan="<?= count($customerColumns) + 2 ?>" class="backend-empty">Chưa có hóa đơn hoàn thành<?= $customerPeriod === 'quarter' ? ' trong năm này' : '' ?>.</td></tr>
+                    <?php endif; ?>
+                    <?php foreach ($customerRows as $index => $customer): ?>
+                        <tr<?= $index < $customerPageStart || $index >= $customerPageEnd ? ' class="customer-print-row"' : '' ?>>
                             <td><b><?= appEscape($customer['name']) ?></b></td>
-                            <?php foreach ($displayYears as $year): ?><td class="money"><?= $dashboardMoney($customer['amounts'][$year] ?? 0) ?></td><?php endforeach; ?>
+                            <?php foreach ($customerColumns as $periodKey => $label): ?>
+                                <td class="money"><?= $dashboardMoney($customer['amounts'][$periodKey] ?? 0) ?></td>
+                            <?php endforeach; ?>
                             <td class="money"><b><?= $dashboardMoney($customer['total']) ?></b></td>
                         </tr>
                     <?php endforeach; ?>
+                    <?php for ($row = $customerVisibleRows; $row < $customersPerPage; $row++): ?>
+                        <tr class="customer-placeholder-row" aria-hidden="true">
+                            <td colspan="<?= count($customerColumns) + 2 ?>"></td>
+                        </tr>
+                    <?php endfor; ?>
                 </tbody>
-                <?php if ($customerRows): ?>
-                    <tfoot><tr><th>TỔNG CỘNG</th><?php foreach ($displayYears as $year): ?><th class="money"><?= $dashboardMoney($customerYearTotals[$year]) ?></th><?php endforeach; ?><th class="money"><?= $dashboardMoney($customerRevenue) ?></th></tr></tfoot>
-                <?php endif; ?>
+                <tfoot>
+                    <tr>
+                        <th>TỔNG CỘNG</th>
+                        <?php foreach ($customerPeriodTotals as $amount): ?>
+                            <th class="money"><?= $dashboardMoney($amount) ?></th>
+                        <?php endforeach; ?>
+                        <th class="money"><?= $dashboardMoney($customerRevenue) ?></th>
+                    </tr>
+                </tfoot>
             </table>
         </div>
+        <?php if ($customerPageCount > 1): ?>
+            <nav class="customer-pagination" aria-label="Phân trang thống kê khách hàng">
+                <?php if ($customerPage > 1): ?>
+                    <a class="btn alt" href="<?= appEscape($customerPageUrl($customerPage - 1)) ?>">Trang trước</a>
+                <?php else: ?>
+                    <button class="btn alt" type="button" disabled>Trang trước</button>
+                <?php endif; ?>
+                <span>Trang <?= $customerPage ?> / <?= $customerPageCount ?></span>
+                <?php if ($customerPage < $customerPageCount): ?>
+                    <a class="btn alt" href="<?= appEscape($customerPageUrl($customerPage + 1)) ?>">Trang sau</a>
+                <?php else: ?>
+                    <button class="btn alt" type="button" disabled>Trang sau</button>
+                <?php endif; ?>
+            </nav>
+        <?php endif; ?>
     </section>
 </section>

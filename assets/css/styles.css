@@ -1817,6 +1817,47 @@ body,
     border-top: 2px solid var(--line)
 }
 
+.customer-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.customer-pagination a {
+    text-decoration: none;
+}
+
+.customer-pagination button:disabled {
+    opacity: .45;
+    pointer-events: none;
+}
+
+@media screen {
+    .customer-financial-card .customer-print-row {
+        display: none;
+    }
+
+    .customer-financial-card .financial-table tbody td {
+        height: 42px;
+        padding-block: 0;
+        line-height: 16px;
+        white-space: nowrap;
+    }
+
+    .customer-financial-card .financial-table .backend-empty {
+        padding-block: 0 !important;
+    }
+
+    .customer-financial-card .customer-placeholder-row:hover {
+        background: transparent;
+    }
+}
+
 .positive {
     color: #26734d
 }
@@ -4934,6 +4975,8 @@ a.backend-modal-close:active {
     .topbar,
     .page-title,
     .financial-filters,
+    .customer-pagination,
+    .customer-placeholder-row,
     .dashboard-pdf-export {
         display: none !important;
     }
