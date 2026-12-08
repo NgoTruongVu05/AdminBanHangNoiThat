@@ -91,7 +91,7 @@ class OrderModel
             $sql .= " AND NOT $hasPromotion";
         }
 
-        $sql .= ' ORDER BY hd.ID_hoaDon ASC';
+        $sql .= ' ORDER BY hd.ID_hoaDon DESC';
         $statement = $this->pdo->prepare($sql);
         $statement->execute($parameters);
 
