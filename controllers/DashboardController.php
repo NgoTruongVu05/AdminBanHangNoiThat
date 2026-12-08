@@ -69,9 +69,9 @@ function loadDashboardPage(PDO $pdo)
     $defaultTo = date('Y') >= $latestYear ? date('Y-m-d') : $latestDate;
     $defaultFrom = sprintf('%04d-01-01', $latestYear);
 
-    $financialPeriod = $_GET['financial_period'] ?? 'range';
+    $financialPeriod = $_GET['financial_period'] ?? 'year';
     if (!in_array($financialPeriod, ['range', 'month', 'quarter', 'year', 'all-years'], true)) {
-        $financialPeriod = 'range';
+        $financialPeriod = 'year';
     }
     $financialFrom = dashboardValidDate($_GET['financial_from'] ?? '') ?: $defaultFrom;
     $financialTo = dashboardValidDate($_GET['financial_to'] ?? '') ?: $defaultTo;

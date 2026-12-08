@@ -461,8 +461,8 @@ $employeeHeading = $employeePeriod === 'quarter'
             <?php $preserveDashboardFilters(['customer_period', 'customer_year', 'customer_page']); ?>
             <label>Kiểu thống kê
                 <select name="customer_period">
-                    <option value="year"<?= $customerPeriod === 'year' ? ' selected' : '' ?>>Theo năm</option>
-                    <option value="quarter"<?= $customerPeriod === 'quarter' ? ' selected' : '' ?>>Theo quý</option>
+                    <option value="year"<?= $customerPeriod === 'year' ? ' selected' : '' ?>>Theo các năm</option>
+                    <option value="quarter"<?= $customerPeriod === 'quarter' ? ' selected' : '' ?>>Theo năm</option>
                 </select>
             </label>
             <?php if ($customerPeriod === 'quarter'): ?>
