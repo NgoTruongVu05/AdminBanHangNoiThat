@@ -16,7 +16,6 @@ class DashboardModel
             $end= $start+2;
             $query = '
                 select nv.hoTen as name,
-                COUNT(hd.ID_hoaDon) as count,
                 COALESCE(sum(hd.thanhTien),0) as total
                 from NHANVIEN as nv
                 LEFT JOIN HOADON as hd on hd.CCCD_nhanVien = nv.CCCD
@@ -27,11 +26,10 @@ class DashboardModel
             ';
             $stmt = $this->pdo->prepare($query);
             $stmt->execute(['year' => $year, 'start' => $start, 'end' => $end]);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return $stmt->fetchAll();
         } else if ($period == 'year'){
             $query = '
                 select nv.hoTen as name,
-                    count(hd.ID_hoaDon) as count,
                     Coalesce(sum(CASE WHEN month(hd.ngayDat) between 1 and 3 then hd.thanhTien else 0 end ),0) as quarter1,
                     Coalesce(sum(CASE WHEN month(hd.ngayDat) between 4 and 6 then hd.thanhTien else 0 end ),0) as quarter2,
                     Coalesce(sum(CASE WHEN month(hd.ngayDat) between 7 and 9 then hd.thanhTien else 0 end ),0) as quarter3,
@@ -45,7 +43,7 @@ class DashboardModel
             ';
             $stmt = $this->pdo->prepare($query);
             $stmt->execute(['year' => $year]);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return $stmt->fetchAll();
         }
     }
 

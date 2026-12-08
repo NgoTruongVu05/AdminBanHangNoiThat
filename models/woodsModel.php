@@ -6,16 +6,13 @@ function getAllWoods() {
 
     $sql = "
         SELECT
-            lg.ID_maGo,
-            lg.tenGo,
-            lg.trangThai,
-            lg.isDeleted,
+            lg.*,
             COUNT(sp.ID_sanPham) AS soLuongSanPham
         FROM loaigo AS lg
-        LEFT JOIN sanpham AS sp
+        JOIN sanpham AS sp
             ON sp.ID_maGo = lg.ID_maGo
-        GROUP BY lg.ID_maGo, lg.tenGo, lg.trangThai, lg.isDeleted
-        ORDER BY lg.ID_maGo DESC
+        GROUP BY lg.ID_maGo
+        ORDER BY lg.ID_maGo ASC
     ";
 
     return $pdo->query($sql)->fetchAll();

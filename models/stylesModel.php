@@ -6,26 +6,11 @@ function getAllStyles() {
 
     $sql = "
         SELECT
-            kd.ID_kieuDang,
-            kd.ID_loaiSP,
-            kd.tenKieuDang,
-            kd.trangThai,
-            kd.isDeleted,
-            lsp.tenLoai,
-            COUNT(sp.ID_sanPham) AS soLuongSanPham
-        FROM kieudang AS kd
-        INNER JOIN loaisp AS lsp
-            ON lsp.ID_loaiSP = kd.ID_loaiSP
-        LEFT JOIN sanpham AS sp
-            ON sp.ID_kieuDang = kd.ID_kieuDang
-        GROUP BY
-            kd.ID_kieuDang,
-            kd.ID_loaiSP,
-            kd.tenKieuDang,
-            kd.trangThai,
-            kd.isDeleted,
+            kd.*,
             lsp.tenLoai
-        ORDER BY kd.ID_kieuDang DESC
+        FROM kieudang AS kd
+        JOIN loaisp AS lsp ON lsp.ID_loaiSP = kd.ID_loaiSP
+        ORDER BY kd.ID_kieuDang ASC
     ";
 
     return $pdo->query($sql)->fetchAll();

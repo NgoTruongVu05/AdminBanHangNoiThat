@@ -7,18 +7,17 @@ function getAllProducts() {
     $sql = "
         SELECT
             sp.*,
-            kd.ID_loaiSP,
             kd.tenKieuDang,
             lsp.tenLoai,
             lg.tenGo
         FROM sanpham AS sp
-        LEFT JOIN kieudang AS kd
+        JOIN kieudang AS kd
             ON kd.ID_kieuDang = sp.ID_kieuDang
-        LEFT JOIN loaisp AS lsp
+        JOIN loaisp AS lsp
             ON lsp.ID_loaiSP = kd.ID_loaiSP
-        LEFT JOIN loaigo AS lg
+        JOIN loaigo AS lg
             ON lg.ID_maGo = sp.ID_maGo
-        ORDER BY sp.ID_sanPham DESC
+        ORDER BY sp.ID_sanPham ASC
     ";
 
     return $pdo->query($sql)->fetchAll();

@@ -59,13 +59,33 @@ $profitMargin = $dashboard['revenue'] > 0
     ? ($dashboard['profit'] / $dashboard['revenue']) * 100
     : 0;
 $displayYears = array_reverse($dashboard['invoiceYears']);
+<<<<<<< Updated upstream
 $employeeInvoiceCount = 0;
+=======
+$quarterlyTopProducts = [];
+$maxQuarterlyProductRevenue = 0;
+for ($quarter = 1; $quarter <= 4; $quarter++) {
+    $quarterProducts = array_values(array_filter($dashboard['products'], static function ($product) use ($quarter) {
+        return (float) $product['quarter' . $quarter] > 0;
+    }));
+    usort($quarterProducts, static function ($left, $right) use ($quarter) {
+        $revenueOrder = (float) $right['quarter' . $quarter] <=> (float) $left['quarter' . $quarter];
+        return $revenueOrder !== 0
+            ? $revenueOrder
+            : strcmp((string) $left['tenSanPham'], (string) $right['tenSanPham']);
+    });
+    $quarterlyTopProducts[$quarter] = array_slice($quarterProducts, 0, 5);
+    foreach ($quarterlyTopProducts[$quarter] as $product) {
+        $maxQuarterlyProductRevenue = max(
+            $maxQuarterlyProductRevenue,
+            (float) $product['quarter' . $quarter]
+        );
+    }
+}
+>>>>>>> Stashed changes
 $employeeRevenue = 0;
 $employeeQuarterTotals = [1 => 0, 2 => 0, 3 => 0, 4 => 0];
 foreach ($employeeRows as $employee) {
-    if ($employeePeriod === 'quarter') {
-        $employeeInvoiceCount += $employee['count'];
-    }
     $employeeRevenue += $employee['total'];
     if ($employeePeriod === 'year') {
         for ($quarter = 1; $quarter <= 4; $quarter++) {
@@ -380,14 +400,14 @@ $employeeHeading = $employeePeriod === 'quarter'
                         </tr></tfoot>
                     <?php endif; ?>
                 <?php else: ?>
-                    <thead><tr><th>Nhân viên</th><th>Số hóa đơn</th><th>Tổng tiền hóa đơn</th></tr></thead>
+                    <thead><tr><th>Nhân viên</th><th>Tổng tiền hóa đơn</th></tr></thead>
                     <tbody>
-                        <?php if (!$employeeRows): ?><tr><td colspan="3" class="backend-empty">Chưa có hóa đơn hoàn thành trong kỳ này.</td></tr><?php endif; ?>
+                        <?php if (!$employeeRows): ?><tr><td colspan="2" class="backend-empty">Chưa có hóa đơn hoàn thành trong kỳ này.</td></tr><?php endif; ?>
                         <?php foreach ($employeeRows as $employee): ?>
-                            <tr><td><b><?= appEscape($employee['name']) ?></b></td><td><?= number_format($employee['count']) ?></td><td class="money"><?= $dashboardMoney($employee['total']) ?></td></tr>
+                            <tr><td><b><?= appEscape($employee['name']) ?></b></td><td class="money"><?= $dashboardMoney($employee['total']) ?></td></tr>
                         <?php endforeach; ?>
                     </tbody>
-                    <?php if ($employeeRows): ?><tfoot><tr><th>TỔNG CỘNG</th><th><?= number_format($employeeInvoiceCount) ?></th><th class="money"><?= $dashboardMoney($employeeRevenue) ?></th></tr></tfoot><?php endif; ?>
+                    <?php if ($employeeRows): ?><tfoot><tr><th>TỔNG CỘNG</th><th class="money"><?= $dashboardMoney($employeeRevenue) ?></th></tr></tfoot><?php endif; ?>
                 <?php endif; ?>
             </table>
         </div>
