@@ -75,7 +75,7 @@ $showForm = $promoCanManage && in_array($promoAction, ['create', 'edit_program',
             <h2 id="promotion-list-title">Danh sách chương trình</h2>
             <span><?= count($promoPrograms) ?> chương trình</span>
         </div>
-        <div class="table-wrap master-table-wrap">
+        <div class="table-wrap master-table-wrap" data-master-list="promotions">
             <table class="data-table master-table promo-program-table">
                 <thead><tr><th scope="col">Chương trình</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><?php if ($promoCanManage): ?><th scope="col">Thao tác</th><?php endif; ?></tr></thead>
                 <tbody id="programs-body">
@@ -92,7 +92,7 @@ $showForm = $promoCanManage && in_array($promoAction, ['create', 'edit_program',
                         ?>
                         <tr class="<?= $isSelected ? 'active' : '' ?>">
                             <td>
-                                <a class="promo-program-link" href="<?= appEscape($promoUrl(['selected' => $id]) . '#promotion-detail') ?>"<?= $isSelected ? ' aria-current="true"' : '' ?>><?= $display($program['tenCTKM']) ?></a>
+                                <a class="promo-program-link" data-master-list-select href="<?= appEscape($promoUrl(['selected' => $id]) . '#promotion-detail') ?>"<?= $isSelected ? ' aria-current="true"' : '' ?>><?= $display($program['tenCTKM']) ?></a>
                                 <div class="sub"><?= $display($id) ?> · <?= (int) $program['ruleCount'] ?> ưu đãi<?= $used ? ' · Đã sử dụng' : '' ?></div>
                             </td>
                             <td class="mono promo-period">

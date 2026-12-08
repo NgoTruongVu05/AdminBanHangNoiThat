@@ -1,9 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('programs-body')?.addEventListener('click', event => {
-        if (event.target.closest('a, button, form')) return;
-        event.target.closest('tr')?.querySelector('.promo-program-link')?.click();
-    });
-
     const form = document.getElementById('promotion-form');
     form?.addEventListener('submit', () => {
         form.querySelector('button[type="submit"]').disabled = true;

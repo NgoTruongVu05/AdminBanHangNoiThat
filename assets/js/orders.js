@@ -22,36 +22,6 @@
         });
     }
 
-    const scrollStorageKey = 'orders-list-scroll';
-    const orderListSelector = '.orders-layout .master-table-wrap';
-    try {
-        const savedScroll = JSON.parse(window.sessionStorage.getItem(scrollStorageKey));
-        window.sessionStorage.removeItem(scrollStorageKey);
-        if (savedScroll?.url === window.location.href) {
-            document.querySelector(orderListSelector).scrollTop = savedScroll.top;
-        }
-    } catch {
-        // Storage may be unavailable in the browser.
-    }
-
-    document.addEventListener('click', event => {
-        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey
-            || event.shiftKey || event.altKey || !event.target.closest('#orders-body')) return;
-
-        const link = event.target.closest('.order-select-link');
-        if (link) {
-            if (link.href === window.location.href) return;
-            const list = link.closest(orderListSelector);
-            try {
-                window.sessionStorage.setItem(scrollStorageKey, JSON.stringify({ url: link.href, top: list.scrollTop }));
-            } catch {
-                // The link can still open when storage is unavailable.
-            }
-        } else if (!event.target.closest('a, button, form')) {
-            event.target.closest('tr')?.querySelector('.order-select-link')?.click();
-        }
-    });
-
     const createForm = document.getElementById('order-create-form');
     if (!createForm) return;
 

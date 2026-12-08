@@ -116,7 +116,7 @@ $orderFilterQuery = [
 <section class="master-detail orders-layout" data-sales-results>
     <div class="master-list view-card">
         <div class="list-heading"><h2>Danh sách hóa đơn bán hàng</h2><span aria-live="polite"><?= count($orders) === $orderTotal ? $orderTotal : count($orders) . ' / ' . $orderTotal ?> hóa đơn</span></div>
-        <div class="table-wrap master-table-wrap">
+        <div class="table-wrap master-table-wrap" data-master-list="orders">
             <table class="data-table master-table">
                 <thead>
                     <tr><th>Mã HĐ</th><th>Ngày đặt</th><th>Ngày giao</th><th>Tổng tiền</th><th>Thành tiền</th><th>Trạng thái</th><th>Thao tác</th></tr>
@@ -138,7 +138,7 @@ $orderFilterQuery = [
                         ));
                         ?>
                         <tr class="<?= $selectedOrderId === $orderId ? 'selected-order-row' : '' ?>">
-                            <td><a class="order-select-link" href="<?= appEscape($orderUrl . '#order-detail-panel') ?>"<?= $selectedOrderId === $orderId ? ' aria-current="true"' : '' ?>><?= $orderId ?></a></td>
+                            <td><a class="order-select-link" data-master-list-select href="<?= appEscape($orderUrl . '#order-detail-panel') ?>"<?= $selectedOrderId === $orderId ? ' aria-current="true"' : '' ?>><?= $orderId ?></a></td>
                             <td><?= appEscape($formatOrderDate($order['ngayDat'])) ?></td>
                             <td><?= appEscape($formatOrderDate($order['ngayGiao'])) ?></td>
                             <td class="money"><?= appEscape($formatOrderMoney($order['tongTien'])) ?></td>
