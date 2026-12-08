@@ -454,8 +454,8 @@ INSERT INTO SANPHAM (tenSanPham, donGia, soLuong, ID_kieuDang, ID_maGo, hinhAnh,
 ('Giường ngủ xoan đào 1m8', 7500000, 8, 1, 3, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Giường ngủ 1m8 gỗ xoan đào bền đẹp', 0, 1);
 
 INSERT INTO PHIEUNHAP (ngayNhap, trangThai, tongTien, ID_nhaCungCap) VALUES
-('2026-02-01', 1, 50000000, 1),
-('2026-02-10', 1, 35000000, 2);
+('2026-02-01', 1, 40000000, 1),
+('2026-02-10', 1, 24000000, 2);
 
 INSERT INTO CHITIETPHIEUNHAP (ID_phieuNhap, ID_sanPham, soLuong, donGia, thanhTien) VALUES
 (1, 1, 5, 4000000, 20000000),
@@ -825,16 +825,16 @@ INSERT INTO SANPHAM (tenSanPham, donGia, soLuong, ID_kieuDang, ID_maGo, hinhAnh,
 ('Sofa đơn bọc da công nghiệp Thanh Lịch', 2000000, 27, 11, 2, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Sofa đơn bọc da công nghiệp Thanh Lịch, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1);
 
 INSERT INTO PHIEUNHAP (ngayNhap, trangThai, tongTien, ID_nhaCungCap) VALUES
-('2026-03-03', 0, 11000000, 4),
-('2026-04-04', 1, 14500000, 5),
-('2026-05-05', 0, 3000000, 6),
-('2026-06-06', 0, 6500000, 7),
-('2026-07-07', 1, 10000000, 8),
-('2026-08-08', 0, 13500000, 9),
-('2026-09-09', 0, 2000000, 10),
-('2026-10-10', 1, 5500000, 1),
-('2026-11-11', 0, 9000000, 2),
-('2026-12-12', 0, 12500000, 3);
+('2026-03-03', 0, 3500000, 4),
+('2026-04-04', 1, 4500000, 5),
+('2026-05-05', 0, 5550000, 6),
+('2026-06-06', 0, 6650000, 7),
+('2026-07-07', 1, 7800000, 8),
+('2026-08-08', 0, 9000000, 9),
+('2026-09-09', 0, 10250000, 10),
+('2026-10-10', 1, 11550000, 1),
+('2026-11-11', 0, 12900000, 2),
+('2026-12-12', 0, 1100000, 3);
 
 INSERT INTO CHITIETPHIEUNHAP (ID_phieuNhap, ID_sanPham, soLuong, donGia, thanhTien) VALUES
 (3, 16, 4, 875000, 3500000),
