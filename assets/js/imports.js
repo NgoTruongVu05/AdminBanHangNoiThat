@@ -1,4 +1,14 @@
 document.addEventListener('DOMContentLoaded', function () {
+    var excelFileInput = document.querySelector('.imports-excel-upload input[type="file"]');
+    if (excelFileInput) {
+        var excelFileName = document.querySelector('[data-excel-file-name]');
+        excelFileInput.addEventListener('change', function () {
+            excelFileName.textContent = excelFileInput.files.length
+                ? excelFileInput.files[0].name
+                : 'Chọn tệp .xlsx';
+        });
+    }
+
     var filter = document.querySelector('.inventory-filter');
     if (filter) {
         var searchInput = filter.querySelector('input[name="search"]');

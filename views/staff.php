@@ -59,7 +59,7 @@ $staff = $staff ?? [];
                 <?php endif; ?>
                 <?php foreach ($staff as $employee): ?>
                     <?php
-                    $hasAccount = (int) $employee['soTaiKhoan'] > 0;
+                    $hasAccount = (int) $employee['coTaiKhoan'] === 1;
                     $active = $hasAccount && (int) $employee['trangThai'] === 1;
                     $statusLabel = !$hasAccount ? 'Chưa có tài khoản' : ($active ? 'Đang hoạt động' : 'Bị khóa');
                     $statusClass = !$hasAccount ? 'warn' : ($active ? 'green' : 'locked');

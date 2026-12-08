@@ -3,6 +3,113 @@
 require_once __DIR__ . '/ControllerHelpers.php';
 require_once __DIR__ . '/../models/ImportsModel.php';
 require_once __DIR__ . '/../models/SupplierModel.php';
+require_once __DIR__ . '/../models/XlsxWorkbook.php';
+
+function importsExcelDate($value, $rowNumber)
+{
+    $value = trim((string) $value);
+    if ($value === '') {
+        throw new InvalidArgumentException('Dòng ' . $rowNumber . ': thiếu ngày nhập.');
+    }
+
+    if (is_numeric($value)) {
+        $serial = (float) $value;
+        if ($serial < 1 || $serial > 100000) {
+            throw new InvalidArgumentException('Dòng ' . $rowNumber . ': ngày nhập Excel không hợp lệ.');
+        }
+        $date = (new DateTimeImmutable('1899-12-30'))->modify('+' . (int) floor($serial) . ' days');
+        if ($date < new DateTimeImmutable('2000-01-01')) {
+            throw new InvalidArgumentException('Dòng ' . $rowNumber . ': ngày nhập quá cũ hoặc không hợp lệ. Hãy nhập ngày đầy đủ, ví dụ 2026-12-07.');
+        }
+        return $date->format('Y-m-d');
+    }
+
+    foreach (['!Y-m-d', '!d/m/Y'] as $format) {
+        $date = DateTimeImmutable::createFromFormat($format, $value);
+        if ($date && $date->format(substr($format, 1)) === $value) {
+            if ($date < new DateTimeImmutable('2000-01-01')) {
+                throw new InvalidArgumentException('Dòng ' . $rowNumber . ': ngày nhập quá cũ hoặc không hợp lệ. Hãy nhập ngày đầy đủ, ví dụ 2026-12-07.');
+            }
+            return $date->format('Y-m-d');
+        }
+    }
+
+    throw new InvalidArgumentException('Dòng ' . $rowNumber . ': ngày nhập phải có dạng YYYY-MM-DD hoặc DD/MM/YYYY.');
+}
+
+function importsExcelReceipts(array $rows)
+{
+    if (!$rows) {
+        throw new InvalidArgumentException('Tệp Excel chưa có dòng tiêu đề.');
+    }
+
+    $requiredHeaders = [
+        'Mã nhóm phiếu',
+        'Ngày nhập (YYYY-MM-DD)',
+        'Mã nhà cung cấp',
+        'Mã sản phẩm',
+        'Số lượng',
+        'Đơn giá',
+    ];
+    $headers = array_map(static function ($value) {
+        return trim((string) $value);
+    }, $rows[0]);
+    $columns = [];
+    foreach ($requiredHeaders as $header) {
+        $column = array_search($header, $headers, true);
+        if ($column === false) {
+            throw new InvalidArgumentException('Thiếu cột bắt buộc trong Excel: ' . $header . '. Hãy tải mẫu Excel để nhập đúng định dạng.');
+        }
+        $columns[$header] = $column;
+    }
+
+    $receipts = [];
+    foreach (array_slice($rows, 1, null, true) as $index => $row) {
+        $rowNumber = $index + 1;
+        $values = [];
+        foreach ($columns as $key => $column) {
+            $values[$key] = trim((string) ($row[$column] ?? ''));
+        }
+        if (count(array_filter($values, static function ($value) {
+            return $value !== '';
+        })) === 0) {
+            continue;
+        }
+
+        $group = $values['Mã nhóm phiếu'];
+        if ($group === '') {
+            throw new InvalidArgumentException('Dòng ' . $rowNumber . ': thiếu mã nhóm phiếu.');
+        }
+        $date = importsExcelDate($values['Ngày nhập (YYYY-MM-DD)'], $rowNumber);
+        $supplierId = appPositiveId(preg_replace('/^NCC/i', '', $values['Mã nhà cung cấp']), 'Mã nhà cung cấp ở dòng ' . $rowNumber);
+        $productId = appPositiveId(preg_replace('/^SP/i', '', $values['Mã sản phẩm']), 'Mã sản phẩm ở dòng ' . $rowNumber);
+
+        if (!isset($receipts[$group])) {
+            $receipts[$group] = [
+                'supplier_id' => $supplierId,
+                'date' => $date,
+                'items' => [],
+            ];
+        } elseif ($receipts[$group]['supplier_id'] !== $supplierId || $receipts[$group]['date'] !== $date) {
+            throw new InvalidArgumentException('Dòng ' . $rowNumber . ': các dòng cùng mã nhóm phiếu phải có cùng ngày và nhà cung cấp.');
+        }
+
+        $receipts[$group]['items'][] = [
+            'product_id' => $productId,
+            'quantity' => $values['Số lượng'],
+            'unit_price' => $values['Đơn giá'],
+        ];
+        if (count($receipts) > 100) {
+            throw new InvalidArgumentException('Mỗi lần chỉ được nhập tối đa 100 phiếu.');
+        }
+    }
+
+    if (!$receipts) {
+        throw new InvalidArgumentException('Tệp Excel không có dòng dữ liệu để nhập.');
+    }
+
+    return array_values($receipts);
+}
 
 function handleImportsPage(PDO $pdo)
 {
@@ -18,6 +125,66 @@ function handleImportsPage(PDO $pdo)
     $status = (string) ($_GET['status'] ?? '');
     $form = null;
     $formItems = [];
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && in_array($action, ['export-excel', 'excel-template'], true)) {
+        try {
+            $headers = $action === 'excel-template'
+                ? [
+                    'Mã nhóm phiếu',
+                    'Ngày nhập (YYYY-MM-DD)',
+                    'Mã nhà cung cấp',
+                    'Mã sản phẩm',
+                    'Số lượng',
+                    'Đơn giá',
+                ]
+                : [
+                    'Mã nhóm phiếu',
+                    'Ngày nhập (YYYY-MM-DD)',
+                    'Mã nhà cung cấp',
+                    'Tên nhà cung cấp',
+                    'Mã sản phẩm',
+                    'Tên sản phẩm',
+                    'Số lượng',
+                    'Đơn giá',
+                    'Thành tiền',
+                    'Trạng thái',
+                ];
+            $rows = [];
+            if ($action === 'export-excel') {
+                foreach ($model->getAll($search, $status, $searchBy) as $receiptSummary) {
+                    $receipt = $model->getById((int) $receiptSummary['ID_phieuNhap']);
+                    if (!$receipt) {
+                        continue;
+                    }
+                    foreach ($receipt['items'] as $item) {
+                        $rows[] = [
+                            'PN' . (int) $receipt['ID_phieuNhap'],
+                            (string) $receipt['ngayNhap'],
+                            (int) $receipt['ID_nhaCungCap'],
+                            (string) $receipt['tenNhaCungCap'],
+                            (int) $item['ID_sanPham'],
+                            (string) $item['tenSanPham'],
+                            (int) $item['soLuong'],
+                            (float) $item['donGia'],
+                            (float) $item['thanhTien'],
+                            (int) $receipt['trangThai'] === 1 ? 'Đã hoàn tất' : 'Đang nhập',
+                        ];
+                    }
+                }
+            }
+
+            $filename = $action === 'excel-template'
+                ? 'mau-nhap-kho.xlsx'
+                : 'danh-sach-phieu-nhap-' . date('Ymd-His') . '.xlsx';
+            XlsxWorkbook::sendDownload($filename, $headers, $rows);
+            exit;
+        } catch (RuntimeException $exception) {
+            $error = $exception->getMessage();
+        } catch (PDOException $exception) {
+            error_log('Import Excel export failed: ' . $exception->getMessage());
+            $error = 'Không thể xuất Excel do lỗi cơ sở dữ liệu.';
+        }
+    }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
@@ -66,6 +233,29 @@ function handleImportsPage(PDO $pdo)
             if ($operation === 'approve') {
                 $model->approve(appPositiveId($_POST['id'] ?? null, 'Mã phiếu nhập'));
                 appRedirectWithFlash('imports', 'Đã duyệt phiếu nhập và cập nhật tồn kho.');
+            }
+
+            if ($operation === 'import-excel') {
+                $file = $_FILES['excel_file'] ?? null;
+                if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                    throw new InvalidArgumentException('Vui lòng chọn tệp Excel XLSX hợp lệ để nhập.');
+                }
+                if ((int) ($file['size'] ?? 0) > 10 * 1024 * 1024) {
+                    throw new InvalidArgumentException('Tệp Excel không được vượt quá 10 MB.');
+                }
+                if (strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION)) !== 'xlsx') {
+                    throw new InvalidArgumentException('Chỉ hỗ trợ tệp Excel định dạng .xlsx.');
+                }
+                if (!is_uploaded_file((string) ($file['tmp_name'] ?? ''))) {
+                    throw new InvalidArgumentException('Tệp tải lên không hợp lệ. Vui lòng chọn lại tệp.');
+                }
+
+                $rows = XlsxWorkbook::readFirstSheet($file['tmp_name']);
+                $count = $model->importPendingReceipts(importsExcelReceipts($rows));
+                appRedirectWithFlash(
+                    'imports',
+                    'Đã nhập ' . $count . ' phiếu từ Excel ở trạng thái đang nhập. Tồn kho chưa thay đổi.'
+                );
             }
 
             throw new InvalidArgumentException('Thao tác phiếu nhập không hợp lệ.');

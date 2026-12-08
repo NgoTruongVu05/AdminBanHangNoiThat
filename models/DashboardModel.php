@@ -11,30 +11,38 @@ class DashboardModel
 
     public function getEmployeeInvoiceStatistics($period, $year, $quarter)
     {
-        if ($period === 'quarter') {
-            $startMonth = ($quarter - 1) * 3 + 1;
-            $endMonth = $startMonth + 2;
-            $query = 'SELECT nv.CCCD, nv.hoTen AS name,
-                             COUNT(hd.ID_hoaDon) AS count,
-                             COALESCE(SUM(hd.thanhTien), 0) AS total
-                      FROM HOADON hd
-                      INNER JOIN NHANVIEN nv ON hd.CCCD_nhanVien = nv.CCCD
-                      WHERE hd.trangThai = 3 AND YEAR(hd.ngayDat) = :year
-                            AND MONTH(hd.ngayDat) BETWEEN :startMonth AND :endMonth
-                      GROUP BY nv.CCCD, nv.hoTen
-                      ORDER BY name ASC, count DESC, total DESC';
+        if($period =='quarter'){
+            $start=($quarter-1)*3+1;
+            $end= $start+2;
+            $query = '
+                select nv.hoTen as name,
+                COUNT(hd.ID_hoaDon) as count,
+                COALESCE(sum(hd.thanhTien),0) as total
+                from NHANVIEN as nv
+                LEFT JOIN HOADON as hd on hd.CCCD_nhanVien = nv.CCCD
+                    AND hd.trangThai = 3
+                    AND year(hd.ngayDat) = :year
+                    AND month(hd.ngayDat) between :start and :end
+                group by nv.CCCD, nv.hoTen
+            ';
             $stmt = $this->pdo->prepare($query);
-            $stmt->execute(['year' => $year, 'startMonth' => $startMonth, 'endMonth' => $endMonth]);
+            $stmt->execute(['year' => $year, 'start' => $start, 'end' => $end]);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
-        } else if ($period === 'year') {
-            $query = 'SELECT nv.CCCD, nv.hoTen AS name,
-                             COUNT(hd.ID_hoaDon) AS count,
-                             COALESCE(SUM(hd.thanhTien), 0) AS total
-                      FROM HOADON hd
-                      INNER JOIN NHANVIEN nv ON hd.CCCD_nhanVien = nv.CCCD
-                      WHERE hd.trangThai = 3 AND YEAR(hd.ngayDat) = :year
-                      GROUP BY nv.CCCD, nv.hoTen
-                      ORDER BY name ASC, count DESC, total DESC';
+        } else if ($period == 'year'){
+            $query = '
+                select nv.hoTen as name,
+                    count(hd.ID_hoaDon) as count,
+                    Coalesce(sum(CASE WHEN month(hd.ngayDat) between 1 and 3 then hd.thanhTien else 0 end ),0) as quarter1,
+                    Coalesce(sum(CASE WHEN month(hd.ngayDat) between 4 and 6 then hd.thanhTien else 0 end ),0) as quarter2,
+                    Coalesce(sum(CASE WHEN month(hd.ngayDat) between 7 and 9 then hd.thanhTien else 0 end ),0) as quarter3,
+                    Coalesce(sum(CASE WHEN month(hd.ngayDat) between 10 and 12 then hd.thanhTien else 0 end ),0) as quarter4,
+                    coalesce(sum(hd.thanhTien),0) as total
+                from NHANVIEN as nv
+                LEFT JOIN HOADON as hd on hd.CCCD_nhanVien = nv.CCCD
+                    AND hd.trangThai = 3
+                    AND year(hd.ngayDat) = :year
+                group by nv.CCCD, nv.hoTen
+            ';
             $stmt = $this->pdo->prepare($query);
             $stmt->execute(['year' => $year]);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -57,29 +65,6 @@ class DashboardModel
                   ORDER BY revenue DESC, sp.tenSanPham ASC';
         $statement = $this->pdo->prepare($query);
         $statement->execute(['year' => (int) $year]);
-
-        return $statement->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    public function getTopProductStatistics($from, $to, $limit = 5, $metric = 'quantity')
-    {
-        $limit = in_array($limit, [5, 10], true) ? $limit : 5;
-        $orderBy = $metric === 'revenue'
-            ? 'revenue DESC, quantity DESC, sp.tenSanPham ASC'
-            : 'quantity DESC, revenue DESC, sp.tenSanPham ASC';
-
-        $query = 'SELECT sp.ID_sanPham, sp.tenSanPham,
-                         SUM(ct.soLuong) AS quantity,
-                         SUM(ct.thanhTien) AS revenue
-                  FROM CHITIETHOADON ct
-                  INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
-                  INNER JOIN SANPHAM sp ON sp.ID_sanPham = ct.ID_sanPham
-                  WHERE hd.trangThai = 3 AND hd.ngayDat BETWEEN :from AND :to
-                  GROUP BY sp.ID_sanPham, sp.tenSanPham
-                  ORDER BY ' . $orderBy . '
-                  LIMIT ' . (int) $limit;
-        $statement = $this->pdo->prepare($query);
-        $statement->execute(['from' => $from, 'to' => $to]);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
