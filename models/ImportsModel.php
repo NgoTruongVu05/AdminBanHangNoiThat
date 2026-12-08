@@ -49,7 +49,7 @@ class ImportsModel
             $params['status'] = (int) $status;
         }
 
-        $sql .= ' ORDER BY pn.ngayNhap ASC, pn.ID_phieuNhap ASC';
+        $sql .= ' ORDER BY pn.ID_phieuNhap DESC';
         $statement = $this->pdo->prepare($sql);
         $statement->execute($params);
 
@@ -164,7 +164,9 @@ class ImportsModel
             if (!$receipt || (int) $receipt['trangThai'] !== 0) {
                 throw new DomainException('Chỉ được chỉnh sửa phiếu đang nhập.');
             }
-            $this->assertSupplierActive($supplierId);
+            if ((int) $supplierId !== (int) $receipt['ID_nhaCungCap']) {
+                $this->assertSupplierActive($supplierId);
+            }
             $total = $this->validateItems($items);
 
             $update = $this->pdo->prepare(
@@ -243,7 +245,8 @@ class ImportsModel
     private function lockReceipt($id)
     {
         $statement = $this->pdo->prepare(
-            'SELECT ID_phieuNhap, trangThai FROM PHIEUNHAP WHERE ID_phieuNhap = :id FOR UPDATE'
+            'SELECT ID_phieuNhap, trangThai, ID_nhaCungCap
+             FROM PHIEUNHAP WHERE ID_phieuNhap = :id FOR UPDATE'
         );
         $statement->execute(['id' => $id]);
         $receipt = $statement->fetch();

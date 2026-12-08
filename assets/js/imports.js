@@ -1,4 +1,28 @@
 document.addEventListener('DOMContentLoaded', function () {
+    var importsScrollStorageKey = 'imports-selection-scroll';
+    try {
+        var savedImportsScroll = JSON.parse(window.sessionStorage.getItem(importsScrollStorageKey));
+        window.sessionStorage.removeItem(importsScrollStorageKey);
+        if (savedImportsScroll && savedImportsScroll.url === window.location.href) {
+            window.requestAnimationFrame(function () {
+                window.scrollTo(0, savedImportsScroll.top);
+            });
+        }
+    } catch (error) {
+        // Keep the page usable when browser storage is unavailable.
+    }
+
+    function saveImportsScroll(targetUrl) {
+        try {
+            window.sessionStorage.setItem(importsScrollStorageKey, JSON.stringify({
+                url: new URL(targetUrl, window.location.href).href,
+                top: window.scrollY
+            }));
+        } catch (error) {
+            // Row navigation should still work when browser storage is unavailable.
+        }
+    }
+
     var excelFileInput = document.querySelector('.imports-excel-upload input[type="file"]');
     if (excelFileInput) {
         var excelFileName = document.querySelector('[data-excel-file-name]');
@@ -47,9 +71,17 @@ document.addEventListener('DOMContentLoaded', function () {
     var importsBody = document.getElementById('imports-body');
     if (importsBody) {
         importsBody.addEventListener('click', function (event) {
+            var receiptLink = event.target.closest('a.backend-receipt-link');
+            if (receiptLink) {
+                saveImportsScroll(receiptLink.href);
+                return;
+            }
             if (event.target.closest('a, button, form')) return;
             var row = event.target.closest('tr[data-import-url]');
-            if (row) window.location.href = row.dataset.importUrl;
+            if (row) {
+                saveImportsScroll(row.dataset.importUrl);
+                window.location.href = row.dataset.importUrl;
+            }
         });
 
         importsBody.addEventListener('keydown', function (event) {
@@ -57,6 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
             var row = event.target.closest('tr[data-import-url]');
             if (!row) return;
             event.preventDefault();
+            saveImportsScroll(row.dataset.importUrl);
             window.location.href = row.dataset.importUrl;
         });
     }

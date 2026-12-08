@@ -177,7 +177,7 @@ if ($page === 'dashboard') {
                 <?php endforeach; ?>
             </nav>
         </aside>
-        <main class="main">
+        <main class="main<?= $page === 'imports' ? ' imports-main' : '' ?>">
             <header class="topbar">
                 <div class="crumb"><span>WOODCRAFT</span><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></div>
                 <div class="top-actions">
@@ -191,7 +191,7 @@ if ($page === 'dashboard') {
                     </a>
                 </div>
             </header>
-            <div class="content">
+            <div class="content<?= $page === 'imports' ? ' imports-content' : '' ?>">
                 <div class="page-title"><div><h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1></div></div>
                 <?php if (!empty($catalogFlash)): ?>
                     <div

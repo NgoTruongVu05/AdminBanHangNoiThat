@@ -343,7 +343,9 @@ function handleImportsPage(PDO $pdo)
         'importForm' => $form,
         'importFormItems' => $formItems,
         'importProducts' => $model->getProductOptions(),
-        'importSuppliers' => $supplierModel->getActiveOptions(),
+        'importSuppliers' => $supplierModel->getActiveOptions(
+            $action === 'edit' && $form ? ($form['ID_nhaCungCap'] ?? null) : null
+        ),
         'selectedReceipt' => $selectedReceipt,
         'importError' => $error,
         'importMessage' => appConsumeFlash(),

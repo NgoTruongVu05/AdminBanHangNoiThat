@@ -90,7 +90,7 @@ $statusLabels = [0 => ['Đang nhập', 'warn'], 1 => ['Đã hoàn tất', 'green
                         <option value="">Chọn nhà cung cấp</option>
                         <?php foreach ($importSuppliers as $supplier): ?>
                             <option value="<?= (int) $supplier['ID_nhaCungCap'] ?>"<?= (string) ($importForm['ID_nhaCungCap'] ?? '') === (string) $supplier['ID_nhaCungCap'] ? ' selected' : '' ?>>
-                                <?= appEscape($supplier['tenNhaCungCap']) ?>
+                                <?= appEscape($supplier['tenNhaCungCap']) ?><?= $importAction === 'edit' && (int) $supplier['trangThai'] !== 1 ? ' (Nhà cung cấp đang bị khóa)' : '' ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -153,7 +153,7 @@ $statusLabels = [0 => ['Đang nhập', 'warn'], 1 => ['Đã hoàn tất', 'green
     </div>
 <?php endif; ?>
 
-<section class="master-detail inventory-layout">
+<section class="master-detail inventory-layout imports-layout">
     <div class="master-list view-card">
         <div class="table-wrap master-table-wrap">
             <table class="data-table master-table">
@@ -181,9 +181,9 @@ $statusLabels = [0 => ['Đang nhập', 'warn'], 1 => ['Đã hoàn tất', 'green
                             class="<?= $selectedReceipt && (int) $selectedReceipt['ID_phieuNhap'] === $receiptId ? 'active' : '' ?>"
                             data-import-url="index.php?page=imports&amp;id=<?= $receiptId ?>"
                             tabindex="0"
-                            title="Chọn dòng để xem chi tiết phiếu nhập PN<?= $receiptId ?>">
+                            title="Chọn dòng để xem chi tiết phiếu nhập <?= $receiptId ?>">
                             <td>
-                                <a class="code backend-receipt-link" href="index.php?page=imports&amp;id=<?= $receiptId ?>">PN<?= $receiptId ?></a>
+                                <a class="code backend-receipt-link" href="index.php?page=imports&amp;id=<?= $receiptId ?>"><?= $receiptId ?></a>
                             </td>
                             <td class="backend-supplier-cell">
                                 <a class="backend-receipt-link" href="index.php?page=imports&amp;id=<?= $receiptId ?>">

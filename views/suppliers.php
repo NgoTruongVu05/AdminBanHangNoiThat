@@ -109,7 +109,7 @@ $supplierAddress = static function ($supplier) {
                 <?php foreach ($suppliers as $supplier): ?>
                     <?php $active = (int) $supplier['trangThai'] === 1; ?>
                     <tr>
-                        <td><span class="code">NCC<?= (int) $supplier['ID_nhaCungCap'] ?></span></td>
+                        <td><span class="code"><?= (int) $supplier['ID_nhaCungCap'] ?></span></td>
                         <td><?= appEscape($supplier['tenNhaCungCap']) ?></td>
                         <td>
                             <span class="supplier-address"

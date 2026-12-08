@@ -65,13 +65,19 @@ class SupplierModel
         return $supplier ?: null;
     }
 
-    public function getActiveOptions()
+    public function getActiveOptions($includeId = null)
     {
-        $statement = $this->pdo->query(
-            'SELECT ID_nhaCungCap, tenNhaCungCap FROM NHACUNGCAP
-             WHERE trangThai = 1 ORDER BY tenNhaCungCap'
-        );
+        $sql = 'SELECT ID_nhaCungCap, tenNhaCungCap, trangThai
+                FROM NHACUNGCAP WHERE trangThai = 1';
+        $params = [];
+        if ($includeId !== null) {
+            $sql .= ' OR ID_nhaCungCap = :include_id';
+            $params['include_id'] = $includeId;
+        }
+        $sql .= ' ORDER BY tenNhaCungCap';
 
+        $statement = $this->pdo->prepare($sql);
+        $statement->execute($params);
         return $statement->fetchAll();
     }
 
