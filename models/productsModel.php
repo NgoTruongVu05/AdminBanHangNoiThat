@@ -7,6 +7,7 @@ function getAllProducts() {
     $sql = "
         SELECT
             sp.*,
+            kd.ID_loaiSP,
             kd.tenKieuDang,
             lsp.tenLoai,
             lg.tenGo
