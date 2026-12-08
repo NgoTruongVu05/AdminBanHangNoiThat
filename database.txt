@@ -449,9 +449,9 @@ INSERT INTO DIACHIGIAOHANG (ID_khachHang, tinhThanh, phuongXa, duong, macDinh) V
 (2, 8, 817, '46 Lê Duẩn', 1);
 
 INSERT INTO SANPHAM (tenSanPham, donGia, soLuong, ID_kieuDang, ID_maGo, hinhAnh, moTa, isDeleted, trangThai) VALUES
-('Bàn ăn gỗ sồi 6 ghế', 5000000, 10, 1, 1, 'ban_an_soi.jpg', 'Bàn ăn hiện đại chất liệu gỗ sồi cao cấp', 0, 1),
-('Tủ quần áo óc chó 3 cánh', 12000000, 5, 3, 2, 'tu_quan_ao_oc_cho.jpg', 'Tủ quần áo 3 cánh sang trọng gỗ óc chó', 0, 1),
-('Giường ngủ xoan đào 1m8', 7500000, 8, 1, 3, 'giuong_ngu_xoan_dao.jpg', 'Giường ngủ 1m8 gỗ xoan đào bền đẹp', 0, 1);
+('Bàn ăn gỗ sồi 6 ghế', 5000000, 10, 1, 1, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn ăn hiện đại chất liệu gỗ sồi cao cấp', 0, 1),
+('Tủ quần áo óc chó 3 cánh', 12000000, 5, 3, 2, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ quần áo 3 cánh sang trọng gỗ óc chó', 0, 1),
+('Giường ngủ xoan đào 1m8', 7500000, 8, 1, 3, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Giường ngủ 1m8 gỗ xoan đào bền đẹp', 0, 1);
 
 INSERT INTO PHIEUNHAP (ngayNhap, trangThai, tongTien, ID_nhaCungCap) VALUES
 ('2026-02-01', 1, 50000000, 1),
@@ -776,53 +776,53 @@ INSERT INTO DIACHIGIAOHANG (ID_khachHang, tinhThanh, phuongXa, duong, macDinh) V
 (50, 52, 24013, '86 Cách Mạng Tháng Tám', 1);
 
 INSERT INTO SANPHAM (tenSanPham, donGia, soLuong, ID_kieuDang, ID_maGo, hinhAnh, moTa, isDeleted, trangThai) VALUES
-('Sofa góc L An Nhiên bọc vải kem', 2750000, 12, 4, 4, '04_noithat.jpg', 'Sofa góc L An Nhiên bọc vải kem, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Bàn trà gỗ sồi Mộc Lan', 3125000, 15, 5, 5, '05_noithat.jpg', 'Bàn trà gỗ sồi Mộc Lan, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Kệ tivi treo tường Lam Sơn', 3500000, 18, 6, 6, '06_noithat.jpg', 'Kệ tivi treo tường Lam Sơn, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Tủ giày cánh lật Thanh Xuân', 3875000, 21, 7, 7, '07_noithat.jpg', 'Tủ giày cánh lật Thanh Xuân, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Bàn làm việc gỗ cao su Bình Minh', 4250000, 24, 8, 8, '08_noithat.jpg', 'Bàn làm việc gỗ cao su Bình Minh, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Ghế xoay lưng lưới Hòa Phát', 4625000, 27, 9, 1, '09_noithat.jpg', 'Ghế xoay lưng lưới Hòa Phát, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 0),
-('Bàn ăn xoan đào 6 ghế Gia Đình', 5000000, 30, 10, 2, '10_noithat.jpg', 'Bàn ăn xoan đào 6 ghế Gia Đình, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1),
-('Tủ bếp chữ L màu óc chó Hương Việt', 5375000, 33, 11, 3, '11_noithat.jpg', 'Tủ bếp chữ L màu óc chó Hương Việt, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Giường ngủ gỗ sồi 1m6 Mộc Miên', 5750000, 36, 12, 4, '12_noithat.jpg', 'Giường ngủ gỗ sồi 1m6 Mộc Miên, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Tab đầu giường hai ngăn An Bình', 6125000, 0, 13, 5, '13_noithat.jpg', 'Tab đầu giường hai ngăn An Bình, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Tủ quần áo 4 cánh Hồng Phát', 6500000, 1, 1, 6, '14_noithat.jpg', 'Tủ quần áo 4 cánh Hồng Phát, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Nệm lò xo túi EverDream 1m8', 6875000, 4, 2, 7, '15_noithat.jpg', 'Nệm lò xo túi EverDream 1m8, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Bàn trang điểm gương LED Ngọc Hà', 7250000, 7, 3, 8, '16_noithat.jpg', 'Bàn trang điểm gương LED Ngọc Hà, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Ghế thư giãn mây tự nhiên Hội An', 7625000, 10, 4, 1, '17_noithat.jpg', 'Ghế thư giãn mây tự nhiên Hội An, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Kệ sách 5 tầng Cánh Diều', 8000000, 13, 5, 2, '18_noithat.jpg', 'Kệ sách 5 tầng Cánh Diều, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 0),
-('Tủ hồ sơ văn phòng Đại Thành', 8375000, 16, 6, 3, '19_noithat.jpg', 'Tủ hồ sơ văn phòng Đại Thành, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Bàn họp oval 8 người Thành Công', 8750000, 19, 7, 4, '20_noithat.jpg', 'Bàn họp oval 8 người Thành Công, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1),
-('Ghế ăn bọc nệm Bảo Châu', 9125000, 22, 8, 5, '21_noithat.jpg', 'Ghế ăn bọc nệm Bảo Châu, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Sofa băng 3 chỗ màu xanh rêu An Lạc', 9500000, 25, 9, 6, '22_noithat.jpg', 'Sofa băng 3 chỗ màu xanh rêu An Lạc, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Bàn console gỗ teak Vạn Xuân', 9875000, 28, 10, 7, '23_noithat.jpg', 'Bàn console gỗ teak Vạn Xuân, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Tủ lavabo chống ẩm Hải Đăng', 10250000, 31, 11, 8, '24_noithat.jpg', 'Tủ lavabo chống ẩm Hải Đăng, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Giường tầng trẻ em Mặt Trời', 10625000, 34, 12, 1, '25_noithat.jpg', 'Giường tầng trẻ em Mặt Trời, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Bàn học nâng hạ thông minh Sao Mai', 11000000, 0, 13, 2, '26_noithat.jpg', 'Bàn học nâng hạ thông minh Sao Mai, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Ghế đôn bọc nỉ Mây Hồng', 11375000, 40, 1, 3, '27_noithat.jpg', 'Ghế đôn bọc nỉ Mây Hồng, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 0),
-('Kệ trang trí khung sắt Đông Dương', 11750000, 2, 2, 4, '28_noithat.jpg', 'Kệ trang trí khung sắt Đông Dương, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Tủ rượu cánh kính Minh Châu', 12125000, 5, 3, 5, '29_noithat.jpg', 'Tủ rượu cánh kính Minh Châu, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Bàn bar chân sắt Phố Xưa', 12500000, 8, 4, 6, '30_noithat.jpg', 'Bàn bar chân sắt Phố Xưa, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1),
-('Ghế bành gỗ óc chó Thiên Ý', 12875000, 11, 5, 7, '31_noithat.jpg', 'Ghế bành gỗ óc chó Thiên Ý, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Tủ đầu giường cánh mây An Nhiên', 13250000, 14, 6, 8, '32_noithat.jpg', 'Tủ đầu giường cánh mây An Nhiên, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Bàn ăn tròn gỗ cao su Sum Vầy', 13625000, 17, 7, 1, '33_noithat.jpg', 'Bàn ăn tròn gỗ cao su Sum Vầy, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Kệ góc đa năng Tiện Ích', 14000000, 20, 8, 2, '34_noithat.jpg', 'Kệ góc đa năng Tiện Ích, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Tủ quần áo cửa lùa Minh Tâm', 14375000, 23, 9, 3, '35_noithat.jpg', 'Tủ quần áo cửa lùa Minh Tâm, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Giường bọc nỉ Hoàng Gia 1m8', 14750000, 26, 10, 4, '36_noithat.jpg', 'Giường bọc nỉ Hoàng Gia 1m8, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 0),
-('Bàn làm việc chữ L Trường Sơn', 15125000, 29, 11, 5, '37_noithat.jpg', 'Bàn làm việc chữ L Trường Sơn, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Ghế văn phòng công thái học ErgoPro', 15500000, 32, 12, 6, '38_noithat.jpg', 'Ghế văn phòng công thái học ErgoPro, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Tủ giày kết hợp ghế ngồi Gia Hân', 15875000, 0, 13, 7, '39_noithat.jpg', 'Tủ giày kết hợp ghế ngồi Gia Hân, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Bàn trà nâng hạ Thịnh Vượng', 16250000, 38, 1, 8, '40_noithat.jpg', 'Bàn trà nâng hạ Thịnh Vượng, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1),
-('Sofa bed kéo thành giường Phương Nam', 16625000, 0, 2, 1, '41_noithat.jpg', 'Sofa bed kéo thành giường Phương Nam, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Kệ tivi gỗ công nghiệp Phú Mỹ', 17000000, 3, 3, 2, '42_noithat.jpg', 'Kệ tivi gỗ công nghiệp Phú Mỹ, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Tủ bếp dưới MDF chống ẩm An Cường', 17375000, 6, 4, 3, '43_noithat.jpg', 'Tủ bếp dưới MDF chống ẩm An Cường, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Giường gỗ xoan đào 1m8 Bình An', 17750000, 9, 5, 4, '44_noithat.jpg', 'Giường gỗ xoan đào 1m8 Bình An, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Bàn trang điểm gỗ sồi Diễm My', 18125000, 12, 6, 5, '45_noithat.jpg', 'Bàn trang điểm gỗ sồi Diễm My, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 0),
-('Ghế ăn trẻ em cao chân Mầm Xanh', 18500000, 15, 7, 6, '46_noithat.jpg', 'Ghế ăn trẻ em cao chân Mầm Xanh, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Kệ sách treo tường Thư Viện', 18875000, 18, 8, 7, '47_noithat.jpg', 'Kệ sách treo tường Thư Viện, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Tủ trưng bày khung nhôm kính Ánh Dương', 1250000, 21, 9, 8, '48_noithat.jpg', 'Tủ trưng bày khung nhôm kính Ánh Dương, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Bàn làm việc chân chữ U Việt Nhật', 1625000, 24, 10, 1, '49_noithat.jpg', 'Bàn làm việc chân chữ U Việt Nhật, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
-('Sofa đơn bọc da công nghiệp Thanh Lịch', 2000000, 27, 11, 2, '50_noithat.jpg', 'Sofa đơn bọc da công nghiệp Thanh Lịch, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1);
+('Sofa góc L An Nhiên bọc vải kem', 2750000, 12, 4, 4, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Sofa góc L An Nhiên bọc vải kem, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Bàn trà gỗ sồi Mộc Lan', 3125000, 15, 5, 5, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn trà gỗ sồi Mộc Lan, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Kệ tivi treo tường Lam Sơn', 3500000, 18, 6, 6, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Kệ tivi treo tường Lam Sơn, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Tủ giày cánh lật Thanh Xuân', 3875000, 21, 7, 7, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ giày cánh lật Thanh Xuân, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Bàn làm việc gỗ cao su Bình Minh', 4250000, 24, 8, 8, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn làm việc gỗ cao su Bình Minh, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Ghế xoay lưng lưới Hòa Phát', 4625000, 27, 9, 1, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Ghế xoay lưng lưới Hòa Phát, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 0),
+('Bàn ăn xoan đào 6 ghế Gia Đình', 5000000, 30, 10, 2, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn ăn xoan đào 6 ghế Gia Đình, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1),
+('Tủ bếp chữ L màu óc chó Hương Việt', 5375000, 33, 11, 3, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ bếp chữ L màu óc chó Hương Việt, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Giường ngủ gỗ sồi 1m6 Mộc Miên', 5750000, 36, 12, 4, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Giường ngủ gỗ sồi 1m6 Mộc Miên, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Tab đầu giường hai ngăn An Bình', 6125000, 0, 13, 5, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tab đầu giường hai ngăn An Bình, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Tủ quần áo 4 cánh Hồng Phát', 6500000, 1, 1, 6, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ quần áo 4 cánh Hồng Phát, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Nệm lò xo túi EverDream 1m8', 6875000, 4, 2, 7, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Nệm lò xo túi EverDream 1m8, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Bàn trang điểm gương LED Ngọc Hà', 7250000, 7, 3, 8, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn trang điểm gương LED Ngọc Hà, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Ghế thư giãn mây tự nhiên Hội An', 7625000, 10, 4, 1, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Ghế thư giãn mây tự nhiên Hội An, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Kệ sách 5 tầng Cánh Diều', 8000000, 13, 5, 2, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Kệ sách 5 tầng Cánh Diều, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 0),
+('Tủ hồ sơ văn phòng Đại Thành', 8375000, 16, 6, 3, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ hồ sơ văn phòng Đại Thành, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Bàn họp oval 8 người Thành Công', 8750000, 19, 7, 4, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn họp oval 8 người Thành Công, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1),
+('Ghế ăn bọc nệm Bảo Châu', 9125000, 22, 8, 5, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Ghế ăn bọc nệm Bảo Châu, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Sofa băng 3 chỗ màu xanh rêu An Lạc', 9500000, 25, 9, 6, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Sofa băng 3 chỗ màu xanh rêu An Lạc, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Bàn console gỗ teak Vạn Xuân', 9875000, 28, 10, 7, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn console gỗ teak Vạn Xuân, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Tủ lavabo chống ẩm Hải Đăng', 10250000, 31, 11, 8, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ lavabo chống ẩm Hải Đăng, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Giường tầng trẻ em Mặt Trời', 10625000, 34, 12, 1, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Giường tầng trẻ em Mặt Trời, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Bàn học nâng hạ thông minh Sao Mai', 11000000, 0, 13, 2, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn học nâng hạ thông minh Sao Mai, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Ghế đôn bọc nỉ Mây Hồng', 11375000, 40, 1, 3, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Ghế đôn bọc nỉ Mây Hồng, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 0),
+('Kệ trang trí khung sắt Đông Dương', 11750000, 2, 2, 4, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Kệ trang trí khung sắt Đông Dương, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Tủ rượu cánh kính Minh Châu', 12125000, 5, 3, 5, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ rượu cánh kính Minh Châu, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Bàn bar chân sắt Phố Xưa', 12500000, 8, 4, 6, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn bar chân sắt Phố Xưa, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1),
+('Ghế bành gỗ óc chó Thiên Ý', 12875000, 11, 5, 7, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Ghế bành gỗ óc chó Thiên Ý, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Tủ đầu giường cánh mây An Nhiên', 13250000, 14, 6, 8, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ đầu giường cánh mây An Nhiên, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Bàn ăn tròn gỗ cao su Sum Vầy', 13625000, 17, 7, 1, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn ăn tròn gỗ cao su Sum Vầy, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Kệ góc đa năng Tiện Ích', 14000000, 20, 8, 2, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Kệ góc đa năng Tiện Ích, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Tủ quần áo cửa lùa Minh Tâm', 14375000, 23, 9, 3, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ quần áo cửa lùa Minh Tâm, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Giường bọc nỉ Hoàng Gia 1m8', 14750000, 26, 10, 4, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Giường bọc nỉ Hoàng Gia 1m8, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 0),
+('Bàn làm việc chữ L Trường Sơn', 15125000, 29, 11, 5, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn làm việc chữ L Trường Sơn, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Ghế văn phòng công thái học ErgoPro', 15500000, 32, 12, 6, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Ghế văn phòng công thái học ErgoPro, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Tủ giày kết hợp ghế ngồi Gia Hân', 15875000, 0, 13, 7, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ giày kết hợp ghế ngồi Gia Hân, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Bàn trà nâng hạ Thịnh Vượng', 16250000, 38, 1, 8, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn trà nâng hạ Thịnh Vượng, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1),
+('Sofa bed kéo thành giường Phương Nam', 16625000, 0, 2, 1, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Sofa bed kéo thành giường Phương Nam, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Kệ tivi gỗ công nghiệp Phú Mỹ', 17000000, 3, 3, 2, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Kệ tivi gỗ công nghiệp Phú Mỹ, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Tủ bếp dưới MDF chống ẩm An Cường', 17375000, 6, 4, 3, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ bếp dưới MDF chống ẩm An Cường, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Giường gỗ xoan đào 1m8 Bình An', 17750000, 9, 5, 4, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Giường gỗ xoan đào 1m8 Bình An, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Bàn trang điểm gỗ sồi Diễm My', 18125000, 12, 6, 5, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn trang điểm gỗ sồi Diễm My, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 0),
+('Ghế ăn trẻ em cao chân Mầm Xanh', 18500000, 15, 7, 6, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Ghế ăn trẻ em cao chân Mầm Xanh, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Kệ sách treo tường Thư Viện', 18875000, 18, 8, 7, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Kệ sách treo tường Thư Viện, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Tủ trưng bày khung nhôm kính Ánh Dương', 1250000, 21, 9, 8, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ trưng bày khung nhôm kính Ánh Dương, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Bàn làm việc chân chữ U Việt Nhật', 1625000, 24, 10, 1, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn làm việc chân chữ U Việt Nhật, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
+('Sofa đơn bọc da công nghiệp Thanh Lịch', 2000000, 27, 11, 2, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Sofa đơn bọc da công nghiệp Thanh Lịch, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1);
 
 INSERT INTO PHIEUNHAP (ngayNhap, trangThai, tongTien, ID_nhaCungCap) VALUES
 ('2026-03-03', 0, 11000000, 4),
@@ -1074,9 +1074,7 @@ INSERT INTO CHITIETHOADON (ID_sanPham, ID_hoaDon, soLuong, donGia, thanhTien, ID
 (50, 100, 2, 2000000, 4000000, NULL);
 
 
-<<<<<<< Updated upstream
 -- Kết thúc mở rộng mock data. Các hóa đơn mới bao phủ đủ trạng thái 0-3; chỉ trạng thái 3 có ngày giao.
-=======
 -- Kết thúc dữ liệu hóa đơn hiện có. Phần dưới bổ sung doanh thu theo sản phẩm cho năm 2025.
 
 
@@ -1249,4 +1247,3 @@ DROP TEMPORARY TABLE HOADON_ID_MAP;
 ALTER TABLE HOADON AUTO_INCREMENT = 221;
 
 SET FOREIGN_KEY_CHECKS = 1;
->>>>>>> Stashed changes
