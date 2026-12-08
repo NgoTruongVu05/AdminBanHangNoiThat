@@ -5,7 +5,8 @@ document.addEventListener('DOMContentLoaded', function () {
         window.sessionStorage.removeItem(importsScrollStorageKey);
         if (savedImportsScroll && savedImportsScroll.url === window.location.href) {
             window.requestAnimationFrame(function () {
-                window.scrollTo(0, savedImportsScroll.top);
+                var list = document.querySelector('.imports-layout .master-table-wrap');
+                if (list) list.scrollTop = savedImportsScroll.top;
             });
         }
     } catch (error) {
@@ -14,9 +15,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function saveImportsScroll(targetUrl) {
         try {
+            var list = document.querySelector('.imports-layout .master-table-wrap');
             window.sessionStorage.setItem(importsScrollStorageKey, JSON.stringify({
                 url: new URL(targetUrl, window.location.href).href,
-                top: window.scrollY
+                top: list ? list.scrollTop : 0
             }));
         } catch (error) {
             // Row navigation should still work when browser storage is unavailable.

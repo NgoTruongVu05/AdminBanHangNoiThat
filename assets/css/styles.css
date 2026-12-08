@@ -5367,44 +5367,45 @@ a.backend-modal-close:active {
     }
 }
 
-.main.imports-main {
-    height: auto;
-    min-height: 100vh;
-}
+@media(min-width:901px) {
+    .main.imports-main {
+        height: calc(100vh / var(--ui-scale) - 22px);
+        min-height: 0;
+        overflow: hidden;
+    }
 
-.content.imports-content {
-    height: auto;
-    min-height: 0;
-    flex: 1 0 auto;
-    overflow: visible;
-}
+    .content.imports-content {
+        height: calc(100vh / var(--ui-scale) - 22px - 52px);
+        min-height: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+    }
 
-.master-detail.imports-layout {
-    height: auto;
-    min-height: 0;
-    flex: 0 0 auto;
-    align-items: start;
-    overflow: visible;
-}
+    .master-detail.imports-layout {
+        height: calc(100vh / var(--ui-scale) - 22px - 190px);
+        min-height: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+    }
 
-.master-detail.imports-layout .master-list,
-.master-detail.imports-layout .detail-panel {
-    height: auto;
-    min-height: 0;
-    max-height: none;
-    overflow: visible;
-}
+    .master-detail.imports-layout .master-list,
+    .master-detail.imports-layout .detail-panel {
+        min-height: 0;
+        overflow: hidden;
+    }
 
-.master-detail.imports-layout .master-table-wrap,
-.master-detail.imports-layout .backend-detail-table-wrap {
-    height: auto;
-    min-height: 0;
-    max-height: none;
-    flex: 0 0 auto;
-    overflow: visible;
-}
+    .master-detail.imports-layout .master-table-wrap {
+        flex: 1 1 auto;
+        height: 100%;
+        min-height: 0;
+        overflow-x: auto;
+        overflow-y: auto;
+    }
 
-.master-detail.imports-layout .master-table-wrap {
-    overflow-x: auto;
-    overflow-y: visible;
+    .master-detail.imports-layout .backend-detail-table-wrap {
+        flex: 1 1 auto;
+        height: 0;
+        min-height: 0;
+        overflow: auto;
+    }
 }
