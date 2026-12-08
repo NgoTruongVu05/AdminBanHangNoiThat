@@ -183,32 +183,20 @@ function loadDashboardPage(PDO $pdo)
         0
     );
 
+    $customerTotals = $customerPeriod === 'quarter'
+        ? $dashboardModel->getCustomerInvoiceTotalsByQuarter($customerYear)
+        : $dashboardModel->getCustomerInvoiceTotalsByYear();
+
     $customerMap = [];
-    foreach ($dashboard['customers'] as $customer) {
-        $customerMap[(string) $customer['id']] = [
-            'name' => $customer['name'] ?: 'Chưa xác định',
-            'amounts' => $customerAmounts,
-        ];
-    }
-    foreach ($dashboard['financialOrders'] as $order) {
-        $year = (int) substr($order['ngayDat'], 0, 4);
-        $periodKey = $year;
-        if ($customerPeriod === 'quarter') {
-            $month = (int) substr($order['ngayDat'], 5, 2);
-            if ($year !== $customerYear || $month < 1 || $month > 12) {
-                continue;
-            }
-            $periodKey = intdiv($month - 1, 3) + 1;
-        }
-        $customerId = (string) ($order['ID_khachHang'] ?? '');
+    foreach ($customerTotals as $row) {
+        $customerId = (string) $row['customerId'];
         if (!isset($customerMap[$customerId])) {
             $customerMap[$customerId] = [
-                'name' => 'Chưa xác định',
+                'name' => $row['name'] ?: 'Chưa xác định',
                 'amounts' => $customerAmounts,
             ];
         }
-        $customerMap[$customerId]['amounts'][$periodKey] =
-            ($customerMap[$customerId]['amounts'][$periodKey] ?? 0) + (float) $order['tongTien'];
+        $customerMap[$customerId]['amounts'][(int) $row['periodKey']] = (float) $row['amount'];
     }
     $customerRows = [];
     foreach ($customerMap as $customer) {

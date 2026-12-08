@@ -67,6 +67,42 @@ class DashboardModel
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function getCustomerInvoiceTotalsByYear()
+    {
+        $sql = 'SELECT hd.ID_khachHang AS customerId,
+                       kh.hoTen AS name,
+                       YEAR(hd.ngayDat) AS periodKey,
+                       SUM(hd.tongTien) AS amount
+                FROM HOADON hd
+                LEFT JOIN KHACHHANG kh ON kh.ID_khachHang = hd.ID_khachHang
+                WHERE hd.trangThai = 3 AND hd.ngayDat IS NOT NULL
+                GROUP BY hd.ID_khachHang, kh.hoTen, YEAR(hd.ngayDat)
+                ORDER BY kh.hoTen IS NULL, kh.hoTen, hd.ID_khachHang, periodKey';
+
+        return $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getCustomerInvoiceTotalsByQuarter(int $year)
+    {
+        $sql = 'SELECT hd.ID_khachHang AS customerId,
+                       kh.hoTen AS name,
+                       QUARTER(hd.ngayDat) AS periodKey,
+                       SUM(hd.tongTien) AS amount
+                FROM HOADON hd
+                LEFT JOIN KHACHHANG kh ON kh.ID_khachHang = hd.ID_khachHang
+                WHERE hd.trangThai = 3
+                  AND YEAR(hd.ngayDat) = :year
+                  AND QUARTER(hd.ngayDat) BETWEEN 1 AND 4
+                GROUP BY hd.ID_khachHang, kh.hoTen, QUARTER(hd.ngayDat)
+                ORDER BY kh.hoTen IS NULL, kh.hoTen, hd.ID_khachHang, periodKey';
+
+        $statement = $this->pdo->prepare($sql);
+        $statement->bindValue(':year', $year, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function getReport($year)
     {
 
@@ -118,10 +154,6 @@ class DashboardModel
              INNER JOIN SANPHAM sp ON sp.ID_sanPham = ct.ID_sanPham
              WHERE hd.trangThai = 3 AND hd.ngayDat IS NOT NULL
              ORDER BY hd.ngayDat, hd.ID_hoaDon, sp.tenSanPham'
-        )->fetchAll();
-
-        $customers = $this->pdo->query(
-            'SELECT ID_khachHang AS id, hoTen AS name FROM KHACHHANG ORDER BY hoTen'
         )->fetchAll();
 
         $years = [];
@@ -198,7 +230,6 @@ class DashboardModel
             'financialOrders' => $financialOrders,
             'financialImports' => $financialImports,
             'productSales' => $productSales,
-            'customers' => $customers,
         ];
     }
 }
