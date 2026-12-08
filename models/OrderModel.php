@@ -2,6 +2,12 @@
 
 class OrderModel
 {
+    // Hóa đơn từ trang khách hàng lưu số tiền phải trả trong tongTien và để trống thanhTien.
+    private const GROSS_TOTAL_SQL = 'CASE WHEN hd.thanhTien IS NULL THEN GREATEST(
+        COALESCE(hd.tongTien, 0),
+        COALESCE((SELECT SUM(ct.thanhTien) FROM CHITIETHOADON ct WHERE ct.ID_hoaDon = hd.ID_hoaDon), 0)
+    ) ELSE COALESCE(hd.tongTien, 0) END';
+
     private $pdo;
 
     public function __construct(PDO $pdo)
@@ -11,7 +17,9 @@ class OrderModel
 
     public function getAll(array $filters = [])
     {
-        $sql = 'SELECT hd.ID_hoaDon, hd.ngayDat, hd.ngayGiao, hd.tongTien, hd.thanhTien,
+        $grossTotal = self::GROSS_TOTAL_SQL;
+        $sql = 'SELECT hd.ID_hoaDon, hd.ngayDat, hd.ngayGiao, ' . $grossTotal . ' AS tongTien,
+                       COALESCE(hd.thanhTien, hd.tongTien, 0) AS thanhTien,
                        COALESCE(hd.trangThai, 1) AS trangThai, hd.ID_maCTKM, hd.ID_voucher,
                        kh.hoTen AS tenKhachHang, nv.hoTen AS tenNhanVien
                 FROM HOADON hd
@@ -28,7 +36,7 @@ class OrderModel
                 'id' => ["CONCAT('HD', hd.ID_hoaDon)"],
                 'customer' => ['kh.hoTen'],
                 'date' => ["DATE_FORMAT(hd.ngayDat, '%d/%m/%Y')", "DATE_FORMAT(hd.ngayDat, '%Y-%m-%d')"],
-                'amount' => ['CAST(hd.tongTien AS CHAR)', "FORMAT(hd.tongTien, 0, 'vi_VN')"],
+                'amount' => ["CAST($grossTotal AS CHAR)", "FORMAT($grossTotal, 0, 'vi_VN')"],
                 'employee' => ['nv.hoTen'],
             ];
             $fields = $searchFields[$searchBy] ?? array_merge($searchFields['id'], $searchFields['customer']);
@@ -69,11 +77,11 @@ class OrderModel
             $parameters['date_to'] = $filters['dateTo'];
         }
         if (($filters['amountMin'] ?? '') !== '') {
-            $sql .= ' AND hd.tongTien >= :amount_min';
+            $sql .= " AND ($grossTotal) >= :amount_min";
             $parameters['amount_min'] = $filters['amountMin'];
         }
         if (($filters['amountMax'] ?? '') !== '') {
-            $sql .= ' AND hd.tongTien <= :amount_max';
+            $sql .= " AND ($grossTotal) <= :amount_max";
             $parameters['amount_max'] = $filters['amountMax'];
         }
         $hasPromotion = "(COALESCE(TRIM(hd.ID_maCTKM), '') NOT IN ('', '0') OR COALESCE(TRIM(hd.ID_voucher), '') NOT IN ('', '0'))";
@@ -83,7 +91,7 @@ class OrderModel
             $sql .= " AND NOT $hasPromotion";
         }
 
-        $sql .= ' ORDER BY hd.ngayDat ASC, hd.ID_hoaDon ASC';
+        $sql .= ' ORDER BY hd.ID_hoaDon DESC';
         $statement = $this->pdo->prepare($sql);
         $statement->execute($parameters);
 
@@ -98,7 +106,8 @@ class OrderModel
     public function getById($id)
     {
         $statement = $this->pdo->prepare(
-            'SELECT hd.ID_hoaDon, hd.ngayDat, hd.ngayGiao, hd.tongTien, hd.thanhTien, dc.duong,
+            'SELECT hd.ID_hoaDon, hd.ngayDat, hd.ngayGiao, ' . self::GROSS_TOTAL_SQL . ' AS tongTien,
+                    COALESCE(hd.thanhTien, hd.tongTien, 0) AS thanhTien, dc.duong,
                     COALESCE(hd.trangThai, 1) AS trangThai, hd.ID_khachHang, hd.ID_maCTKM, hd.ID_voucher,
                     kh.hoTen AS tenKhachHang, nv.hoTen AS tenNhanVien,
                     ctkm.tenCTKM,

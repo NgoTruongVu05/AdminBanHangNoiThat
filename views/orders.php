@@ -142,7 +142,7 @@ $orderFilterQuery = [
                             <td><?= appEscape($formatOrderDate($order['ngayDat'])) ?></td>
                             <td><?= appEscape($formatOrderDate($order['ngayGiao'])) ?></td>
                             <td class="money"><?= appEscape($formatOrderMoney($order['tongTien'])) ?></td>
-                            <td class="money"><?= appEscape($formatOrderMoney($order['thanhTien'] ?? $order['tongTien'])) ?></td>
+                            <td class="money"><?= appEscape($formatOrderMoney($order['thanhTien'])) ?></td>
                             <td><span class="tag <?= appEscape($statusInfo[1]) ?>"><?= appEscape($statusInfo[0]) ?></span></td>
                             <td class="actions">
                                 <?php if ((int) $order['trangThai'] === 1 && $orderEmployee !== ''): ?>
@@ -184,8 +184,8 @@ $orderFilterQuery = [
             <?php
             $selectedStatus = $orderStatusLabels[(int) $selectedOrder['trangThai']] ?? ['Không xác định', 'locked'];
             $grossTotal = (float) $selectedOrder['tongTien'];
-            $netTotal = (float) ($selectedOrder['thanhTien'] ?? $grossTotal);
-            $discount = max(0, $grossTotal - $netTotal);
+            $netTotal = (float) $selectedOrder['thanhTien'];
+            $discount = max(0, round($grossTotal - $netTotal, 2));
             $promotionLabels = [];
             if (!empty($selectedOrder['ID_voucher'])) {
                 $voucherLabel = 'Voucher: ' . $selectedOrder['ID_voucher'];

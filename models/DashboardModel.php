@@ -67,29 +67,6 @@ class DashboardModel
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getTopProductStatistics($from, $to, $limit = 5, $metric = 'quantity')
-    {
-        $limit = in_array($limit, [5, 10], true) ? $limit : 5;
-        $orderBy = $metric === 'revenue'
-            ? 'revenue DESC, quantity DESC, sp.tenSanPham ASC'
-            : 'quantity DESC, revenue DESC, sp.tenSanPham ASC';
-
-        $query = 'SELECT sp.ID_sanPham, sp.tenSanPham,
-                         SUM(ct.soLuong) AS quantity,
-                         SUM(ct.thanhTien) AS revenue
-                  FROM CHITIETHOADON ct
-                  INNER JOIN HOADON hd ON hd.ID_hoaDon = ct.ID_hoaDon
-                  INNER JOIN SANPHAM sp ON sp.ID_sanPham = ct.ID_sanPham
-                  WHERE hd.trangThai = 3 AND hd.ngayDat BETWEEN :from AND :to
-                  GROUP BY sp.ID_sanPham, sp.tenSanPham
-                  ORDER BY ' . $orderBy . '
-                  LIMIT ' . (int) $limit;
-        $statement = $this->pdo->prepare($query);
-        $statement->execute(['from' => $from, 'to' => $to]);
-
-        return $statement->fetchAll(PDO::FETCH_ASSOC);
-    }
-
     public function getReport($year)
     {
 

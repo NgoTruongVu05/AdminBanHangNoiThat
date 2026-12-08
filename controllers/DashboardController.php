@@ -43,57 +43,17 @@ function loadDashboardPage(PDO $pdo)
     if (!in_array($topLimit, [5, 10], true)) {
         $topLimit = 5;
     }
-    $topMetric = $_GET['top_metric'] ?? 'quantity';
-    if (!in_array($topMetric, ['quantity', 'revenue'], true)) {
-        $topMetric = 'quantity';
-    }
-    $topChoice = $_GET['top_months'] ?? '3';
-    if (!is_scalar($topChoice) || !in_array((string) $topChoice, ['3', '6', '9', '12', 'custom'], true)) {
-        $topChoice = '3';
-    }
-    $topCustomInput = $_GET['top_custom_months'] ?? '';
-    $topCustomInput = is_scalar($topCustomInput) ? trim((string) $topCustomInput) : '';
-    $topCustomMonths = filter_var($topCustomInput, FILTER_VALIDATE_INT);
-    $topFilterError = '';
-    if ($topChoice === 'custom') {
-        if ($topCustomInput === '') {
-            $topCustomMonths = 3;
-        } elseif ($topCustomMonths === false || $topCustomMonths < 1 || $topCustomMonths > 120) {
-            $topFilterError = 'Số tháng tùy chỉnh phải từ 1 đến 120. Tạm hiển thị 3 tháng.';
-            $topCustomMonths = 3;
-            $topCustomInput = '';
-        }
-        $topMonths = (int) $topCustomMonths;
-    } else {
-        $topMonths = (int) $topChoice;
-    }
-    $topFrom = (new DateTimeImmutable('first day of this month'))
-        ->modify('-' . ($topMonths - 1) . ' months')
-        ->format('Y-m-d');
-    $topTo = (new DateTimeImmutable('today'))->format('Y-m-d');
 
     $dashboardModel = new DashboardModel($pdo);
     try {
         $dashboard = $dashboardModel->getReport((int) $requestedYear);
         $dashboard['products'] = $dashboardModel->getProductFinancialStatistics($dashboard['year']);
-        $dashboard['topProducts'] = $dashboardModel->getTopProductStatistics(
-            $topFrom,
-            $topTo,
-            $topLimit,
-            $topMetric
-        );
     } catch (PDOException $exception) {
         error_log('Dashboard report failed: ' . $exception->getMessage());
         throw $exception;
     }
-    $dashboard['topMonths'] = $topMonths;
     $dashboard['topLimit'] = $topLimit;
-    $dashboard['topMetric'] = $topMetric;
-    $dashboard['topChoice'] = (string) $topChoice;
-    $dashboard['topCustomInput'] = $topCustomInput;
-    $dashboard['topFrom'] = $topFrom;
-    $dashboard['topTo'] = $topTo;
-    $dashboard['topFilterError'] = $topFilterError;
+    $dashboard['topProducts'] = array_slice($dashboard['products'], 0, $topLimit);
 
     $availableYears = $dashboard['years'];
     $latestYear = $availableYears[0] ?? (int) date('Y');
@@ -212,24 +172,43 @@ function loadDashboardPage(PDO $pdo)
         throw $exception;
     }
 
+    $customerPeriod = ($_GET['customer_period'] ?? '') === 'quarter' ? 'quarter' : 'year';
+    $customerYears = array_reverse($dashboard['invoiceYears']) ?: [(int) date('Y')];
+    $customerYear = filter_var($_GET['customer_year'] ?? $customerYears[0], FILTER_VALIDATE_INT);
+    if (!in_array($customerYear, $customerYears, true)) {
+        $customerYear = $customerYears[0];
+    }
+    $customerAmounts = array_fill_keys(
+        $customerPeriod === 'quarter' ? range(1, 4) : $dashboard['invoiceYears'],
+        0
+    );
+
     $customerMap = [];
     foreach ($dashboard['customers'] as $customer) {
         $customerMap[(string) $customer['id']] = [
             'name' => $customer['name'] ?: 'Chưa xác định',
-            'amounts' => array_fill_keys($dashboard['invoiceYears'], 0),
+            'amounts' => $customerAmounts,
         ];
     }
     foreach ($dashboard['financialOrders'] as $order) {
         $year = (int) substr($order['ngayDat'], 0, 4);
+        $periodKey = $year;
+        if ($customerPeriod === 'quarter') {
+            $month = (int) substr($order['ngayDat'], 5, 2);
+            if ($year !== $customerYear || $month < 1 || $month > 12) {
+                continue;
+            }
+            $periodKey = intdiv($month - 1, 3) + 1;
+        }
         $customerId = (string) ($order['ID_khachHang'] ?? '');
         if (!isset($customerMap[$customerId])) {
             $customerMap[$customerId] = [
                 'name' => 'Chưa xác định',
-                'amounts' => array_fill_keys($dashboard['invoiceYears'], 0),
+                'amounts' => $customerAmounts,
             ];
         }
-        $customerMap[$customerId]['amounts'][$year] =
-            ($customerMap[$customerId]['amounts'][$year] ?? 0) + (float) $order['tongTien'];
+        $customerMap[$customerId]['amounts'][$periodKey] =
+            ($customerMap[$customerId]['amounts'][$periodKey] ?? 0) + (float) $order['tongTien'];
     }
     $customerRows = [];
     foreach ($customerMap as $customer) {
@@ -257,6 +236,9 @@ function loadDashboardPage(PDO $pdo)
         'employeeYear' => (int) $employeeYear,
         'employeeQuarter' => (int) $employeeQuarter,
         'employeeRows' => $employeeRows,
+        'customerPeriod' => $customerPeriod,
+        'customerYears' => $customerYears,
+        'customerYear' => $customerYear,
         'customerRows' => $customerRows,
     ];
 }

@@ -45,6 +45,31 @@ $statusLabels = [0 => ['Đang nhập', 'warn'], 1 => ['Đã hoàn tất', 'green
     <a class="btn" href="index.php?page=imports&amp;action=create"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Tạo phiếu nhập</span></a>
 </div>
 
+<div class="imports-excel-toolbar">
+    <a class="btn alt" href="index.php?page=imports&amp;action=excel-template">
+        <span class="material-symbols-outlined" aria-hidden="true">download</span>
+        <span>Tải mẫu Excel</span>
+    </a>
+    <a class="btn alt" href="index.php?page=imports&amp;action=export-excel&amp;search=<?= rawurlencode($importSearch) ?>&amp;search_by=<?= rawurlencode($importSearchBy) ?>&amp;status=<?= rawurlencode($importStatus) ?>">
+        <span class="material-symbols-outlined" aria-hidden="true">table_view</span>
+        <span>Xuất Excel</span>
+    </a>
+    <form class="imports-excel-upload" method="post" action="index.php?page=imports" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">
+        <input type="hidden" name="operation" value="import-excel">
+        <label class="imports-excel-file">
+            <span class="material-symbols-outlined" aria-hidden="true">attach_file</span>
+            <span data-excel-file-name>Chọn tệp .xlsx</span>
+            <input type="file" name="excel_file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+        </label>
+        <button class="btn" type="submit">
+            <span class="material-symbols-outlined" aria-hidden="true">upload</span>
+            <span>Nhập Excel</span>
+        </button>
+    </form>
+    <p class="imports-excel-help">Mẫu chỉ gồm các cột cần nhập. Dùng ID nhà cung cấp/sản phẩm và ngày đầy đủ từ năm 2000 (ví dụ 2026-12-07); cùng mã nhóm phiếu sẽ được gộp. Tối đa 100 phiếu mỗi lần; phiếu nhập cần được duyệt riêng để cập nhật tồn kho.</p>
+</div>
+
 <?php if (in_array($importAction, ['create', 'edit'], true) && $importForm !== null): ?>
     <div class="modal-backdrop backend-modal-backdrop">
       <section class="modal backend-modal backend-import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">

@@ -21,11 +21,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            // Selecting custom reveals the month input; wait until a value is entered.
-            if (event.target.id === 'top-months-select' && event.target.value === 'custom') {
-                return;
-            }
-
             form.requestSubmit();
         });
     });
@@ -35,16 +30,6 @@ document.addEventListener('DOMContentLoaded', function () {
         pdfExportButton.addEventListener('click', function () {
             window.print();
         });
-    }
-
-    var topMonthsSelect = document.getElementById('top-months-select');
-    var customTopMonthsField = document.querySelector('[data-top-custom-field]');
-    if (topMonthsSelect && customTopMonthsField) {
-        var updateCustomTopMonthsField = function () {
-            customTopMonthsField.hidden = topMonthsSelect.value !== 'custom';
-        };
-        topMonthsSelect.addEventListener('change', updateCustomTopMonthsField);
-        updateCustomTopMonthsField();
     }
 
     var reportPeriod = document.getElementById('financial-period');
