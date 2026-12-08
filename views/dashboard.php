@@ -80,7 +80,6 @@ for ($quarter = 1; $quarter <= 4; $quarter++) {
     }
 }
 $employeeInvoiceCount = 0;
-=======
 $quarterlyTopProducts = [];
 $maxQuarterlyProductRevenue = 0;
 for ($quarter = 1; $quarter <= 4; $quarter++) {
@@ -101,7 +100,6 @@ for ($quarter = 1; $quarter <= 4; $quarter++) {
         );
     }
 }
->>>>>>> Stashed changes
 $employeeRevenue = 0;
 $employeeQuarterTotals = [1 => 0, 2 => 0, 3 => 0, 4 => 0];
 foreach ($employeeRows as $employee) {
