@@ -17,6 +17,8 @@ $postedValue = static function ($value): string {
 };
 $postedProducts = is_array($_POST['product'] ?? null) ? $_POST['product'] : [''];
 $postedQuantities = is_array($_POST['quantity'] ?? null) ? $_POST['quantity'] : [1];
+$postedPromotion = $postedValue($_POST['order_promotion'] ?? '');
+$hasPostedPromotion = in_array($postedPromotion, array_column($orderPromotions, 'value'), true);
 $closeOrderCreate = 'index.php?' . http_build_query(
     ['page' => 'orders'] + array_filter($orderFilterQuery, static fn ($value) => $value !== '')
 );
@@ -91,19 +93,47 @@ $renderOrderItem = static function ($selectedProduct, $quantity) use ($orderProd
             <template id="order-item-template"><?php $renderOrderItem('', 1); ?></template>
             <button class="btn alt" type="button" id="add-order-item">Thêm sản phẩm</button>
         </fieldset>
-        <div class="form-row">
-            <label for="order-create-promotion">Khuyến mãi hóa đơn / voucher</label>
-            <select id="order-create-promotion" name="order_promotion">
-                <option value="">Không áp dụng</option>
-                <?php foreach ($orderPromotions as $value => $promotionOption): ?>
-                    <option value="<?= appEscape($value) ?>" data-rules="<?= appEscape(json_encode($promotionOption['rules'])) ?>"
-                            <?= $value === $postedValue($_POST['order_promotion'] ?? '') ? 'selected' : '' ?>>
-                        <?= appEscape($promotionOption['label']) ?>
-                    </option>
+        <fieldset class="order-promotion-fields">
+            <legend>Khuyến mãi hóa đơn / voucher</legend>
+            <div class="order-promotion-none">
+                <label class="order-promotion-card" for="order-create-no-promotion">
+                    <input id="order-create-no-promotion" type="radio" name="order_promotion" value=""
+                           <?= !$hasPostedPromotion ? 'checked' : '' ?>>
+                    <span>Không áp dụng khuyến mãi</span>
+                </label>
+            </div>
+            <div class="order-promotion-options" id="order-create-promotion-options">
+                <?php $matchedPostedPromotion = false; ?>
+                <?php foreach ($orderPromotions as $promotionOption): ?>
+                    <?php
+                    $promotionValue = $promotionOption['value'];
+                    $isPostedSelection = $promotionValue === $postedPromotion && !$matchedPostedPromotion;
+                    if ($isPostedSelection) {
+                        $matchedPostedPromotion = true;
+                    }
+                    ?>
+                    <label class="order-promotion-card" data-promotion-card>
+                        <input type="radio" name="order_promotion" value="<?= appEscape($promotionValue) ?>"
+                               data-promotion-choice data-rules="<?= appEscape(json_encode($promotionOption['rules'])) ?>"
+                               data-promotion-type="<?= appEscape($promotionOption['type']) ?>"
+                               data-promotion-program="<?= appEscape($promotionOption['programId']) ?>"
+                               data-promotion-rule="<?= (int) $promotionOption['ruleId'] ?>"
+                               <?= $isPostedSelection ? 'checked' : '' ?>>
+                        <span class="order-promotion-card-content">
+                            <span class="order-promotion-card-heading">
+                                <strong><?= appEscape($promotionOption['label']) ?></strong>
+                                <span class="order-promotion-best" data-promotion-best hidden>Tốt nhất</span>
+                            </span>
+                            <span class="order-promotion-minimum" data-promotion-minimum></span>
+                            <span class="order-promotion-tiers" data-promotion-tiers></span>
+                            <span class="order-promotion-saving" data-promotion-saving></span>
+                            <span class="order-promotion-status" data-promotion-status></span>
+                        </span>
+                    </label>
                 <?php endforeach; ?>
-            </select>
-            <span class="order-promotion-message" id="order-create-promotion-message" aria-live="polite"></span>
-        </div>
+            </div>
+            <p class="order-promotion-empty" id="order-create-promotion-empty" aria-live="polite"></p>
+        </fieldset>
         <div class="order-create-summary" aria-live="polite">
             <div><span>Tạm tính</span><strong id="order-create-subtotal">0 ₫</strong></div>
             <div><span>Giảm thêm</span><strong id="order-create-discount">0 ₫</strong></div>

@@ -384,12 +384,6 @@ a.nav-item:active {
     gap: 12px
 }
 
-.order-promotion-message {
-    display: block;
-    margin-top: 5px;
-    color: #9e681d
-}
-
 @media(max-width:650px) {
     .order-advanced-panel {
         width: min(580px, calc(100vw - 48px))
@@ -5090,6 +5084,122 @@ a.backend-modal-close:active {
 .order-item-row output {
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+}
+
+.order-promotion-fields {
+    min-width: 0;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+}
+
+.order-promotion-fields legend {
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.order-promotion-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 8px;
+    max-height: 250px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 2px 6px 2px 2px;
+}
+
+.order-promotion-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease, opacity .15s ease;
+}
+
+.order-promotion-card:has(input:checked) {
+    border-color: #ee4d2d;
+    background: #fff8f5;
+}
+
+.order-promotion-card input {
+    flex: 0 0 auto;
+    margin: 3px 0 0;
+    accent-color: #ee4d2d;
+}
+
+.order-promotion-card-content {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+
+.order-promotion-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.order-promotion-card-heading strong {
+    overflow-wrap: anywhere;
+}
+
+.order-promotion-best {
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #ee4d2d;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.order-promotion-minimum,
+.order-promotion-status {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.order-promotion-tiers {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.order-promotion-tier.is-unavailable {
+    opacity: .7;
+}
+
+.order-promotion-saving {
+    color: #d83b20;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.order-promotion-card.is-best {
+    border-color: #ee4d2d;
+    box-shadow: 0 0 0 1px #ee4d2d;
+}
+
+.order-promotion-card.is-unavailable {
+    opacity: .48;
+    cursor: not-allowed;
+}
+
+.order-promotion-none {
+    margin-bottom: 8px;
+}
+
+.order-promotion-empty {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 12px;
 }
 
 @media (max-width: 450px) {

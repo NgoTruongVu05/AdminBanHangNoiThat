@@ -292,17 +292,26 @@ class OrderModel
         $today = $this->today();
         foreach ([false, true] as $isVoucher) {
             $statement = $this->pdo->prepare($this->promotionQuery($isVoucher)
-                . ' ORDER BY p.tenCTKM, ' . ($isVoucher ? 'r.ID_voucher' : 'r.mucTienKM DESC, r.ID_KM_HD'));
+                . ' ORDER BY ' . ($isVoucher
+                    ? 'r.phanTram DESC, p.tenCTKM, r.ID_voucher'
+                    : 'p.tenCTKM, r.mucTienKM DESC, r.ID_KM_HD'));
             $statement->execute(['starts' => $today, 'ends' => $today]);
             foreach ($statement->fetchAll() as $rule) {
-                $key = json_encode([$rule['ID_maCTKM'], $rule['voucher']]);
+                $value = json_encode([$rule['ID_maCTKM'], $rule['voucher']]);
+                $key = $isVoucher ? $value : json_encode([$rule['ID_maCTKM'], null, $rule['ruleId']]);
                 if (!isset($options[$key])) {
-                    $options[$key] = ['label' => $rule['tenCTKM'] ?: $rule['ID_maCTKM'], 'rules' => []];
+                    $options[$key] = [
+                        'value' => $value,
+                        'label' => ($isVoucher ? '' : 'KM hóa đơn · ') . ($rule['tenCTKM'] ?: $rule['ID_maCTKM']),
+                        'rules' => [[(float) $rule['minimum'], (float) $rule['phanTram']]],
+                        'type' => $isVoucher ? 'voucher' : 'invoice',
+                        'programId' => (string) $rule['ID_maCTKM'],
+                        'ruleId' => (int) $rule['ruleId'],
+                    ];
                     if ($isVoucher) {
                         $options[$key]['label'] .= ' · Voucher ' . $rule['voucher'];
                     }
                 }
-                $options[$key]['rules'][] = [(float) $rule['minimum'], (float) $rule['phanTram']];
             }
         }
         return $options;
@@ -310,7 +319,9 @@ class OrderModel
 
     private function promotionQuery(bool $isVoucher): string
     {
-        $fields = $isVoucher ? 'r.ID_voucher AS voucher, 0 AS minimum' : 'NULL AS voucher, COALESCE(r.mucTienKM, 0) AS minimum';
+        $fields = $isVoucher
+            ? 'r.ID_voucher AS voucher, 0 AS minimum, NULL AS ruleId'
+            : 'NULL AS voucher, COALESCE(r.mucTienKM, 0) AS minimum, r.ID_KM_HD AS ruleId';
         $table = $isVoucher ? 'KMTHEOVOUCHER' : 'KMTHEOHD';
         $remaining = $isVoucher ? ' AND r.soLuongHienTai > 0' : '';
         return "SELECT p.ID_maCTKM, p.tenCTKM, r.phanTram, $fields

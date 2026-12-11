@@ -204,7 +204,7 @@ $orderFilterQuery = [
             <div class="order-detail-scroll">
                 <div class="detail-table-wrap order-product-table-wrap">
                     <table class="data-table detail-table">
-                        <thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+                        <thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Đơn giá</th><th>Tổng tiền</th></tr></thead>
                         <tbody>
                             <?php if (!$selectedOrder['items']): ?>
                                 <tr><td colspan="4" class="empty-state">Hóa đơn chưa có sản phẩm.</td></tr>
