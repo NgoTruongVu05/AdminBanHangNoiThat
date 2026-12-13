@@ -10,7 +10,8 @@ function getAllProducts() {
             kd.ID_loaiSP,
             kd.tenKieuDang,
             lsp.tenLoai,
-            lg.tenGo
+            lg.tenGo,
+            ncc.tenNhaCungCap
         FROM sanpham AS sp
         JOIN kieudang AS kd
             ON kd.ID_kieuDang = sp.ID_kieuDang
@@ -18,6 +19,8 @@ function getAllProducts() {
             ON lsp.ID_loaiSP = kd.ID_loaiSP
         JOIN loaigo AS lg
             ON lg.ID_maGo = sp.ID_maGo
+        JOIN nhacungcap AS ncc
+            ON ncc.ID_nhaCungCap = sp.ID_nhaCungCap
         ORDER BY sp.ID_sanPham ASC
     ";
 
@@ -28,11 +31,12 @@ function getProductById($id) {
     global $pdo;
 
     $statement = $pdo->prepare("
-        SELECT sp.*, kd.ID_loaiSP, kd.tenKieuDang, lsp.tenLoai, lg.tenGo
+        SELECT sp.*, kd.ID_loaiSP, kd.tenKieuDang, lsp.tenLoai, lg.tenGo, ncc.tenNhaCungCap
         FROM sanpham AS sp
         LEFT JOIN kieudang AS kd ON kd.ID_kieuDang = sp.ID_kieuDang
         LEFT JOIN loaisp AS lsp ON lsp.ID_loaiSP = kd.ID_loaiSP
         LEFT JOIN loaigo AS lg ON lg.ID_maGo = sp.ID_maGo
+        LEFT JOIN nhacungcap AS ncc ON ncc.ID_nhaCungCap = sp.ID_nhaCungCap
         WHERE sp.ID_sanPham = :id
     ");
     $statement->execute(['id' => $id]);
@@ -71,6 +75,16 @@ function getProductStyleOptions() {
     ")->fetchAll();
 }
 
+function getProductSupplierOptions() {
+    global $pdo;
+
+    return $pdo->query("
+        SELECT ID_nhaCungCap, tenNhaCungCap, trangThai
+        FROM nhacungcap
+        ORDER BY tenNhaCungCap
+    ")->fetchAll();
+}
+
 function validateProductData($data, $productId = null) {
     global $pdo;
 
@@ -78,6 +92,7 @@ function validateProductData($data, $productId = null) {
     $categoryId = filter_var($data['ID_loaiSP'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $styleId = filter_var($data['ID_kieuDang'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $woodId = filter_var($data['ID_maGo'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $supplierId = filter_var($data['ID_nhaCungCap'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $price = filter_var($data['donGia'] ?? null, FILTER_VALIDATE_INT, [
         'options' => [
             'min_range' => 1,
@@ -91,8 +106,8 @@ function validateProductData($data, $productId = null) {
     if (preg_match('/^.{1,255}$/us', $name) !== 1) {
         throw new InvalidArgumentException('Tên sản phẩm không hợp lệ.');
     }
-    if ($categoryId === false || $styleId === false || $woodId === false) {
-        throw new InvalidArgumentException('Hãy chọn loại sản phẩm, kiểu dáng và loại gỗ hợp lệ.');
+    if ($categoryId === false || $styleId === false || $woodId === false || $supplierId === false) {
+        throw new InvalidArgumentException('Hãy chọn nhà cung cấp, loại sản phẩm, kiểu dáng và loại gỗ hợp lệ.');
     }
     if ($price === false) {
         throw new InvalidArgumentException('Đơn giá phải là số nguyên lớn hơn 0.');
@@ -117,6 +132,15 @@ function validateProductData($data, $productId = null) {
     $styleCheck->execute(['style_id' => $styleId, 'category_id' => $categoryId]);
     $style = $styleCheck->fetch();
     $existingProduct = $productId ? getProductById($productId) : null;
+    $supplierCheck = $pdo->prepare('SELECT trangThai FROM nhacungcap WHERE ID_nhaCungCap = :id');
+    $supplierCheck->execute(['id' => $supplierId]);
+    $supplierStatus = $supplierCheck->fetchColumn();
+    $canKeepLockedSupplier = $existingProduct
+        && (int)$existingProduct['ID_nhaCungCap'] === $supplierId;
+    if ($supplierStatus === false || ((int)$supplierStatus !== 1 && !$canKeepLockedSupplier)) {
+        throw new InvalidArgumentException('Nhà cung cấp không tồn tại hoặc đang bị khóa.');
+    }
+
     $canKeepLockedStyle = $existingProduct
         && (int)$existingProduct['ID_kieuDang'] === $styleId
         && (int)$existingProduct['ID_loaiSP'] === $categoryId;
@@ -142,6 +166,7 @@ function validateProductData($data, $productId = null) {
         'tenSanPham' => $name,
         'donGia' => $price,
         'soLuong' => $quantity,
+        'ID_nhaCungCap' => $supplierId,
         'ID_kieuDang' => $styleId,
         'ID_maGo' => $woodId,
         'hinhAnh' => $image !== '' ? $image : null,
@@ -154,8 +179,8 @@ function createProduct($data) {
     $values = validateProductData($data);
 
     $statement = $pdo->prepare("
-        INSERT INTO sanpham (tenSanPham, donGia, soLuong, ID_kieuDang, ID_maGo, hinhAnh, moTa, isDeleted, trangThai)
-        VALUES (:tenSanPham, :donGia, :soLuong, :ID_kieuDang, :ID_maGo, :hinhAnh, :moTa, 1, 1)
+        INSERT INTO sanpham (tenSanPham, donGia, soLuong, ID_nhaCungCap, ID_kieuDang, ID_maGo, hinhAnh, moTa, isDeleted, trangThai)
+        VALUES (:tenSanPham, :donGia, :soLuong, :ID_nhaCungCap, :ID_kieuDang, :ID_maGo, :hinhAnh, :moTa, 1, 1)
     ");
     $statement->execute($values);
 
@@ -175,6 +200,7 @@ function updateProduct($id, $data) {
         SET tenSanPham = :tenSanPham,
             donGia = :donGia,
             soLuong = :soLuong,
+            ID_nhaCungCap = :ID_nhaCungCap,
             ID_kieuDang = :ID_kieuDang,
             ID_maGo = :ID_maGo,
             hinhAnh = :hinhAnh,

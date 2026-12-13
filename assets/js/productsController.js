@@ -19,13 +19,16 @@
     const categorySelect = form.querySelector('[name="ID_loaiSP"]');
     const styleSelect = form.querySelector('[name="ID_kieuDang"]');
     const woodSelect = form.querySelector('[name="ID_maGo"]');
+    const supplierSelect = form.querySelector('[name="ID_nhaCungCap"]');
     const allCategoryOptions = Array.from(categorySelect.options).map(option => option.cloneNode(true));
     const allStyleOptions = Array.from(styleSelect.options).map(option => option.cloneNode(true));
     const allWoodOptions = Array.from(woodSelect.options).map(option => option.cloneNode(true));
+    const allSupplierOptions = Array.from(supplierSelect.options).map(option => option.cloneNode(true));
     let formMode = 'add';
     let editingCategoryId = '';
     let editingStyleId = '';
     let editingWoodId = '';
+    let editingSupplierId = '';
     let pendingAction = null;
 
     function showNotice(message, type) {
@@ -74,11 +77,13 @@
         categorySelect.replaceChildren(...allCategoryOptions.map(option => option.cloneNode(true)));
         styleSelect.replaceChildren(...allStyleOptions.map(option => option.cloneNode(true)));
         woodSelect.replaceChildren(...allWoodOptions.map(option => option.cloneNode(true)));
+        supplierSelect.replaceChildren(...allSupplierOptions.map(option => option.cloneNode(true)));
         form.reset();
         formMode = mode;
         editingCategoryId = '';
         editingStyleId = '';
         editingWoodId = '';
+        editingSupplierId = '';
         formAction.value = mode === 'edit' ? 'update' : 'create';
         formId.value = row?.dataset.recordId || '';
         formTitle.textContent = mode === 'edit'
@@ -99,6 +104,7 @@
         editingCategoryId = mode === 'edit' ? categorySelect.value : '';
         editingStyleId = mode === 'edit' ? selectedStyleId : '';
         editingWoodId = mode === 'edit' ? woodSelect.value : '';
+        editingSupplierId = mode === 'edit' ? supplierSelect.value : '';
         filterOptions(
             categorySelect,
             allCategoryOptions,
@@ -110,6 +116,12 @@
             allWoodOptions,
             woodSelect.value,
             editingWoodId
+        );
+        filterOptions(
+            supplierSelect,
+            allSupplierOptions,
+            supplierSelect.value,
+            editingSupplierId
         );
         filterStyles(selectedStyleId);
         formBackdrop.hidden = false;

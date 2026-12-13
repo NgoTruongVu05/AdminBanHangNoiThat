@@ -119,6 +119,10 @@ function handlePromotionsPage(PDO $pdo): array
     $today = (new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d');
     $error = '';
     $programs = array_column($model->getPrograms(), null, 'ID_maCTKM');
+    $activeProgramCount = count(array_filter(
+        $programs,
+        static fn (array $program): bool => (int) $program['trangThai'] === 1
+    ));
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$canManage) {
         http_response_code(403);
@@ -231,6 +235,7 @@ function handlePromotionsPage(PDO $pdo): array
         'promoAction' => $action, 'promoEditProgram' => $editProgram, 'promoEditRule' => $editRule,
         'promoCanManage' => $canManage,
         'promoCanAddRules' => $canAddRules, 'promoToday' => $today,
+        'promoActiveProgramCount' => $activeProgramCount,
         'promoProducts' => $needsProducts ? $model->getProducts() : [],
         'promoError' => $error, 'promoMessage' => appConsumeFlash(), 'csrfToken' => appCsrfToken(),
     ];

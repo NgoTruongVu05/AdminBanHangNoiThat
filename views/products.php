@@ -5,6 +5,7 @@ $products = $GLOBALS['products'] ?? [];
 $productCategories = $GLOBALS['productCategories'] ?? [];
 $productWoods = $GLOBALS['productWoods'] ?? [];
 $productStyles = $GLOBALS['productStyles'] ?? [];
+$productSuppliers = $GLOBALS['productSuppliers'] ?? [];
 $escapeHtml = static function ($value) {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 };
@@ -65,6 +66,7 @@ $productImageUrl = static function ($imagePath) {
                     <th>Mã sản phẩm</th>
                     <th>Hình ảnh</th>
                     <th>Tên sản phẩm</th>
+                    <th>Nhà cung cấp</th>
                     <th>Loại sản phẩm</th>
                     <th>Kiểu dáng</th>
                     <th>Loại gỗ</th>
@@ -76,7 +78,7 @@ $productImageUrl = static function ($imagePath) {
             </thead>
             <tbody id="products-body">
                 <?php if (!$products): ?>
-                    <tr><td colspan="10">Chưa có sản phẩm.</td></tr>
+                    <tr><td colspan="11">Chưa có sản phẩm.</td></tr>
                 <?php else: ?>
                     <?php foreach ($products as $product): ?>
                         <?php $isActive = (int)$product['trangThai'] === 1; ?>
@@ -89,6 +91,7 @@ $productImageUrl = static function ($imagePath) {
                             data-search-style="<?= $escapeHtml($product['tenKieuDang'] ?? '') ?>"
                             data-search-wood="<?= $escapeHtml($product['tenGo'] ?? '') ?>"
                             data-edit-name="<?= $escapeHtml($product['tenSanPham']) ?>"
+                            data-edit-supplier-id="<?= $escapeHtml($product['ID_nhaCungCap']) ?>"
                             data-edit-category-id="<?= $escapeHtml($product['ID_loaiSP'] ?? '') ?>"
                             data-edit-style-id="<?= $escapeHtml($product['ID_kieuDang']) ?>"
                             data-edit-wood-id="<?= $escapeHtml($product['ID_maGo']) ?>"
@@ -109,6 +112,7 @@ $productImageUrl = static function ($imagePath) {
                                 >
                             </td>
                             <td><?= $escapeHtml($product['tenSanPham']) ?></td>
+                            <td><?= $escapeHtml($product['tenNhaCungCap'] ?? '—') ?></td>
                             <td><?= $escapeHtml($product['tenLoai'] ?? '—') ?></td>
                             <td><?= $escapeHtml($product['tenKieuDang'] ?? '—') ?></td>
                             <td><?= $escapeHtml($product['tenGo'] ?? '—') ?></td>
@@ -123,14 +127,14 @@ $productImageUrl = static function ($imagePath) {
                         </tr>
                     <?php endforeach; ?>
                 <?php endif; ?>
-                <tr data-filter-empty hidden><td colspan="10">Không tìm thấy sản phẩm phù hợp.</td></tr>
+                <tr data-filter-empty hidden><td colspan="11">Không tìm thấy sản phẩm phù hợp.</td></tr>
             </tbody>
         </table>
     </div>
 </section>
 
-<div class="modal-backdrop" data-form-backdrop data-entity-label="sản phẩm" data-add-title="Thêm sản phẩm nội thất" data-edit-title="Cập nhật sản phẩm nội thất" hidden>
-    <form class="modal" data-catalog-form method="post" action="index.php?page=products" enctype="multipart/form-data">
+<div class="modal-backdrop product-form-backdrop" data-form-backdrop data-entity-label="sản phẩm" data-add-title="Thêm sản phẩm nội thất" data-edit-title="Cập nhật sản phẩm nội thất" hidden>
+    <form class="modal product-form-modal" data-catalog-form method="post" action="index.php?page=products" enctype="multipart/form-data">
         <h2 data-form-title>Thêm sản phẩm nội thất</h2>
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="action" value="create" data-form-action>
@@ -138,6 +142,15 @@ $productImageUrl = static function ($imagePath) {
         <div class="form-row">
             <label for="product-name">Tên sản phẩm</label>
             <input id="product-name" name="tenSanPham" type="text" data-edit-field="editName" required>
+        </div>
+        <div class="form-row">
+            <label for="product-supplier">Nhà cung cấp</label>
+            <select id="product-supplier" name="ID_nhaCungCap" data-edit-field="editSupplierId" required>
+                <option value="">Chọn nhà cung cấp</option>
+                <?php foreach ($productSuppliers as $supplier): ?>
+                    <option value="<?= (int)$supplier['ID_nhaCungCap'] ?>" data-status="<?= (int)$supplier['trangThai'] ?>"><?= $escapeHtml($supplier['tenNhaCungCap']) ?><?= (int)$supplier['trangThai'] === 1 ? '' : ' (đã khóa)' ?></option>
+                <?php endforeach; ?>
+            </select>
         </div>
         <div class="form-row">
             <label for="product-category">Loại sản phẩm</label>

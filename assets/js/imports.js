@@ -101,8 +101,35 @@ document.addEventListener('DOMContentLoaded', function () {
     var addButton = document.getElementById('add-import-item');
     if (!container || !template || !addButton) return;
 
+    var supplierSelect = document.querySelector('#import-form select[name="ID_nhaCungCap"]');
+    var productOptions = Array.from(template.content.querySelectorAll('option[data-supplier-id]'))
+        .map(function (option) { return option.cloneNode(true); });
+
+    function filterProducts(select) {
+        var supplierId = supplierSelect ? supplierSelect.value : '';
+        var selectedValue = select.value;
+        select.disabled = !supplierId;
+        var availableOptions = productOptions.filter(function (option) {
+            return !option.value || (supplierId && option.dataset.supplierId === supplierId);
+        });
+        select.replaceChildren(...availableOptions.map(function (option) {
+            return option.cloneNode(true);
+        }));
+        select.value = availableOptions.some(function (option) {
+            return option.value === selectedValue;
+        }) ? selectedValue : '';
+    }
+
+    container.querySelectorAll('select[name="product_id[]"]').forEach(filterProducts);
+    if (supplierSelect) {
+        supplierSelect.addEventListener('change', function () {
+            container.querySelectorAll('select[name="product_id[]"]').forEach(filterProducts);
+        });
+    }
+
     addButton.addEventListener('click', function () {
         container.appendChild(template.content.cloneNode(true));
+        filterProducts(container.lastElementChild.querySelector('select[name="product_id[]"]'));
     });
 
     container.addEventListener('click', function (event) {

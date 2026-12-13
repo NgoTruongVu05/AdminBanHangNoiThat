@@ -82,38 +82,84 @@ class PromotionModel
         )->fetchAll();
     }
 
+    private function acquireActiveProgramLock(): void
+    {
+        $statement = $this->pdo->prepare("SELECT GET_LOCK('banhangnoithat.active_promotions', 10)");
+        $statement->execute();
+        if ((int) $statement->fetchColumn() !== 1) {
+            throw new RuntimeException('Không thể khóa danh sách chương trình khuyến mãi. Vui lòng thử lại.');
+        }
+    }
+
+    private function releaseActiveProgramLock(): void
+    {
+        $statement = $this->pdo->prepare("SELECT RELEASE_LOCK('banhangnoithat.active_promotions')");
+        $statement->execute();
+        if ((int) $statement->fetchColumn() !== 1) {
+            throw new RuntimeException('Không thể giải phóng khóa chương trình khuyến mãi.');
+        }
+    }
+
+    private function assertActiveProgramCapacity(string $exceptId = ''): void
+    {
+        $sql = 'SELECT COUNT(*) FROM CHUONGTRINHKHUYENMAI WHERE trangThai = 1';
+        $parameters = [];
+        if ($exceptId !== '') {
+            $sql .= ' AND ID_maCTKM <> :id';
+            $parameters['id'] = $exceptId;
+        }
+        $statement = $this->pdo->prepare($sql);
+        $statement->execute($parameters);
+        if ((int) $statement->fetchColumn() >= 2) {
+            throw new DomainException('Tối đa 2 chương trình khuyến mãi được hoạt động cùng lúc.');
+        }
+    }
+
     public function create(array $program, array $rules): string
     {
-        $maximum = (int) $this->pdo->query(
-            "SELECT MAX(CAST(SUBSTRING(ID_maCTKM, 3) AS UNSIGNED))
-             FROM CHUONGTRINHKHUYENMAI WHERE ID_maCTKM REGEXP '^KM[0-9]{1,12}$'"
-        )->fetchColumn();
-        for ($offset = 1; $offset <= 5; $offset++) {
-            $id = 'KM' . str_pad((string) ($maximum + $offset), 2, '0', STR_PAD_LEFT);
-            $this->pdo->beginTransaction();
-            try {
-                $statement = $this->pdo->prepare(
-                    'INSERT INTO CHUONGTRINHKHUYENMAI (ID_maCTKM, tenCTKM, ngayBD, ngayKT, ghiChu, trangThai, isDeleted)
-                     VALUES (:id, :name, :starts, :ends, :note, :status, :empty)'
-                );
-                $statement->execute($program + ['id' => $id, 'empty' => (int) !$rules]);
-            } catch (PDOException $exception) {
-                $this->pdo->rollBack();
-                if (($exception->errorInfo[1] ?? null) === 1062) {
-                    continue;
-                }
-                throw $exception;
+        $isActive = (int) $program['status'] === 1;
+        if ($isActive) {
+            $this->acquireActiveProgramLock();
+        }
+        try {
+            if ($isActive) {
+                $this->assertActiveProgramCapacity();
             }
-            try {
-                $this->insertRules($id, $rules, $program['status']);
-                $this->pdo->commit();
-                return $id;
-            } catch (Throwable $exception) {
-                $this->pdo->rollBack();
-                throw $exception;
+            $maximum = (int) $this->pdo->query(
+                "SELECT MAX(CAST(SUBSTRING(ID_maCTKM, 3) AS UNSIGNED))
+                 FROM CHUONGTRINHKHUYENMAI WHERE ID_maCTKM REGEXP '^KM[0-9]{1,12}$'"
+            )->fetchColumn();
+            for ($offset = 1; $offset <= 5; $offset++) {
+                $id = 'KM' . str_pad((string) ($maximum + $offset), 2, '0', STR_PAD_LEFT);
+                $this->pdo->beginTransaction();
+                try {
+                    $statement = $this->pdo->prepare(
+                        'INSERT INTO CHUONGTRINHKHUYENMAI (ID_maCTKM, tenCTKM, ngayBD, ngayKT, ghiChu, trangThai, isDeleted)
+                         VALUES (:id, :name, :starts, :ends, :note, :status, :empty)'
+                    );
+                    $statement->execute($program + ['id' => $id, 'empty' => (int) !$rules]);
+                } catch (PDOException $exception) {
+                    $this->pdo->rollBack();
+                    if (($exception->errorInfo[1] ?? null) === 1062) {
+                        continue;
+                    }
+                    throw $exception;
+                }
+                try {
+                    $this->insertRules($id, $rules, $program['status']);
+                    $this->pdo->commit();
+                    return $id;
+                } catch (Throwable $exception) {
+                    $this->pdo->rollBack();
+                    throw $exception;
+                }
+            }
+            throw new DomainException('Mã chương trình vừa được sử dụng. Vui lòng thử lại.');
+        } finally {
+            if ($isActive) {
+                $this->releaseActiveProgramLock();
             }
         }
-        throw new DomainException('Mã chương trình vừa được sử dụng. Vui lòng thử lại.');
     }
 
     public function addRules(string $id, array $rules, string $today): void
@@ -190,15 +236,33 @@ class PromotionModel
 
     public function updateProgramStatus(string $id, int $status): void
     {
-        $sql = 'UPDATE CHUONGTRINHKHUYENMAI SET trangThai = :status WHERE ID_maCTKM = :id';
         if ($status === 1) {
-            $sql .= ' AND NOT (' . $this->programUsedCondition('CHUONGTRINHKHUYENMAI.ID_maCTKM') . ')';
+            $this->acquireActiveProgramLock();
+            try {
+                $this->pdo->beginTransaction();
+                $this->assertActiveProgramCapacity($id);
+                $sql = 'UPDATE CHUONGTRINHKHUYENMAI SET trangThai = 1 WHERE ID_maCTKM = :id';
+                $sql .= ' AND NOT (' . $this->programUsedCondition('CHUONGTRINHKHUYENMAI.ID_maCTKM') . ')';
+                $statement = $this->pdo->prepare($sql);
+                $statement->execute(['id' => $id]);
+                if ($statement->rowCount() === 0) {
+                    $this->requireUnusedProgram($id);
+                }
+                $this->pdo->commit();
+            } catch (Throwable $exception) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+                throw $exception;
+            } finally {
+                $this->releaseActiveProgramLock();
+            }
+            return;
         }
+
+        $sql = 'UPDATE CHUONGTRINHKHUYENMAI SET trangThai = :status WHERE ID_maCTKM = :id';
         $statement = $this->pdo->prepare($sql);
         $statement->execute(['status' => $status, 'id' => $id]);
-        if ($status === 1 && $statement->rowCount() === 0) {
-            $this->requireUnusedProgram($id);
-        }
     }
 
     public function deleteProgram(string $id): void

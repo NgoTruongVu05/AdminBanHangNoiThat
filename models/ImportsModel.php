@@ -87,7 +87,7 @@ class ImportsModel
     public function getProductOptions()
     {
         $statement = $this->pdo->query(
-            'SELECT ID_sanPham, tenSanPham, donGia FROM SANPHAM
+            'SELECT ID_sanPham, ID_nhaCungCap, tenSanPham, donGia FROM SANPHAM
              WHERE COALESCE(trangThai, 1) <> 0 ORDER BY tenSanPham'
         );
 
@@ -99,7 +99,7 @@ class ImportsModel
         $this->pdo->beginTransaction();
         try {
             $this->assertSupplierActive($supplierId);
-            $total = $this->validateItems($items);
+            $total = $this->validateItems($items, $supplierId);
             $statement = $this->pdo->prepare(
                 'INSERT INTO PHIEUNHAP (ngayNhap, trangThai, tongTien, ID_nhaCungCap)
                  VALUES (:date, 0, :total, :supplier)'
@@ -140,7 +140,7 @@ class ImportsModel
                 }
 
                 $this->assertSupplierActive($supplierId);
-                $total = $this->validateItems($items);
+                $total = $this->validateItems($items, $supplierId);
                 $insert->execute(['date' => $date, 'total' => $total, 'supplier' => $supplierId]);
                 $receiptId = (int) $this->pdo->lastInsertId();
                 $this->insertDetails($receiptId, $items);
@@ -167,7 +167,7 @@ class ImportsModel
             if ((int) $supplierId !== (int) $receipt['ID_nhaCungCap']) {
                 $this->assertSupplierActive($supplierId);
             }
-            $total = $this->validateItems($items);
+            $total = $this->validateItems($items, $supplierId);
 
             $update = $this->pdo->prepare(
                 'UPDATE PHIEUNHAP SET ngayNhap = :date, tongTien = :total, ID_nhaCungCap = :supplier
@@ -265,7 +265,7 @@ class ImportsModel
         }
     }
 
-    private function validateItems($items)
+    private function validateItems($items, $supplierId)
     {
         if (!$items) {
             throw new InvalidArgumentException('Vui lòng thêm ít nhất một sản phẩm.');
@@ -274,7 +274,8 @@ class ImportsModel
         $productIds = [];
         $total = 0;
         $productCheck = $this->pdo->prepare(
-            'SELECT ID_sanPham FROM SANPHAM WHERE ID_sanPham = :id AND COALESCE(trangThai, 1) <> 0'
+            'SELECT ID_sanPham FROM SANPHAM
+             WHERE ID_sanPham = :id AND ID_nhaCungCap = :supplier AND COALESCE(trangThai, 1) <> 0'
         );
         foreach ($items as $item) {
             $productId = filter_var($item['product_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -287,9 +288,9 @@ class ImportsModel
                 throw new InvalidArgumentException('Mỗi sản phẩm chỉ được xuất hiện một lần trong phiếu.');
             }
 
-            $productCheck->execute(['id' => $productId]);
+            $productCheck->execute(['id' => $productId, 'supplier' => $supplierId]);
             if ($productCheck->fetchColumn() === false) {
-                throw new InvalidArgumentException('Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.');
+                throw new InvalidArgumentException('Sản phẩm không thuộc nhà cung cấp đã chọn hoặc đã ngừng kinh doanh.');
             }
 
             $productIds[$productId] = true;

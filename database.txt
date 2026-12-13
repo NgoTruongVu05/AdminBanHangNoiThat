@@ -136,12 +136,14 @@ CREATE TABLE SANPHAM (
     tenSanPham VARCHAR(255),
     donGia DECIMAL(15, 2),
     soLuong INT,
+    ID_nhaCungCap INT NOT NULL DEFAULT 1,
     ID_kieuDang INT,
     ID_maGo INT,
     hinhAnh TEXT,
     moTa TEXT,
     isDeleted INT DEFAULT 1,
     trangThai INT DEFAULT 1,
+    CONSTRAINT FK_SANPHAM_NHACUNGCAP FOREIGN KEY (ID_nhaCungCap) REFERENCES NHACUNGCAP(ID_nhaCungCap),
     CONSTRAINT FK_SANPHAM_KIEUDANG FOREIGN KEY (ID_kieuDang) REFERENCES KIEUDANG(ID_kieuDang),
     CONSTRAINT FK_SANPHAM_LOAIGO FOREIGN KEY (ID_maGo) REFERENCES LOAIGO(ID_maGo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -302,6 +304,25 @@ BEGIN
     WHERE ID_nhaCungCap = NEW.ID_nhaCungCap;
 END //
 
+-- SANPHAM -> NHACUNGCAP
+CREATE TRIGGER trg_update_nhacungcap_sanpham_insert
+AFTER INSERT ON SANPHAM
+FOR EACH ROW
+BEGIN
+    UPDATE NHACUNGCAP
+    SET isDeleted = 0
+    WHERE ID_nhaCungCap = NEW.ID_nhaCungCap;
+END //
+
+CREATE TRIGGER trg_update_nhacungcap_sanpham_update
+AFTER UPDATE ON SANPHAM
+FOR EACH ROW
+BEGIN
+    UPDATE NHACUNGCAP
+    SET isDeleted = 0
+    WHERE ID_nhaCungCap = NEW.ID_nhaCungCap;
+END //
+
 -- KIEUDANG -> LOAISP
 CREATE TRIGGER trg_kieudang_after_insert
 AFTER INSERT ON KIEUDANG
@@ -418,8 +439,8 @@ INSERT INTO KIEUDANG (ID_loaiSP, tenKieuDang, isDeleted, trangThai) VALUES
 (2, 'Tối giản', 0, 1);
 
 INSERT INTO CHUONGTRINHKHUYENMAI (ID_maCTKM, tenCTKM, ngayBD, ngayKT, ghiChu, isDeleted, trangThai) VALUES
-('KM01', 'Khuyến mãi khai trương', '2026-01-01', '2026-03-31', 'Giảm giá toàn bộ cửa hàng', 0, 1),
-('KM02', 'Ưu đãi mùa hè', '2026-06-01', '2026-06-30', 'Giảm giá đặc biệt nội thất gỗ', 1, 1);
+('KM01', 'Khuyến mãi khai trương', '2026-01-01', '2026-03-31', 'Giảm giá toàn bộ cửa hàng', 0, 0),
+('KM02', 'Ưu đãi mùa hè', '2026-06-01', '2026-06-30', 'Giảm giá đặc biệt nội thất gỗ', 1, 0);
 
 INSERT INTO NHANVIEN (CCCD, hoTen, sdt, email, vaiTro) VALUES
 ('079123456789', 'Nguyễn Văn Admin', '0988111222', 'admin@woodshop.com', 1),
@@ -603,10 +624,10 @@ INSERT INTO CHUONGTRINHKHUYENMAI (ID_maCTKM, tenCTKM, ngayBD, ngayKT, ghiChu, is
 ('KM03', 'Tuần lễ phòng khách', '2026-03-01', '2027-03-28', 'Ưu đãi dành cho khách mua nội thất trong tháng 3', 0, 1),
 ('KM04', 'Ưu đãi căn hộ mới', '2026-04-01', '2027-04-28', 'Ưu đãi dành cho khách mua nội thất trong tháng 4', 1, 1),
 ('KM05', 'Tháng vàng nội thất', '2026-05-01', '2027-05-28', 'Ưu đãi dành cho khách mua nội thất trong tháng 5', 0, 0),
-('KM06', 'Mừng nhà mới', '2026-06-01', '2027-06-28', 'Ưu đãi dành cho khách mua nội thất trong tháng 6', 0, 1),
-('KM07', 'Ngày hội đồ gỗ', '2026-07-01', '2027-07-28', 'Ưu đãi dành cho khách mua nội thất trong tháng 7', 0, 1),
-('KM08', 'Ưu đãi mùa tựu trường', '2026-08-01', '2027-08-28', 'Ưu đãi dành cho khách mua nội thất trong tháng 8', 1, 1),
-('KM09', 'Sinh nhật Nội Thất An Phát', '2026-09-01', '2027-09-28', 'Ưu đãi dành cho khách mua nội thất trong tháng 9', 0, 1),
+('KM06', 'Mừng nhà mới', '2026-06-01', '2027-06-28', 'Ưu đãi dành cho khách mua nội thất trong tháng 6', 0, 0),
+('KM07', 'Ngày hội đồ gỗ', '2026-07-01', '2027-07-28', 'Ưu đãi dành cho khách mua nội thất trong tháng 7', 0, 0),
+('KM08', 'Ưu đãi mùa tựu trường', '2026-08-01', '2027-08-28', 'Ưu đãi dành cho khách mua nội thất trong tháng 8', 1, 0),
+('KM09', 'Sinh nhật Nội Thất An Phát', '2026-09-01', '2027-09-28', 'Ưu đãi dành cho khách mua nội thất trong tháng 9', 0, 0),
 ('KM10', 'Tết ấm nhà sang', '2026-10-01', '2027-10-28', 'Ưu đãi dành cho khách mua nội thất trong tháng 10', 0, 0);
 
 
@@ -823,6 +844,28 @@ INSERT INTO SANPHAM (tenSanPham, donGia, soLuong, ID_kieuDang, ID_maGo, hinhAnh,
 ('Tủ trưng bày khung nhôm kính Ánh Dương', 1250000, 21, 9, 8, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Tủ trưng bày khung nhôm kính Ánh Dương, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
 ('Bàn làm việc chân chữ U Việt Nhật', 1625000, 24, 10, 1, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Bàn làm việc chân chữ U Việt Nhật, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 0, 1),
 ('Sofa đơn bọc da công nghiệp Thanh Lịch', 2000000, 27, 11, 2, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Sofa đơn bọc da công nghiệp Thanh Lịch, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1);
+
+UPDATE SANPHAM
+SET ID_nhaCungCap = MOD(ID_sanPham - 1, 10) + 1;
+
+UPDATE SANPHAM
+SET ID_nhaCungCap = CASE ID_sanPham
+    WHEN 1 THEN 1
+    WHEN 2 THEN 1
+    WHEN 3 THEN 2
+    WHEN 5 THEN 3
+    WHEN 16 THEN 4
+    WHEN 20 THEN 5
+    WHEN 24 THEN 6
+    WHEN 28 THEN 7
+    WHEN 32 THEN 8
+    WHEN 36 THEN 9
+    WHEN 40 THEN 10
+    WHEN 44 THEN 1
+    WHEN 48 THEN 2
+    ELSE ID_nhaCungCap
+END
+WHERE ID_sanPham IN (1, 2, 3, 5, 16, 20, 24, 28, 32, 36, 40, 44, 48);
 
 INSERT INTO PHIEUNHAP (ngayNhap, trangThai, tongTien, ID_nhaCungCap) VALUES
 ('2026-03-03', 0, 3500000, 4),

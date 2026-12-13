@@ -135,3 +135,4 @@ $products = getAllProducts();
 $productCategories = getProductCategoryOptions();
 $productWoods = getProductWoodOptions();
 $productStyles = getProductStyleOptions();
+$productSuppliers = getProductSupplierOptions();

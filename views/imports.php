@@ -67,7 +67,7 @@ $statusLabels = [0 => ['Đang nhập', 'warn'], 1 => ['Đã hoàn tất', 'green
             <span>Nhập Excel</span>
         </button>
     </form>
-    <p class="imports-excel-help">Mẫu chỉ gồm các cột cần nhập. Dùng ID nhà cung cấp/sản phẩm và ngày đầy đủ từ năm 2000 (ví dụ 2026-12-07); cùng mã nhóm phiếu sẽ được gộp. Tối đa 100 phiếu mỗi lần; phiếu nhập cần được duyệt riêng để cập nhật tồn kho.</p>
+    <p class="imports-excel-help">Mẫu chỉ gồm các cột cần nhập. Dùng ID nhà cung cấp/sản phẩm và ngày đầy đủ từ năm 2000 (ví dụ 2026-12-07); sản phẩm ở mỗi dòng phải thuộc nhà cung cấp cùng dòng. Các dòng cùng mã nhóm phiếu phải có cùng ngày và nhà cung cấp, tối đa 100 phiếu mỗi lần; phiếu nhập cần được duyệt riêng để cập nhật tồn kho.</p>
 </div>
 
 <?php if (in_array($importAction, ['create', 'edit'], true) && $importForm !== null): ?>
@@ -101,10 +101,10 @@ $statusLabels = [0 => ['Đang nhập', 'warn'], 1 => ['Đã hoàn tất', 'green
                 <?php foreach ($importFormItems as $item): ?>
                     <div class="backend-import-row">
                         <label>Sản phẩm
-                            <select name="product_id[]" required>
+                            <select name="product_id[]" required<?= empty($importForm['ID_nhaCungCap']) ? ' disabled' : '' ?>>
                                 <option value="">Chọn sản phẩm</option>
                                 <?php foreach ($importProducts as $product): ?>
-                                    <option value="<?= (int) $product['ID_sanPham'] ?>"<?= (string) ($item['ID_sanPham'] ?? '') === (string) $product['ID_sanPham'] ? ' selected' : '' ?>>
+                                    <option value="<?= (int) $product['ID_sanPham'] ?>" data-supplier-id="<?= (int) $product['ID_nhaCungCap'] ?>"<?= (string) ($item['ID_sanPham'] ?? '') === (string) $product['ID_sanPham'] ? ' selected' : '' ?>>
                                         <?= appEscape($product['tenSanPham']) ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -125,10 +125,10 @@ $statusLabels = [0 => ['Đang nhập', 'warn'], 1 => ['Đã hoàn tất', 'green
             <template id="import-item-template">
                 <div class="backend-import-row">
                     <label>Sản phẩm
-                        <select name="product_id[]" required>
+                        <select name="product_id[]" required disabled>
                             <option value="">Chọn sản phẩm</option>
                             <?php foreach ($importProducts as $product): ?>
-                                <option value="<?= (int) $product['ID_sanPham'] ?>"><?= appEscape($product['tenSanPham']) ?></option>
+                                <option value="<?= (int) $product['ID_sanPham'] ?>" data-supplier-id="<?= (int) $product['ID_nhaCungCap'] ?>"><?= appEscape($product['tenSanPham']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </label>

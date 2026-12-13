@@ -9,6 +9,7 @@
  * @var array<string, mixed>|null $promoEditRule
  * @var array<int, array<string, mixed>> $promoProducts
  * @var string $promoError
+ * @var int $promoActiveProgramCount
  * @var string $csrfToken
  * @var Closure $promoUrl
  */
@@ -85,6 +86,8 @@ if ($addingRules && !$formRows) {
         </div>
         <?php if ($promoError !== ''): ?>
             <p class="form-message error" role="alert"><?= appEscape($promoError) ?></p>
+        <?php elseif ($creating && $promoActiveProgramCount >= 2): ?>
+            <p class="form-message error" role="alert">Đã có 2 chương trình khuyến mãi đang hoạt động. Không thể thêm chương trình mới ở trạng thái hoạt động; hãy khóa một chương trình trước.</p>
         <?php endif; ?>
         <form class="backend-form" id="promotion-form" method="post">
             <input type="hidden" name="csrf_token" value="<?= appEscape($csrfToken) ?>">

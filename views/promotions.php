@@ -12,6 +12,7 @@
  * @var bool $promoCanManage
  * @var bool $promoCanAddRules
  * @var string $promoToday
+ * @var int $promoActiveProgramCount
  * @var array<int, array<string, mixed>> $promoProducts
  * @var string $promoError
  * @var string $promoMessage
