@@ -37,78 +37,149 @@ function importsExcelDate($value, $rowNumber)
     throw new InvalidArgumentException('Dòng ' . $rowNumber . ': ngày nhập phải có dạng YYYY-MM-DD hoặc DD/MM/YYYY.');
 }
 
-function importsExcelReceipts(array $rows)
+function importsExcelWorksheetRows(array $workbook, $sheetName, array $requiredHeaders)
 {
-    if (!$rows) {
-        throw new InvalidArgumentException('Tệp Excel chưa có dòng tiêu đề.');
+    if (!array_key_exists($sheetName, $workbook) || !$workbook[$sheetName]) {
+        throw new InvalidArgumentException('Tệp Excel phải có trang tính ' . $sheetName . ' và dòng tiêu đề.');
     }
 
-    $requiredHeaders = [
-        'Mã nhóm phiếu',
-        'Ngày nhập (YYYY-MM-DD)',
-        'Mã nhà cung cấp',
-        'Mã sản phẩm',
-        'Số lượng',
-        'Đơn giá',
-    ];
-    $headers = array_map(static function ($value) {
-        return trim((string) $value);
-    }, $rows[0]);
+    $rows = $workbook[$sheetName];
+    $headers = array_map('trim', array_map('strval', $rows[0]));
     $columns = [];
     foreach ($requiredHeaders as $header) {
         $column = array_search($header, $headers, true);
         if ($column === false) {
-            throw new InvalidArgumentException('Thiếu cột bắt buộc trong Excel: ' . $header . '. Hãy tải mẫu Excel để nhập đúng định dạng.');
+            throw new InvalidArgumentException('Trang tính ' . $sheetName . ' thiếu cột ' . $header . '. Hãy tải mẫu Excel mới.');
         }
         $columns[$header] = $column;
     }
 
-    $receipts = [];
+    $result = [];
     foreach (array_slice($rows, 1, null, true) as $index => $row) {
-        $rowNumber = $index + 1;
         $values = [];
-        foreach ($columns as $key => $column) {
-            $values[$key] = trim((string) ($row[$column] ?? ''));
+        foreach ($columns as $header => $column) {
+            $values[$header] = trim((string) ($row[$column] ?? ''));
         }
         if (count(array_filter($values, static function ($value) {
             return $value !== '';
         })) === 0) {
             continue;
         }
+        $values['_row_number'] = $index + 1;
+        $result[] = $values;
+    }
 
-        $group = $values['Mã nhóm phiếu'];
-        if ($group === '') {
-            throw new InvalidArgumentException('Dòng ' . $rowNumber . ': thiếu mã nhóm phiếu.');
+    return $result;
+}
+
+function importsExcelReceipts(array $workbook)
+{
+    $receiptRows = importsExcelWorksheetRows($workbook, 'PHIEUNHAP', [
+        'ID_phieuNhap',
+        'ngayNhap',
+        'trangThai',
+        'tongTien',
+        'ID_nhaCungCap',
+        'tenNhaCungCap',
+    ]);
+    $detailRows = importsExcelWorksheetRows($workbook, 'CHITIETPHIEUNHAP', [
+        'ID_phieuNhap',
+        'ID_sanPham',
+        'tenSanPham',
+        'soLuong',
+        'donGia',
+        'thanhTien',
+    ]);
+
+    if (!$receiptRows) {
+        throw new InvalidArgumentException('Trang tính PHIEUNHAP chưa có phiếu nhập.');
+    }
+
+    $receipts = [];
+    foreach ($receiptRows as $row) {
+        $rowNumber = $row['_row_number'];
+        $sourceId = appPositiveId($row['ID_phieuNhap'], 'ID_phieuNhap ở trang PHIEUNHAP, dòng ' . $rowNumber);
+        if (isset($receipts[$sourceId])) {
+            throw new InvalidArgumentException('ID_phieuNhap bị trùng trong trang PHIEUNHAP, dòng ' . $rowNumber . '.');
         }
-        $date = importsExcelDate($values['Ngày nhập (YYYY-MM-DD)'], $rowNumber);
-        $supplierId = appPositiveId(preg_replace('/^NCC/i', '', $values['Mã nhà cung cấp']), 'Mã nhà cung cấp ở dòng ' . $rowNumber);
-        $productId = appPositiveId(preg_replace('/^SP/i', '', $values['Mã sản phẩm']), 'Mã sản phẩm ở dòng ' . $rowNumber);
-
-        if (!isset($receipts[$group])) {
-            $receipts[$group] = [
-                'supplier_id' => $supplierId,
-                'date' => $date,
-                'items' => [],
-            ];
-        } elseif ($receipts[$group]['supplier_id'] !== $supplierId || $receipts[$group]['date'] !== $date) {
-            throw new InvalidArgumentException('Dòng ' . $rowNumber . ': các dòng cùng mã nhóm phiếu phải có cùng ngày và nhà cung cấp.');
+        if ($row['trangThai'] !== '0') {
+            throw new InvalidArgumentException('trangThai ở dòng ' . $rowNumber . ' phải là 0 (Đang nhập); phiếu hoàn tất cần được duyệt trên web.');
         }
-
-        $receipts[$group]['items'][] = [
-            'product_id' => $productId,
-            'quantity' => $values['Số lượng'],
-            'unit_price' => $values['Đơn giá'],
+        if ($row['tenNhaCungCap'] === '') {
+            throw new InvalidArgumentException('Thiếu tenNhaCungCap ở dòng ' . $rowNumber . ' của trang PHIEUNHAP.');
+        }
+        if (!is_numeric($row['tongTien']) || !is_finite((float) $row['tongTien']) || (float) $row['tongTien'] < 0) {
+            throw new InvalidArgumentException('tongTien ở dòng ' . $rowNumber . ' không hợp lệ.');
+        }
+        $receipts[$sourceId] = [
+            'source_id' => $sourceId,
+            'expected_total' => round((float) $row['tongTien'], 2),
+            'supplier_id' => appPositiveId($row['ID_nhaCungCap'], 'ID_nhaCungCap ở dòng ' . $rowNumber),
+            'supplier_name' => $row['tenNhaCungCap'],
+            'date' => importsExcelDate($row['ngayNhap'], $rowNumber),
+            'items' => [],
         ];
+    }
+
+    foreach ($detailRows as $row) {
+        $rowNumber = $row['_row_number'];
+        $sourceId = appPositiveId($row['ID_phieuNhap'], 'ID_phieuNhap ở trang CHITIETPHIEUNHAP, dòng ' . $rowNumber);
+        if (!isset($receipts[$sourceId])) {
+            throw new InvalidArgumentException('Chi tiết ở dòng ' . $rowNumber . ' tham chiếu ID_phieuNhap không có trong trang PHIEUNHAP.');
+        }
+        $productId = appPositiveId($row['ID_sanPham'], 'ID_sanPham ở dòng ' . $rowNumber);
+        if ($row['tenSanPham'] === '') {
+            throw new InvalidArgumentException('Thiếu tenSanPham ở dòng ' . $rowNumber . ' của trang CHITIETPHIEUNHAP.');
+        }
+        $quantity = filter_var($row['soLuong'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $price = $row['donGia'];
+        $lineTotal = $row['thanhTien'];
+        if ($quantity === false || !is_numeric($price) || !is_finite((float) $price) || (float) $price <= 0
+            || !is_numeric($lineTotal) || !is_finite((float) $lineTotal) || (float) $lineTotal < 0) {
+            throw new InvalidArgumentException('Số lượng, đơn giá hoặc thành tiền không hợp lệ ở trang CHITIETPHIEUNHAP, dòng ' . $rowNumber . '.');
+        }
+        $calculatedLineTotal = round($quantity * (float) $price, 2);
+        if (round((float) $lineTotal, 2) !== $calculatedLineTotal) {
+            throw new InvalidArgumentException('thanhTien ở dòng ' . $rowNumber . ' phải bằng soLuong nhân donGia.');
+        }
+        foreach ($receipts[$sourceId]['items'] as $existingItem) {
+            if ($existingItem['product_id'] === $productId) {
+                throw new InvalidArgumentException('Mỗi sản phẩm chỉ được xuất hiện một lần trong một phiếu nhập (dòng ' . $rowNumber . ').');
+            }
+        }
+
+        $receipts[$sourceId]['items'][] = [
+            'product_id' => $productId,
+            'product_name' => $row['tenSanPham'],
+            'quantity' => $quantity,
+            'unit_price' => $price,
+        ];
+    }
+
+    foreach ($receipts as $receipt) {
+        if (!$receipt['items']) {
+            throw new InvalidArgumentException('Phiếu ' . $receipt['source_id'] . ' chưa có chi tiết trong trang CHITIETPHIEUNHAP.');
+        }
+        $calculatedTotal = 0;
+        foreach ($receipt['items'] as $item) {
+            $calculatedTotal += (int) $item['quantity'] * (float) $item['unit_price'];
+        }
+        if (round($calculatedTotal, 2) !== $receipt['expected_total']) {
+            throw new InvalidArgumentException('tongTien của phiếu ' . $receipt['source_id'] . ' không khớp tổng thanhTien trong trang CHITIETPHIEUNHAP.');
+        }
         if (count($receipts) > 100) {
             throw new InvalidArgumentException('Mỗi lần chỉ được nhập tối đa 100 phiếu.');
         }
     }
 
-    if (!$receipts) {
-        throw new InvalidArgumentException('Tệp Excel không có dòng dữ liệu để nhập.');
-    }
-
-    return array_values($receipts);
+    return array_values(array_map(static function ($receipt) {
+        return [
+            'supplier_id' => $receipt['supplier_id'],
+            'supplier_name' => $receipt['supplier_name'],
+            'date' => $receipt['date'],
+            'items' => $receipt['items'],
+        ];
+    }, $receipts));
 }
 
 function handleImportsPage(PDO $pdo)
@@ -128,46 +199,32 @@ function handleImportsPage(PDO $pdo)
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && in_array($action, ['export-excel', 'excel-template'], true)) {
         try {
-            $headers = $action === 'excel-template'
-                ? [
-                    'Mã nhóm phiếu',
-                    'Ngày nhập (YYYY-MM-DD)',
-                    'Mã nhà cung cấp',
-                    'Mã sản phẩm',
-                    'Số lượng',
-                    'Đơn giá',
-                ]
-                : [
-                    'Mã nhóm phiếu',
-                    'Ngày nhập (YYYY-MM-DD)',
-                    'Mã nhà cung cấp',
-                    'Tên nhà cung cấp',
-                    'Mã sản phẩm',
-                    'Tên sản phẩm',
-                    'Số lượng',
-                    'Đơn giá',
-                    'Thành tiền',
-                    'Trạng thái',
-                ];
-            $rows = [];
+            $receiptHeaders = ['ID_phieuNhap', 'ngayNhap', 'trangThai', 'tongTien', 'ID_nhaCungCap', 'tenNhaCungCap'];
+            $detailHeaders = ['ID_phieuNhap', 'ID_sanPham', 'tenSanPham', 'soLuong', 'donGia', 'thanhTien'];
+            $receiptRows = [];
+            $detailRows = [];
             if ($action === 'export-excel') {
                 foreach ($model->getAll($search, $status, $searchBy) as $receiptSummary) {
                     $receipt = $model->getById((int) $receiptSummary['ID_phieuNhap']);
                     if (!$receipt) {
                         continue;
                     }
+                    $receiptRows[] = [
+                        (int) $receipt['ID_phieuNhap'],
+                        (string) $receipt['ngayNhap'],
+                        (int) $receipt['trangThai'],
+                        (float) $receipt['tongTien'],
+                        (int) $receipt['ID_nhaCungCap'],
+                        (string) $receipt['tenNhaCungCap'],
+                    ];
                     foreach ($receipt['items'] as $item) {
-                        $rows[] = [
-                            'PN' . (int) $receipt['ID_phieuNhap'],
-                            (string) $receipt['ngayNhap'],
-                            (int) $receipt['ID_nhaCungCap'],
-                            (string) $receipt['tenNhaCungCap'],
+                        $detailRows[] = [
+                            (int) $receipt['ID_phieuNhap'],
                             (int) $item['ID_sanPham'],
                             (string) $item['tenSanPham'],
                             (int) $item['soLuong'],
                             (float) $item['donGia'],
                             (float) $item['thanhTien'],
-                            (int) $receipt['trangThai'] === 1 ? 'Đã hoàn tất' : 'Đang nhập',
                         ];
                     }
                 }
@@ -176,7 +233,41 @@ function handleImportsPage(PDO $pdo)
             $filename = $action === 'excel-template'
                 ? 'mau-nhap-kho.xlsx'
                 : 'danh-sach-phieu-nhap-' . date('Ymd-His') . '.xlsx';
-            XlsxWorkbook::sendDownload($filename, $headers, $rows);
+            $sheets = [
+                'PHIEUNHAP' => [
+                    'headers' => $receiptHeaders,
+                    'rows' => $receiptRows,
+                    'widths' => [18, 20, 14, 18, 20, 30],
+                ],
+                'CHITIETPHIEUNHAP' => [
+                    'headers' => $detailHeaders,
+                    'rows' => $detailRows,
+                    'widths' => [18, 18, 32, 14, 18, 18],
+                ],
+            ];
+            if ($action === 'excel-template') {
+                $sheets['HUONGDAN'] = [
+                    'headers' => ['Sheet', 'Cột', 'Quy tắc nhập', 'Ví dụ'],
+                    'rows' => [
+                        ['PHIEUNHAP', 'Một dòng = một phiếu', 'Nhập thông tin chung của phiếu ở đây. Không nhập sản phẩm trong sheet này.', ''],
+                        ['PHIEUNHAP', 'ID_phieuNhap', 'Mã liên kết số nguyên dương, duy nhất trong file. Lặp lại mã này ở các dòng chi tiết. Hệ thống tự tạo ID thật trong CSDL.', '101'],
+                        ['PHIEUNHAP', 'ngayNhap', 'Ngày từ năm 2000; định dạng YYYY-MM-DD.', '2026-12-14'],
+                        ['PHIEUNHAP', 'trangThai', 'Chỉ nhập 0 (Đang nhập). Duyệt phiếu trên web sau khi nhập để cập nhật tồn kho.', '0'],
+                        ['PHIEUNHAP', 'tongTien', 'Tổng thành tiền của tất cả chi tiết có cùng ID_phieuNhap.', '900000'],
+                        ['PHIEUNHAP', 'ID_nhaCungCap / tenNhaCungCap', 'Nhập ID và đúng tên nhà cung cấp đang hoạt động trong hệ thống.', '<ID NCC> / <Tên NCC>'],
+                        ['CHITIETPHIEUNHAP', 'Một dòng = một sản phẩm', 'Muốn thêm nhiều sản phẩm vào một phiếu, thêm nhiều dòng và lặp lại ID_phieuNhap.', ''],
+                        ['CHITIETPHIEUNHAP', 'ID_phieuNhap', 'Phải khớp với ID_phieuNhap trên sheet PHIEUNHAP.', '101'],
+                        ['CHITIETPHIEUNHAP', 'ID_sanPham / tenSanPham', 'Nhập ID và đúng tên sản phẩm; sản phẩm phải thuộc nhà cung cấp của phiếu.', '<ID SP> / <Tên SP>'],
+                        ['CHITIETPHIEUNHAP', 'soLuong', 'Số nguyên lớn hơn 0.', '2'],
+                        ['CHITIETPHIEUNHAP', 'donGia', 'Đơn giá nhập thực tế từ nhà cung cấp, không phải giá bán của sản phẩm.', '200000'],
+                        ['CHITIETPHIEUNHAP', 'thanhTien', 'Bằng soLuong × donGia.', '400000'],
+                        ['Ví dụ chi tiết', 'Sản phẩm 1', 'Hai dòng dưới cùng thuộc phiếu 101; tổng tongTien ở PHIEUNHAP là 900000.', '101 | <ID SP 1> | <Tên SP 1> | 2 | 200000 | 400000'],
+                        ['Ví dụ chi tiết', 'Sản phẩm 2', 'Thêm một dòng cho sản phẩm khác nhưng vẫn cùng ID phiếu 101.', '101 | <ID SP 2> | <Tên SP 2> | 1 | 500000 | 500000'],
+                    ],
+                    'widths' => [26, 34, 76, 62],
+                ];
+            }
+            XlsxWorkbook::sendWorkbookDownload($filename, $sheets);
             exit;
         } catch (RuntimeException $exception) {
             $error = $exception->getMessage();
@@ -250,8 +341,8 @@ function handleImportsPage(PDO $pdo)
                     throw new InvalidArgumentException('Tệp tải lên không hợp lệ. Vui lòng chọn lại tệp.');
                 }
 
-                $rows = XlsxWorkbook::readFirstSheet($file['tmp_name']);
-                $count = $model->importPendingReceipts(importsExcelReceipts($rows));
+                $workbook = XlsxWorkbook::readWorkbook($file['tmp_name']);
+                $count = $model->importPendingReceipts(importsExcelReceipts($workbook));
                 appRedirectWithFlash(
                     'imports',
                     'Đã nhập ' . $count . ' phiếu từ Excel ở trạng thái đang nhập. Tồn kho chưa thay đổi.'

@@ -67,7 +67,7 @@ $statusLabels = [0 => ['Đang nhập', 'warn'], 1 => ['Đã hoàn tất', 'green
             <span>Nhập Excel</span>
         </button>
     </form>
-    <p class="imports-excel-help">Mẫu chỉ gồm các cột cần nhập. Dùng ID nhà cung cấp/sản phẩm và ngày đầy đủ từ năm 2000 (ví dụ 2026-12-07); sản phẩm ở mỗi dòng phải thuộc nhà cung cấp cùng dòng. Các dòng cùng mã nhóm phiếu phải có cùng ngày và nhà cung cấp, tối đa 100 phiếu mỗi lần; phiếu nhập cần được duyệt riêng để cập nhật tồn kho.</p>
+    <p class="imports-excel-help">Workbook có 2 sheet dữ liệu theo CSDL và 1 sheet hướng dẫn. PHIEUNHAP chứa thông tin chung của phiếu; CHITIETPHIEUNHAP chứa từng sản phẩm, số lượng, đơn giá nhập và thành tiền. Lặp lại ID phiếu ở sheet chi tiết để thêm nhiều sản phẩm. Tên phải khớp ID; tổng tiền phải bằng tổng chi tiết. Hệ thống tự tạo ID phiếu mới; cần duyệt phiếu trên web để cập nhật tồn kho.</p>
 </div>
 
 <?php if (in_array($importAction, ['create', 'edit'], true) && $importForm !== null): ?>

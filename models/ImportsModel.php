@@ -139,7 +139,7 @@ class ImportsModel
                     throw new InvalidArgumentException('Thông tin nhà cung cấp hoặc sản phẩm trong Excel không hợp lệ.');
                 }
 
-                $this->assertSupplierActive($supplierId);
+                $this->assertSupplierActive($supplierId, $receipt['supplier_name'] ?? null);
                 $total = $this->validateItems($items, $supplierId);
                 $insert->execute(['date' => $date, 'total' => $total, 'supplier' => $supplierId]);
                 $receiptId = (int) $this->pdo->lastInsertId();
@@ -254,14 +254,18 @@ class ImportsModel
         return $receipt ?: null;
     }
 
-    private function assertSupplierActive($supplierId)
+    private function assertSupplierActive($supplierId, $expectedName = null)
     {
         $statement = $this->pdo->prepare(
-            'SELECT ID_nhaCungCap FROM NHACUNGCAP WHERE ID_nhaCungCap = :id AND trangThai = 1'
+            'SELECT tenNhaCungCap FROM NHACUNGCAP WHERE ID_nhaCungCap = :id AND trangThai = 1'
         );
         $statement->execute(['id' => $supplierId]);
-        if ($statement->fetchColumn() === false) {
+        $supplierName = $statement->fetchColumn();
+        if ($supplierName === false) {
             throw new InvalidArgumentException('Nhà cung cấp không tồn tại hoặc đang bị khóa.');
+        }
+        if ($expectedName !== null && trim((string) $expectedName) !== trim((string) $supplierName)) {
+            throw new InvalidArgumentException('Tên nhà cung cấp trong Excel không khớp với ID_nhaCungCap.');
         }
     }
 
@@ -274,7 +278,7 @@ class ImportsModel
         $productIds = [];
         $total = 0;
         $productCheck = $this->pdo->prepare(
-            'SELECT ID_sanPham FROM SANPHAM
+            'SELECT ID_sanPham, tenSanPham FROM SANPHAM
              WHERE ID_sanPham = :id AND ID_nhaCungCap = :supplier AND COALESCE(trangThai, 1) <> 0'
         );
         foreach ($items as $item) {
@@ -289,8 +293,12 @@ class ImportsModel
             }
 
             $productCheck->execute(['id' => $productId, 'supplier' => $supplierId]);
-            if ($productCheck->fetchColumn() === false) {
+            $product = $productCheck->fetch();
+            if ($product === false) {
                 throw new InvalidArgumentException('Sản phẩm không thuộc nhà cung cấp đã chọn hoặc đã ngừng kinh doanh.');
+            }
+            if (isset($item['product_name']) && trim((string) $item['product_name']) !== trim((string) $product['tenSanPham'])) {
+                throw new InvalidArgumentException('Tên sản phẩm trong Excel không khớp với ID_sanPham.');
             }
 
             $productIds[$productId] = true;
