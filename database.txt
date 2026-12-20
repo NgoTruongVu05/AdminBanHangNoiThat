@@ -846,6 +846,20 @@ INSERT INTO SANPHAM (tenSanPham, donGia, soLuong, ID_kieuDang, ID_maGo, hinhAnh,
 ('Sofa đơn bọc da công nghiệp Thanh Lịch', 2000000, 27, 11, 2, 'uploads/products/e9107a53e51bc17abf2a59fe15b33b33.jpg', 'Sofa đơn bọc da công nghiệp Thanh Lịch, thiết kế tiện dụng, hoàn thiện kỹ, phù hợp không gian gia đình hiện đại.', 1, 1);
 
 UPDATE SANPHAM
+SET hinhAnh = CASE
+    WHEN tenSanPham LIKE 'Sofa%' THEN 'uploads/products/a2222222222222222222222222222222.jpg'
+    WHEN tenSanPham LIKE 'Giường%' OR tenSanPham LIKE 'Nệm%' THEN 'uploads/products/a3333333333333333333333333333333.jpg'
+    WHEN tenSanPham LIKE 'Tủ quần áo%' THEN 'uploads/products/a4444444444444444444444444444444.jpg'
+    WHEN tenSanPham LIKE 'Ghế%' THEN 'uploads/products/a5555555555555555555555555555555.jpg'
+    WHEN tenSanPham LIKE 'Kệ sách%' OR tenSanPham LIKE 'Kệ trang trí%' OR tenSanPham LIKE 'Kệ góc%' THEN 'uploads/products/a6666666666666666666666666666666.jpg'
+    WHEN tenSanPham LIKE 'Bàn trà%' OR tenSanPham LIKE 'Tab đầu giường%' THEN 'uploads/products/a8888888888888888888888888888888.jpg'
+    WHEN tenSanPham LIKE 'Bàn ăn%' OR tenSanPham LIKE 'Bàn họp%' OR tenSanPham LIKE 'Bàn bar%' THEN 'uploads/products/a1111111111111111111111111111111.jpg'
+    WHEN tenSanPham LIKE 'Kệ tivi%' OR tenSanPham LIKE 'Tủ%' THEN 'uploads/products/a9999999999999999999999999999999.jpg'
+    WHEN tenSanPham LIKE 'Bàn%' THEN 'uploads/products/a7777777777777777777777777777777.jpg'
+    ELSE hinhAnh
+END;
+
+UPDATE SANPHAM
 SET ID_nhaCungCap = MOD(ID_sanPham - 1, 10) + 1;
 
 UPDATE SANPHAM
